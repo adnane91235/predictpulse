@@ -23,16 +23,6 @@ export default function FiltersBar(){
           onMouseLeave={e=>{if(active!==x) e.currentTarget.style.borderColor="var(--pp-line)"}}
         >{x}</button>
       )}
-      <div style={{flex:1}}/>
-      <label>
-        <span className="visually-hidden">Sort</span>
-        <select className="input" aria-label="Sort markets" style={{fontWeight:500,fontSize:"14px"}}>
-          <option>📈 Trending</option>
-          <option>⏰ Ending soon</option>
-          <option>💰 Highest OI</option>
-          <option>📊 Most volume</option>
-        </select>
-      </label>
     </div>
   );
 }
