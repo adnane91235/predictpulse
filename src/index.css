@@ -2,37 +2,37 @@
 
 :root{
   /* Base colors */
-  --pp-bg:#0A0E14; 
-  --pp-surface:#0F1318; 
-  --pp-surface-elevated:#14181F;
-  --pp-line:#1C2230;
-  --pp-line-hover:#2A3548;
+  --pp-bg:#FAFBFC; 
+  --pp-surface:#FFFFFF; 
+  --pp-surface-elevated:#F5F7FA;
+  --pp-line:#E4E8EF;
+  --pp-line-hover:#D1D7E3;
   
   /* Text colors */
-  --pp-text:#E8F0FF; 
-  --pp-text-secondary:#B4BECF;
-  --pp-muted:#7C8BA1;
+  --pp-text:#1A202C; 
+  --pp-text-secondary:#4A5568;
+  --pp-muted:#718096;
   
   /* Brand colors */
-  --pp-primary:#5B8CFF; 
-  --pp-primary-hover:#4F7DEE;
-  --pp-primary-ink:#0D1B3E;
-  --pp-primary-glow:rgba(91, 140, 255, 0.2);
+  --pp-primary:#3B71FF; 
+  --pp-primary-hover:#2961EE;
+  --pp-primary-ink:#EBF2FF;
+  --pp-primary-glow:rgba(59, 113, 255, 0.15);
   
   /* Semantic colors */
-  --pp-positive:#16C784; 
-  --pp-positive-hover:#14B576;
-  --pp-positive-glow:rgba(22, 199, 132, 0.15);
-  --pp-negative:#FF5B5B; 
-  --pp-negative-hover:#EE4949;
-  --pp-negative-glow:rgba(255, 91, 91, 0.15);
-  --pp-warning:#FFC24C;
+  --pp-positive:#10B981; 
+  --pp-positive-hover:#0FA876;
+  --pp-positive-glow:rgba(16, 185, 129, 0.1);
+  --pp-negative:#EF4444; 
+  --pp-negative-hover:#DC2626;
+  --pp-negative-glow:rgba(239, 68, 68, 0.1);
+  --pp-warning:#F59E0B;
   
   /* UI elements */
-  --pp-card:#12161D; 
-  --pp-chip:#1A1F2E; 
-  --pp-chip-hover:#252B3C;
-  --pp-focus:#8FB4FF;
+  --pp-card:#FFFFFF; 
+  --pp-chip:#F1F4F9; 
+  --pp-chip-hover:#E5EAF2;
+  --pp-focus:#93B4FF;
   
   /* Radius */
   --pp-radius-lg:16px; 
@@ -45,9 +45,9 @@
   --pp-space-5:24px; --pp-space-6:32px; --pp-space-7:40px; --pp-space-8:48px;
   
   /* Shadows */
-  --pp-shadow-sm:0 1px 2px rgba(0, 0, 0, 0.3);
-  --pp-shadow-md:0 4px 12px rgba(0, 0, 0, 0.4);
-  --pp-shadow-lg:0 8px 24px rgba(0, 0, 0, 0.5);
+  --pp-shadow-sm:0 1px 2px rgba(0, 0, 0, 0.04);
+  --pp-shadow-md:0 4px 12px rgba(0, 0, 0, 0.08);
+  --pp-shadow-lg:0 8px 24px rgba(0, 0, 0, 0.12);
   --pp-shadow-glow:0 0 20px var(--pp-primary-glow);
 }
 
@@ -56,7 +56,7 @@ html,body,#root{height:100%;min-height:100vh}
 body{
   margin:0;
   background:var(--pp-bg);
-  background-image: radial-gradient(at 50% 0%, rgba(91, 140, 255, 0.05) 0%, transparent 50%);
+  background-image: radial-gradient(at 50% 0%, rgba(59, 113, 255, 0.06) 0%, transparent 50%);
   color:var(--pp-text);
   font-family:'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-feature-settings: 'tnum' 1;
