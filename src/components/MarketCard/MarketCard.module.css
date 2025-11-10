@@ -1,0 +1,11 @@
+.card{display:grid;gap:12px;padding:16px;transition:transform .12s ease, border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--pp-primary)}
+.header{display:flex;justify-content:space-between;align-items:center}
+.category{font-size:12px;color:var(--pp-muted);background:var(--pp-chip);padding:4px 8px;border-radius:var(--pp-radius-pill)}
+.badge{font-size:11px;color:#fff;background:linear-gradient(90deg,var(--pp-primary),#9ebcff); padding:4px 8px;border-radius:var(--pp-radius-pill)}
+.title{font-size:16px;line-height:1.35;margin:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.odds{display:flex;align-items:baseline;gap:8px}
+.big{font-family:"Inter Tight";font-weight:700;font-size:32px;color:var(--pp-primary)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:12px;color:var(--pp-muted);background:var(--pp-chip);padding:4px 8px;border-radius:var(--pp-radius-pill)}

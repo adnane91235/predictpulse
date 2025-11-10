@@ -1,27 +1,61 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import NavbarFooter from "./components/NavbarFooter";
+import Home from "./pages/Home";
+import MarketDetail from "./pages/MarketDetail";
+import Portfolio from "./pages/Portfolio";
+import Profile from "./pages/Profile";
+import Search from "./pages/Search";
+import Leaderboard from "./pages/Leaderboard";
+import About from "./pages/About";
+import Faq from "./pages/Faq";
+import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <NavbarFooter><Home /></NavbarFooter>,
+  },
+  {
+    path: "/market/:id",
+    element: <NavbarFooter><MarketDetail /></NavbarFooter>,
+  },
+  {
+    path: "/portfolio",
+    element: <NavbarFooter><Portfolio /></NavbarFooter>,
+  },
+  {
+    path: "/profile/:handle",
+    element: <NavbarFooter><Profile /></NavbarFooter>,
+  },
+  {
+    path: "/search",
+    element: <NavbarFooter><Search /></NavbarFooter>,
+  },
+  {
+    path: "/leaderboard",
+    element: <NavbarFooter><Leaderboard /></NavbarFooter>,
+  },
+  {
+    path: "/about",
+    element: <NavbarFooter><About /></NavbarFooter>,
+  },
+  {
+    path: "/faq",
+    element: <NavbarFooter><Faq /></NavbarFooter>,
+  },
+  {
+    path: "/legal/:doc",
+    element: <NavbarFooter><Legal /></NavbarFooter>,
+  },
+  {
+    path: "*",
+    element: <NotFound />,
+  },
+]);
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+function App() {
+  return <RouterProvider router={router} />;
+}
 
 export default App;
