@@ -3,6 +3,7 @@ import {Link, useNavigate, useSearchParams, Outlet} from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Wallet } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 export default function NavbarFooter(){
   const nav = useNavigate();
@@ -15,8 +16,8 @@ export default function NavbarFooter(){
     <div>
       <nav style={{position:"sticky",top:0,zIndex:100,borderBottom:"1px solid var(--pp-line)",background:"var(--pp-surface)"}}>
         <div className="container" style={{display:"flex",gap:24,alignItems:"center",height:64}}>
-          <Link to="/" aria-label="PredictPlus Home" style={{fontFamily:"Inter Tight",fontWeight:800,fontSize:"20px",letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:6}}>
-            <span style={{width:28,height:28,borderRadius:6,background:"linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:"16px"}}>📊</span>
+          <Link to="/" aria-label="PredictPlus Home" style={{fontFamily:"Inter Tight",fontWeight:800,fontSize:"20px",letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:8}}>
+            <img src={logo} alt="PredictPlus Logo" style={{width:36,height:36,objectFit:"contain"}} />
             <span style={{color:"var(--pp-text)"}}>PredictPlus</span>
           </Link>
           <form onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} role="search" aria-label="Search markets" style={{flex:1,maxWidth:400}}>
