@@ -51,18 +51,33 @@ export async function fetchMarkets(params?: {
   return res.json();
 }
 
-export async function fetchMarketDetail(id: string): Promise<Market & { outcomes: any[] }> {
+export async function fetchMarketDetail(id: string): Promise<Market & { outcomes: any[]; bids: any[]; asks: any[] }> {
   // For now, fetch from markets list and add mock orderbook
   const markets = await fetchMarkets();
   const market = markets.find(m => m.id === id);
   if (!market) throw new Error('Market not found');
+  
+  // Generate mock order book data based on current price
+  const midPrice = market.yes;
+  const bids = [
+    { price: midPrice - 0.02, size: 1000 },
+    { price: midPrice - 0.04, size: 2500 },
+    { price: midPrice - 0.06, size: 5000 },
+  ];
+  const asks = [
+    { price: midPrice + 0.02, size: 800 },
+    { price: midPrice + 0.04, size: 1500 },
+    { price: midPrice + 0.06, size: 3000 },
+  ];
   
   return {
     ...market,
     outcomes: [
       { key: 'YES', shares: 0 },
       { key: 'NO', shares: 0 }
-    ]
+    ],
+    bids,
+    asks,
   };
 }
 
