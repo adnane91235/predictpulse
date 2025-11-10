@@ -1,5 +1,5 @@
 export type Market = {
-  id:string; title:string; category:string;
+  id:string; title:string; category:string; image?:string;
   yes:number; volume:number; oi:number; endsAt:string; featured?:boolean;
 };
 

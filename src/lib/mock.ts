@@ -9,6 +9,7 @@ export const mockMarkets:Market[] = Array.from({length:12}).map((_,i)=>({
     "Will a spot ETH ETF be approved by year end?"
   ][i%4],
   category:["Crypto","Sports","Economy","Policy"][i%4],
+  image: `https://images.unsplash.com/photo-${['1518546305927-5a555bb7020d','1461896836934-ffe607ba8211','1611974789855-9c2a0a7236a3','1639762681485-074b7f938ba0'][i%4]}?w=80&h=80&fit=crop`,
   yes: [0.62,0.44,0.71,0.53][i%4],
   volume: [1254300, 234500, 842210, 453210][i%4],
   oi: [321000, 112000, 230000, 198000][i%4],
