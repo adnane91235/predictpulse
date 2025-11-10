@@ -14,39 +14,45 @@ import NotFound from "./pages/NotFound";
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <NavbarFooter><Home /></NavbarFooter>,
-  },
-  {
-    path: "/market/:id",
-    element: <NavbarFooter><MarketDetail /></NavbarFooter>,
-  },
-  {
-    path: "/portfolio",
-    element: <NavbarFooter><Portfolio /></NavbarFooter>,
-  },
-  {
-    path: "/profile/:handle",
-    element: <NavbarFooter><Profile /></NavbarFooter>,
-  },
-  {
-    path: "/search",
-    element: <NavbarFooter><Search /></NavbarFooter>,
-  },
-  {
-    path: "/leaderboard",
-    element: <NavbarFooter><Leaderboard /></NavbarFooter>,
-  },
-  {
-    path: "/about",
-    element: <NavbarFooter><About /></NavbarFooter>,
-  },
-  {
-    path: "/faq",
-    element: <NavbarFooter><Faq /></NavbarFooter>,
-  },
-  {
-    path: "/legal/:doc",
-    element: <NavbarFooter><Legal /></NavbarFooter>,
+    element: <NavbarFooter />,
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: "market/:id",
+        element: <MarketDetail />,
+      },
+      {
+        path: "portfolio",
+        element: <Portfolio />,
+      },
+      {
+        path: "profile/:handle",
+        element: <Profile />,
+      },
+      {
+        path: "search",
+        element: <Search />,
+      },
+      {
+        path: "leaderboard",
+        element: <Leaderboard />,
+      },
+      {
+        path: "about",
+        element: <About />,
+      },
+      {
+        path: "faq",
+        element: <Faq />,
+      },
+      {
+        path: "legal/:doc",
+        element: <Legal />,
+      },
+    ],
   },
   {
     path: "*",

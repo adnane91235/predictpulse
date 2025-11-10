@@ -1,10 +1,10 @@
 import React from "react";
-import {Link, useNavigate, useSearchParams} from "react-router-dom";
+import {Link, useNavigate, useSearchParams, Outlet} from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Wallet } from "lucide-react";
 
-export default function NavbarFooter({children}:{children:React.ReactNode}){
+export default function NavbarFooter(){
   const nav = useNavigate();
   const [q,setQ]=React.useState("");
   const [searchParams] = useSearchParams();
@@ -53,7 +53,7 @@ export default function NavbarFooter({children}:{children:React.ReactNode}){
           <Link to="/?filter=Commodities" style={{fontSize:"14px",fontWeight:activeFilter==="Commodities"?600:500,color:activeFilter==="Commodities"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Commodities"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Commodities</Link>
         </div>
       </nav>
-      {children}
+      <Outlet />
       <footer className="container section" style={{borderTop:"1px solid var(--pp-line)",marginTop:"var(--pp-space-8)",paddingTop:"var(--pp-space-7)",paddingBottom:"var(--pp-space-7)"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:24}}>
           <div style={{color:"var(--pp-muted)",fontSize:"14px"}}>© {new Date().getFullYear()} PredictPlus.io — Decentralized predictions</div>
