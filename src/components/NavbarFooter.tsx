@@ -27,15 +27,44 @@ export default function NavbarFooter(){
             <Link to="/leaderboard" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Leaderboard</Link>
             {user ? (
               <div style={{display:"flex",alignItems:"center",gap:12}}>
-                <span style={{fontSize:14,opacity:0.8}}>
+                <span style={{fontSize:14,fontWeight:500,color:"var(--pp-text)"}}>
                   {user.username} • ${Number(user.balanceUsd).toFixed(2)}
                 </span>
-                <Button variant="outline" size="sm" onClick={disconnectWallet}>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={disconnectWallet}
+                  style={{
+                    borderColor:"var(--pp-line)",
+                    color:"var(--pp-text-secondary)",
+                  }}
+                >
                   Disconnect
                 </Button>
               </div>
             ) : (
-              <Button onClick={connectWallet} disabled={isConnecting} size="sm">
+              <Button 
+                onClick={connectWallet} 
+                disabled={isConnecting} 
+                size="sm"
+                style={{
+                  background:"linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)",
+                  border:"none",
+                  color:"#fff",
+                  fontWeight:600,
+                  padding:"8px 16px",
+                  boxShadow:"0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)",
+                  transition:"all 0.2s ease",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-1px)";
+                  e.currentTarget.style.boxShadow = "0 4px 12px hsla(var(--pp-primary-hsl) / 0.35)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = "0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)";
+                }}
+              >
                 <Wallet className="mr-2 h-4 w-4" />
                 {isConnecting ? 'Connecting...' : 'Connect Wallet'}
               </Button>
