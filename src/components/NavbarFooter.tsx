@@ -53,6 +53,7 @@ export default function NavbarFooter(){
                   color:"#fff",
                   fontWeight:600,
                   padding:"8px 16px",
+                  borderRadius:"12px",
                   boxShadow:"0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)",
                   transition:"all 0.2s ease",
                 }}
