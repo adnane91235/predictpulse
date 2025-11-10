@@ -1,14 +1,19 @@
 import React from "react";
-export default function FiltersBar(){
-  const [active, setActive] = React.useState("All");
-  const cats = ["All","Gov Shutdown","Trump","Venezuela","Gaza","Chile Election","Mamdani","Gemini 3","China"];
+
+interface FiltersBarProps {
+  active: string;
+  onFilterChange: (filter: string) => void;
+}
+
+export default function FiltersBar({active, onFilterChange}: FiltersBarProps){
+  const cats = ["All","Crypto","Sports","Economy","Policy","Politics","Commodities","Finance","Real Estate"];
   return (
     <div style={{background:"var(--pp-surface-elevated)",borderBottom:"1px solid var(--pp-line)"}}>
       <div className="container" style={{display:"flex",gap:8,paddingTop:16,paddingBottom:16,overflowX:"auto"}}>
         {cats.map(x=>
           <button 
             key={x} 
-            onClick={()=>setActive(x)}
+            onClick={()=>onFilterChange(x)}
             style={{
               padding:"6px 14px",
               borderRadius:8,
