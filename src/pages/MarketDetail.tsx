@@ -4,11 +4,14 @@ import PriceChart from "../components/PriceChart";
 import OrderBook from "../components/OrderBook";
 import TradeTicket from "../components/TradeTicket";
 import StatChip from "../components/StatChip";
-import {fetchMarketDetail} from "../lib/api";
+import {fetchMarketDetail} from "../lib/apiClient";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function MarketDetail(){
   const {id}=useParams();
   const [m,setM]=React.useState<any>();
+  const { user } = useAuth();
+  
   React.useEffect(()=>{ if(id) fetchMarketDetail(id).then(setM); },[id]);
   if(!m) return <div className="container section">Loading…</div>
   return (
@@ -30,10 +33,14 @@ export default function MarketDetail(){
           </div>
         </div>
         <div style={{display:"grid",gap:16}}>
-          <TradeTicket/>
+          <TradeTicket marketId={m.id} currentPrice={m.yes} />
           <div className="card" style={{padding:16}}>
             <h4 style={{marginTop:0}}>Your position</h4>
-            <p style={{opacity:.75}}>Sign in to view your exposure and PnL.</p>
+            {user ? (
+              <p style={{opacity:.75}}>No position yet. Place a trade to get started!</p>
+            ) : (
+              <p style={{opacity:.75}}>Connect wallet to view your exposure and PnL.</p>
+            )}
           </div>
         </div>
       </div>

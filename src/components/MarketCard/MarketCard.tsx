@@ -1,13 +1,16 @@
 import React from "react";
 import css from "./MarketCard.module.css";
 import { Market } from "../../types/models";
+import { getMarketImage } from "@/lib/marketImages";
 
-export default function MarketCard(p:Market){
+export default function MarketCard(p: Market & { slug?: string }){
   const pct = Math.round(p.yes*100);
+  const image = p.slug ? getMarketImage(p.slug) : p.image;
+  
   return (
     <a href={`/market/${p.id}`} className={`${css.card} card`} aria-label={p.title}>
-      {p.image && (
-        <img src={p.image} alt="" className={css.thumbnail} />
+      {image && (
+        <img src={image} alt="" className={css.thumbnail} />
       )}
       <div className={css.content}>
         <div className={css.header}>

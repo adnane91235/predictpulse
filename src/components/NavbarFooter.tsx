@@ -1,11 +1,16 @@
 import React from "react";
 import {Link, useNavigate, useSearchParams} from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Wallet } from "lucide-react";
 
 export default function NavbarFooter({children}:{children:React.ReactNode}){
   const nav = useNavigate();
   const [q,setQ]=React.useState("");
   const [searchParams] = useSearchParams();
   const activeFilter = searchParams.get("filter") || "All";
+  const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
+  
   return (
     <div>
       <nav style={{borderBottom:"1px solid var(--pp-line)",background:"var(--pp-surface)"}}>
@@ -20,7 +25,21 @@ export default function NavbarFooter({children}:{children:React.ReactNode}){
           <div style={{display:"flex",gap:12,alignItems:"center",marginLeft:"auto"}}>
             <Link to="/portfolio" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Portfolio</Link>
             <Link to="/leaderboard" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Leaderboard</Link>
-            <button style={{padding:"8px 18px",borderRadius:8,fontSize:"14px",fontWeight:600,background:"var(--pp-primary)",color:"#fff",border:"none"}}>Sign Up</button>
+            {user ? (
+              <div style={{display:"flex",alignItems:"center",gap:12}}>
+                <span style={{fontSize:14,opacity:0.8}}>
+                  {user.username} • ${Number(user.balanceUsd).toFixed(2)}
+                </span>
+                <Button variant="outline" size="sm" onClick={disconnectWallet}>
+                  Disconnect
+                </Button>
+              </div>
+            ) : (
+              <Button onClick={connectWallet} disabled={isConnecting} size="sm">
+                <Wallet className="mr-2 h-4 w-4" />
+                {isConnecting ? 'Connecting...' : 'Connect Wallet'}
+              </Button>
+            )}
           </div>
         </div>
         <div className="container" style={{display:"flex",gap:32,paddingTop:12,paddingBottom:12,overflowX:"auto"}}>
@@ -29,8 +48,9 @@ export default function NavbarFooter({children}:{children:React.ReactNode}){
           <Link to="/?filter=Sports" style={{fontSize:"14px",fontWeight:activeFilter==="Sports"?600:500,color:activeFilter==="Sports"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Sports"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Sports</Link>
           <Link to="/?filter=Crypto" style={{fontSize:"14px",fontWeight:activeFilter==="Crypto"?600:500,color:activeFilter==="Crypto"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Crypto"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Crypto</Link>
           <Link to="/?filter=Finance" style={{fontSize:"14px",fontWeight:activeFilter==="Finance"?600:500,color:activeFilter==="Finance"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Finance"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Finance</Link>
-          <Link to="/?filter=Economy" style={{fontSize:"14px",fontWeight:activeFilter==="Economy"?600:500,color:activeFilter==="Economy"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Economy"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Tech</Link>
-          <Link to="/?filter=Commodities" style={{fontSize:"14px",fontWeight:activeFilter==="Commodities"?600:500,color:activeFilter==="Commodities"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Commodities"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Culture</Link>
+          <Link to="/?filter=Economy" style={{fontSize:"14px",fontWeight:activeFilter==="Economy"?600:500,color:activeFilter==="Economy"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Economy"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Economy</Link>
+          <Link to="/?filter=Technology" style={{fontSize:"14px",fontWeight:activeFilter==="Technology"?600:500,color:activeFilter==="Technology"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Technology"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Tech</Link>
+          <Link to="/?filter=Commodities" style={{fontSize:"14px",fontWeight:activeFilter==="Commodities"?600:500,color:activeFilter==="Commodities"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Commodities"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Commodities</Link>
         </div>
       </nav>
       {children}
