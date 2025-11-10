@@ -13,7 +13,7 @@ export default function NavbarFooter(){
   
   return (
     <div>
-      <nav style={{borderBottom:"1px solid var(--pp-line)",background:"var(--pp-surface)"}}>
+      <nav style={{position:"sticky",top:0,zIndex:100,borderBottom:"1px solid var(--pp-line)",background:"var(--pp-surface)"}}>
         <div className="container" style={{display:"flex",gap:24,alignItems:"center",height:64}}>
           <Link to="/" aria-label="PredictPlus Home" style={{fontFamily:"Inter Tight",fontWeight:800,fontSize:"20px",letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:6}}>
             <span style={{width:28,height:28,borderRadius:6,background:"linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:"16px"}}>📊</span>
