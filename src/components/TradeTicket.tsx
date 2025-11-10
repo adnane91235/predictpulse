@@ -131,10 +131,11 @@ export default function TradeTicket({ marketId, currentPrice }: TradeTicketProps
         disabled={executing || loading || !amt}
         className="card" 
         style={{
-          padding:12,
+          padding:"8px 12px",
           background: executing || loading ? 'var(--pp-border)' : 'var(--pp-primary)',
           color:"#000",
           fontWeight:600,
+          fontSize:"14px",
           cursor: executing || loading ? 'not-allowed' : 'pointer'
         }}
       >
