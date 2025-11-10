@@ -1,28 +1,29 @@
 import React from "react";
 export default function FiltersBar(){
   const [active, setActive] = React.useState("All");
-  const cats = ["All","Politics","Crypto","Sports","Culture","Tech","Weather"];
+  const cats = ["All","Gov Shutdown","Trump","Venezuela","Gaza","Chile Election","Mamdani","Gemini 3","China"];
   return (
-    <div className="container" style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center",paddingTop:20,paddingBottom:20}}>
-      {cats.map(x=>
-        <button 
-          key={x} 
-          onClick={()=>setActive(x)}
-          style={{
-            padding:"8px 18px",
-            borderRadius:"var(--pp-radius-pill)",
-            fontSize:"14px",
-            fontWeight:600,
-            border:"1px solid var(--pp-line)",
-            background: active===x ? "var(--pp-primary-ink)" : "var(--pp-surface)",
-            color: active===x ? "var(--pp-primary)" : "var(--pp-text-secondary)",
-            transition:"all 0.2s ease"
-          }} 
-          aria-pressed={active===x}
-          onMouseEnter={e=>{if(active!==x) e.currentTarget.style.borderColor="var(--pp-line-hover)"}}
-          onMouseLeave={e=>{if(active!==x) e.currentTarget.style.borderColor="var(--pp-line)"}}
-        >{x}</button>
-      )}
+    <div style={{background:"var(--pp-surface-elevated)",borderBottom:"1px solid var(--pp-line)"}}>
+      <div className="container" style={{display:"flex",gap:8,paddingTop:16,paddingBottom:16,overflowX:"auto"}}>
+        {cats.map(x=>
+          <button 
+            key={x} 
+            onClick={()=>setActive(x)}
+            style={{
+              padding:"6px 14px",
+              borderRadius:8,
+              fontSize:"13px",
+              fontWeight:500,
+              border:"1px solid var(--pp-line)",
+              background: active===x ? "var(--pp-primary)" : "var(--pp-surface)",
+              color: active===x ? "#fff" : "var(--pp-text-secondary)",
+              transition:"all 0.2s ease",
+              whiteSpace:"nowrap"
+            }} 
+            aria-pressed={active===x}
+          >{x}</button>
+        )}
+      </div>
     </div>
   );
 }

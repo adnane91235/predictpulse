@@ -1,26 +1,16 @@
 .card{
   display:grid;
-  gap:14px;
-  padding:18px;
-  transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  gap:12px;
+  padding:16px;
+  transition:all 0.2s ease;
   position:relative;
   overflow:hidden;
-}
-.card::before{
-  content:'';
-  position:absolute;
-  top:0;left:0;right:0;bottom:0;
-  background:linear-gradient(135deg, var(--pp-primary-glow) 0%, transparent 50%);
-  opacity:0;
-  transition:opacity 0.3s ease;
-  pointer-events:none;
+  background:var(--pp-surface);
 }
 .card:hover{
-  transform:translateY(-4px);
-  border-color:var(--pp-primary);
-  box-shadow:0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--pp-primary-glow);
+  box-shadow:0 2px 8px rgba(0, 0, 0, 0.08);
+  border-color:var(--pp-line-hover);
 }
-.card:hover::before{opacity:1}
 
 .header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 
@@ -50,14 +40,13 @@
 }
 
 .title{
-  font-size:16px;
-  font-weight:600;
-  line-height:1.4;
+  font-size:15px;
+  font-weight:500;
+  line-height:1.5;
   margin:0;
   color:var(--pp-text);
   transition:color 0.2s ease;
 }
-.card:hover .title{color:#fff}
 
 .row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 
@@ -75,14 +64,11 @@
 }
 
 .big{
-  font-family:"Inter Tight", sans-serif;
-  font-weight:800;
-  font-size:36px;
+  font-family:"Inter", sans-serif;
+  font-weight:700;
+  font-size:32px;
   line-height:1;
-  background:linear-gradient(135deg, var(--pp-primary) 0%, #A8C5FF 100%);
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
-  background-clip:text;
+  color:var(--pp-text);
 }
 
 .meta{
