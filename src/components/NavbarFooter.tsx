@@ -57,6 +57,10 @@ export default function NavbarFooter(){
                   borderRadius:"12px",
                   boxShadow:"0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)",
                   transition:"all 0.2s ease",
+                  display:"flex",
+                  alignItems:"center",
+                  justifyContent:"center",
+                  gap:"6px",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-1px)";
@@ -67,7 +71,7 @@ export default function NavbarFooter(){
                   e.currentTarget.style.boxShadow = "0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)";
                 }}
               >
-                <Wallet className="mr-2 h-4 w-4" />
+                <Wallet className="h-4 w-4" />
                 {isConnecting ? 'Connecting...' : 'Connect Wallet'}
               </Button>
             )}
