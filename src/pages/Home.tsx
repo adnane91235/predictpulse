@@ -8,9 +8,9 @@ export default function Home(){
   React.useEffect(()=>{ fetchMarkets().then(setItems); },[]);
   return (
     <>
-      <section className="section container" style={{display:"grid",gap:12}}>
-        <h1 style={{margin:0,fontFamily:"Inter Tight"}}>Markets</h1>
-        <p style={{opacity:.8}}>Discover what the world thinks will happen next.</p>
+      <section className="section container" style={{display:"grid",gap:16,paddingTop:40,paddingBottom:20}}>
+        <h1 style={{margin:0,fontFamily:"Inter Tight",fontSize:"48px",fontWeight:800,letterSpacing:"-0.03em",background:"linear-gradient(135deg, var(--pp-text) 0%, var(--pp-text-secondary) 100%)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text"}}>Markets</h1>
+        <p style={{color:"var(--pp-text-secondary)",fontSize:"18px",maxWidth:600}}>Discover what the world thinks will happen next. Trade on outcomes you believe in.</p>
       </section>
       <FiltersBar/>
       <MarketGrid items={items}/>

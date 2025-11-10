@@ -1,11 +1,105 @@
-.card{display:grid;gap:12px;padding:16px;transition:transform .12s ease, border-color .12s}
-.card:hover{transform:translateY(-2px);border-color:var(--pp-primary)}
-.header{display:flex;justify-content:space-between;align-items:center}
-.category{font-size:12px;color:var(--pp-muted);background:var(--pp-chip);padding:4px 8px;border-radius:var(--pp-radius-pill)}
-.badge{font-size:11px;color:#fff;background:linear-gradient(90deg,var(--pp-primary),#9ebcff); padding:4px 8px;border-radius:var(--pp-radius-pill)}
-.title{font-size:16px;line-height:1.35;margin:0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.odds{display:flex;align-items:baseline;gap:8px}
-.big{font-family:"Inter Tight";font-weight:700;font-size:32px;color:var(--pp-primary)}
-.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.chip{font-size:12px;color:var(--pp-muted);background:var(--pp-chip);padding:4px 8px;border-radius:var(--pp-radius-pill)}
+.card{
+  display:grid;
+  gap:14px;
+  padding:18px;
+  transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(135deg, var(--pp-primary-glow) 0%, transparent 50%);
+  opacity:0;
+  transition:opacity 0.3s ease;
+  pointer-events:none;
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:var(--pp-primary);
+  box-shadow:0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--pp-primary-glow);
+}
+.card:hover::before{opacity:1}
+
+.header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+.category{
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:var(--pp-text-secondary);
+  background:var(--pp-chip);
+  padding:5px 10px;
+  border-radius:var(--pp-radius-pill);
+  transition:all 0.2s ease;
+}
+.card:hover .category{background:var(--pp-chip-hover)}
+
+.badge{
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--pp-primary) 0%,#7BA0FF 100%);
+  padding:5px 10px;
+  border-radius:var(--pp-radius-pill);
+  box-shadow:0 2px 8px var(--pp-primary-glow);
+}
+
+.title{
+  font-size:16px;
+  font-weight:600;
+  line-height:1.4;
+  margin:0;
+  color:var(--pp-text);
+  transition:color 0.2s ease;
+}
+.card:hover .title{color:#fff}
+
+.row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+
+.odds{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.odds span:last-child{
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:var(--pp-muted);
+}
+
+.big{
+  font-family:"Inter Tight", sans-serif;
+  font-weight:800;
+  font-size:36px;
+  line-height:1;
+  background:linear-gradient(135deg, var(--pp-primary) 0%, #A8C5FF 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.meta{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  align-items:flex-end;
+}
+
+.chip{
+  font-size:11px;
+  font-weight:500;
+  color:var(--pp-text-secondary);
+  background:var(--pp-chip);
+  padding:4px 10px;
+  border-radius:var(--pp-radius-pill);
+  white-space:nowrap;
+  transition:all 0.2s ease;
+}
+.card:hover .chip{background:var(--pp-chip-hover);color:var(--pp-text)}
