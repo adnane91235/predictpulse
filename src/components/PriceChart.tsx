@@ -3,9 +3,8 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "rec
 
 const data = Array.from({length:48}).map((_,i)=>({ 
   t: i, 
-  outcome1: 0.70+Math.sin(i/4)/15 + (Math.random()-0.5)/40,
-  outcome2: 0.28-Math.sin(i/5)/20 + (Math.random()-0.5)/40,
-  outcome3: 0.03 + (Math.random()-0.5)/80
+  yes: 0.70+Math.sin(i/4)/15 + (Math.random()-0.5)/40,
+  no: 0.30-Math.sin(i/5)/20 + (Math.random()-0.5)/40
 }));
 
 const timeRanges = ["1H", "6H", "1D", "1W", "1M", "ALL"];
@@ -41,26 +40,20 @@ export default function PriceChart(){
             />
             <Line 
               type="monotone" 
-              dataKey="outcome1" 
+              dataKey="yes" 
+              name="Yes"
               dot={false} 
               strokeWidth={2} 
-              stroke="#ff8c42" 
+              stroke="#16a34a" 
               activeDot={{r:4}}
             />
             <Line 
               type="monotone" 
-              dataKey="outcome2" 
+              dataKey="no" 
+              name="No"
               dot={false} 
               strokeWidth={2} 
-              stroke="#6b9bd1"
-              activeDot={{r:4}}
-            />
-            <Line 
-              type="monotone" 
-              dataKey="outcome3" 
-              dot={false} 
-              strokeWidth={2} 
-              stroke="#f4c542"
+              stroke="#dc2626"
               activeDot={{r:4}}
             />
           </LineChart>

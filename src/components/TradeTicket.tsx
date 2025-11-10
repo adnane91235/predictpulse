@@ -7,9 +7,34 @@ export default function TradeTicket(){
   return (
     <div className="card" style={{padding:16,display:"grid",gap:12}}>
       <div role="tablist" aria-label="Choose side" style={{display:"flex",gap:8}}>
-        {(["YES","NO"] as const).map(s=>
-          <button key={s} role="tab" aria-selected={side===s} onClick={()=>setSide(s)} className="input" style={{borderRadius:"var(--pp-radius-pill)",background: side===s?"var(--pp-primary-ink)":"var(--pp-surface)", color: side===s?"var(--pp-primary)":"var(--pp-text)"}}>{s}</button>
-        )}
+        <button 
+          role="tab" 
+          aria-selected={side==="YES"} 
+          onClick={()=>setSide("YES")} 
+          className="input" 
+          style={{
+            borderRadius:"var(--pp-radius-pill)",
+            background: side==="YES" ? "#16a34a" : "var(--pp-surface)", 
+            color: side==="YES" ? "white" : "var(--pp-text)",
+            border: side==="YES" ? "none" : "1px solid var(--pp-line)"
+          }}
+        >
+          YES
+        </button>
+        <button 
+          role="tab" 
+          aria-selected={side==="NO"} 
+          onClick={()=>setSide("NO")} 
+          className="input" 
+          style={{
+            borderRadius:"var(--pp-radius-pill)",
+            background: side==="NO" ? "#dc2626" : "var(--pp-surface)", 
+            color: side==="NO" ? "white" : "var(--pp-text)",
+            border: side==="NO" ? "none" : "1px solid var(--pp-line)"
+          }}
+        >
+          NO
+        </button>
       </div>
       <label>Price (probability)
         <input className="input" type="number" min={0.01} max={0.99} step={0.01} value={price} onChange={e=>setPrice(parseFloat(e.target.value))} />
