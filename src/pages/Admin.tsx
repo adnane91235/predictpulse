@@ -147,7 +147,7 @@ export default function Admin() {
           Thumbnail Generator
         </h1>
         <p style={{color: "var(--pp-text-secondary)", fontSize: 16}}>
-          Batch generate AI thumbnails for markets missing images
+          Batch generate AI thumbnails for existing markets (new markets get thumbnails automatically)
         </p>
       </div>
 
@@ -287,9 +287,9 @@ export default function Admin() {
       }}>
         <AlertCircle size={20} style={{color: "var(--pp-primary)", flexShrink: 0, marginTop: 2}} />
         <div style={{fontSize: 14, color: "var(--pp-text-secondary)"}}>
-          <strong style={{color: "var(--pp-text)"}}>Note:</strong> Each thumbnail costs AI credits. 
-          Generation includes a 1-second delay between requests to avoid rate limits. 
-          If rate-limited, generation will pause for 60 seconds automatically.
+          <strong style={{color: "var(--pp-text)"}}>Automatic Generation:</strong> All new markets synced from Polymarket 
+          automatically get AI-generated thumbnails. This page is only for backfilling existing markets that were created 
+          before thumbnail generation was enabled. Generation includes a 1-second delay to avoid rate limits.
         </div>
       </div>
     </div>

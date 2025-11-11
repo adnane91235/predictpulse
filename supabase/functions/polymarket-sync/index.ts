@@ -5,6 +5,106 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Background thumbnail generation function
+async function generateThumbnailInBackground(marketId: string, title: string, category: string) {
+  try {
+    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    if (!LOVABLE_API_KEY) {
+      console.error('LOVABLE_API_KEY not configured, skipping thumbnail generation');
+      return;
+    }
+
+    const prompt = createImagePrompt(title, category);
+    
+    console.log(`[Background] Generating thumbnail for: ${title.substring(0, 50)}...`);
+
+    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.5-flash-image-preview',
+        messages: [{ role: 'user', content: prompt }],
+        modalities: ['image', 'text']
+      })
+    });
+
+    if (!response.ok) {
+      console.error(`[Background] Failed to generate thumbnail: ${response.status}`);
+      return;
+    }
+
+    const data = await response.json();
+    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    
+    if (!imageUrl) {
+      console.error('[Background] No image URL in response');
+      return;
+    }
+
+    // Update market with thumbnail
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
+    const { error } = await supabase
+      .from('markets')
+      .update({ thumbnail_url: imageUrl })
+      .eq('id', marketId);
+
+    if (error) {
+      console.error('[Background] Failed to update market with thumbnail:', error);
+    } else {
+      console.log(`[Background] ✅ Generated thumbnail for: ${title.substring(0, 50)}...`);
+    }
+  } catch (error) {
+    console.error('[Background] Error generating thumbnail:', error);
+  }
+}
+
+function createImagePrompt(title: string, category: string): string {
+  const baseStyle = 'Modern, clean, professional illustration for a prediction market. 16:9 aspect ratio. Vibrant colors with gradient backgrounds.';
+  
+  const titleLower = title.toLowerCase();
+  
+  if (category === 'CRYPTO' || titleLower.includes('bitcoin') || titleLower.includes('btc')) {
+    return `${baseStyle} Bitcoin cryptocurrency theme with golden coin, blockchain network patterns, and upward trending charts. Dark blue to purple gradient background.`;
+  }
+  
+  if (category === 'CRYPTO' || titleLower.includes('ethereum') || titleLower.includes('eth')) {
+    return `${baseStyle} Ethereum cryptocurrency theme with silver/purple ethereal diamond logo, digital networks, and market charts. Purple to blue gradient background.`;
+  }
+  
+  if (category === 'CRYPTO' || titleLower.includes('solana') || titleLower.includes('sol')) {
+    return `${baseStyle} Solana cryptocurrency theme with teal/purple gradient logo, fast blockchain visualization, and rising price indicators. Teal to purple gradient background.`;
+  }
+  
+  if (category === 'SPORTS' || titleLower.includes('nba') || titleLower.includes('basketball')) {
+    return `${baseStyle} NBA basketball theme with basketball, court elements, and action silhouettes. Orange to red gradient background.`;
+  }
+  
+  if (category === 'SPORTS' || titleLower.includes('nfl') || titleLower.includes('football')) {
+    return `${baseStyle} NFL football theme with football, field elements, and player silhouettes. Green to dark green gradient background.`;
+  }
+  
+  if (category === 'SPORTS' || titleLower.includes('nhl') || titleLower.includes('hockey')) {
+    return `${baseStyle} NHL hockey theme with hockey puck, ice rink elements, and player silhouettes. Light blue to dark blue gradient background.`;
+  }
+  
+  if (category === 'POLITICS' || titleLower.includes('election') || titleLower.includes('president')) {
+    return `${baseStyle} Political theme with capitol building silhouette, voting elements, and patriotic imagery. Red to blue gradient background.`;
+  }
+  
+  if (category === 'TECHNOLOGY' || titleLower.includes('ai') || titleLower.includes('tech')) {
+    return `${baseStyle} Technology theme with circuit boards, AI neural networks, and futuristic elements. Cyan to blue gradient background.`;
+  }
+  
+  return `${baseStyle} Economic market theme with rising charts, financial graphs, and global market indicators. Blue to teal gradient background.`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -170,6 +270,11 @@ Deno.serve(async (req) => {
         if (outcomesError) {
           console.error(`Failed to insert outcomes for ${slug}:`, outcomesError);
         }
+
+        // Trigger thumbnail generation in background (non-blocking)
+        generateThumbnailInBackground(market.id, title, category).catch(err => 
+          console.error('Background thumbnail generation failed:', err)
+        );
 
         imported++;
         existingSlugs.add(slug);
