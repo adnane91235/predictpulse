@@ -6,6 +6,7 @@ import { Wallet } from "lucide-react";
 import logo from "@/assets/logo.png";
 import PageTransition from "./PageTransition";
 import MobileNav from "./MobileNav";
+import BackToTop from "./BackToTop";
 
 interface CategoryCount {
   category: string;
@@ -170,6 +171,7 @@ export default function NavbarFooter(){
           </div>
         </div>
       </footer>
+      <BackToTop />
     </div>
   );
 }
