@@ -42,7 +42,7 @@ export default function NavbarFooter(){
   return (
     <div>
       <nav style={{position:"sticky",top:0,zIndex:100,borderBottom:"1px solid var(--pp-line)",background:"var(--pp-surface)"}}>
-        <div className="container" style={{display:"flex",gap:12,alignItems:"center",height:64,flexWrap:"wrap"}}>
+        <div className="container" style={{display:"flex",gap:12,alignItems:"center",height:64,flexWrap:"nowrap",justifyContent:"space-between"}}>
           <Link to="/" aria-label="PredictPlus Home" className="nav-brand" style={{fontFamily:"Inter Tight",fontWeight:800,fontSize:"20px",letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:8}}>
             <img src={logo} alt="PredictPlus Logo" style={{width:36,height:36,objectFit:"contain"}} />
             <span style={{color:"var(--pp-text)"}}>PredictPlus</span>
@@ -50,7 +50,7 @@ export default function NavbarFooter(){
           <form onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} role="search" aria-label="Search markets" className="nav-search" style={{flex:1,maxWidth:400,minWidth:0}}>
             <input className="input desktop-search" placeholder="Search markets" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search" style={{width:"100%",height:40,fontSize:"14px"}} />
           </form>
-          <div className="nav-links" style={{display:"flex",gap:12,alignItems:"center",marginLeft:"auto"}}>
+          <div className="nav-links" style={{display:"flex",gap:12,alignItems:"center",marginLeft:"auto",flex:"0 0 auto",flexShrink:0}}>
             <Link to="/portfolio" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Portfolio</Link>
             <Link to="/leaderboard" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Leaderboard</Link>
             <Link to="/admin" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Admin</Link>
