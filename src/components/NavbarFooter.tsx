@@ -109,34 +109,6 @@ export default function NavbarFooter(){
             <MobileNav />
           </div>
         </div>
-        
-        {/* Mobile search bar - separate section */}
-        <div className="mobile-search-container" style={{display:"none",padding:"12px 16px",background:"var(--pp-surface)"}}>
-          <form 
-            onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} 
-            role="search" 
-            aria-label="Search markets"
-          >
-            <input 
-              className="input" 
-              placeholder="Search markets" 
-              value={q} 
-              onChange={e=>setQ(e.target.value)} 
-              aria-label="Search" 
-              style={{
-                width:"100%",
-                height:44,
-                fontSize:"15px",
-                borderRadius:"12px",
-                border:"1px solid var(--pp-line)",
-                padding:"0 16px",
-                boxShadow:"0 2px 8px rgba(0, 0, 0, 0.04)",
-                background:"var(--pp-surface)"
-              }} 
-            />
-          </form>
-        </div>
-        
         <div className="container category-scroll animate-fade-in" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center",scrollBehavior:"smooth"}}>
           <Link
             to={`/?sort=trending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
