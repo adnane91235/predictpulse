@@ -2,7 +2,9 @@ import React from "react";
 import {useSearchParams} from "react-router-dom";
 import MarketGrid from "../components/MarketGrid";
 import PullToRefresh from "../components/PullToRefresh";
-import {fetchMarkets} from "../lib/apiClient";
+import SortTabs from "../components/SortTabs";
+import CategoryFilter from "../components/CategoryFilter";
+import {fetchMarkets, fetchCategories} from "../lib/apiClient";
 import {useInfiniteScroll} from "../hooks/useInfiniteScroll";
 
 const BATCH_SIZE = 50;
@@ -13,12 +15,24 @@ export default function Home(){
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [offset, setOffset] = React.useState(0);
   const [hasMore, setHasMore] = React.useState(true);
+  const [categories, setCategories] = React.useState<{ category: string; count: number }[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category");
   const sort = (searchParams.get("sort") as 'trending' | 'new' | 'ending' | 'popular' | 'default') || 'trending';
+  
   const setSort = React.useCallback((s: 'trending' | 'new' | 'ending' | 'popular' | 'default') => {
     const next = new URLSearchParams(searchParams);
     next.set('sort', s);
+    setSearchParams(next);
+  }, [searchParams, setSearchParams]);
+
+  const setCategory = React.useCallback((cat: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (cat) {
+      next.set('category', cat);
+    } else {
+      next.delete('category');
+    }
     setSearchParams(next);
   }, [searchParams, setSearchParams]);
   
@@ -87,16 +101,31 @@ export default function Home(){
   React.useEffect(() => { 
     loadInitialMarkets();
   }, [loadInitialMarkets]);
+
+  React.useEffect(() => {
+    fetchCategories().then(setCategories).catch(console.error);
+  }, []);
   
   return (
     <PullToRefresh onRefresh={loadInitialMarkets}>
-      <MarketGrid 
-        items={items} 
-        loading={loading}
-        loadingMore={loadingMore}
-        hasMore={hasMore}
-        loadMoreRef={loadMoreRef}
-      />
+      <div className="space-y-4">
+        <SortTabs value={sort} onChange={setSort} />
+        <CategoryFilter 
+          categories={categories} 
+          selected={category} 
+          onSelect={setCategory}
+        />
+        <div className="text-sm text-muted-foreground px-4">
+          Showing {items.length} markets
+        </div>
+        <MarketGrid 
+          items={items} 
+          loading={loading}
+          loadingMore={loadingMore}
+          hasMore={hasMore}
+          loadMoreRef={loadMoreRef}
+        />
+      </div>
     </PullToRefresh>
   );
 }

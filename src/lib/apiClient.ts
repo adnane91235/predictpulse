@@ -127,3 +127,10 @@ export async function fetchPortfolio(userId: string): Promise<Position[]> {
   // For now, return empty array - will implement with proper JWT parsing
   return [];
 }
+
+export async function fetchCategories(): Promise<{ category: string; count: number }[]> {
+  const url = new URL(`${BASE_URL}/markets-categories`);
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`Failed to fetch categories: ${res.statusText}`);
+  return res.json();
+}
