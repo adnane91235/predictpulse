@@ -4,6 +4,7 @@ import PriceChart from "../components/PriceChart";
 import OrderBook from "../components/OrderBook";
 import TradeTicket from "../components/TradeTicket";
 import StatChip from "../components/StatChip";
+import Comments from "../components/Comments";
 import {fetchMarketDetail} from "../lib/apiClient";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -31,6 +32,7 @@ export default function MarketDetail(){
             <h4 style={{marginTop:0}}>About this market</h4>
             <p style={{opacity:.85}}>{m.description}</p>
           </div>
+          <Comments marketId={m.id} />
         </div>
         <div style={{display:"grid",gap:16}}>
           <TradeTicket marketId={m.id} currentPrice={m.yes} />
