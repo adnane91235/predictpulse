@@ -3,19 +3,28 @@ import {useSearchParams} from "react-router-dom";
 import MarketGrid from "../components/MarketGrid";
 import PullToRefresh from "../components/PullToRefresh";
 import {fetchMarkets} from "../lib/apiClient";
+import {useInfiniteScroll} from "../hooks/useInfiniteScroll";
+
+const BATCH_SIZE = 50;
 
 export default function Home(){
   const [items,setItems]=React.useState([] as any[]);
   const [loading, setLoading] = React.useState(true);
+  const [loadingMore, setLoadingMore] = React.useState(false);
+  const [offset, setOffset] = React.useState(0);
+  const [hasMore, setHasMore] = React.useState(true);
   const [searchParams] = useSearchParams();
   const category = searchParams.get("category");
   
-  const loadMarkets = React.useCallback(async () => {
+  const loadInitialMarkets = React.useCallback(async () => {
     setLoading(true);
+    setOffset(0);
+    setHasMore(true);
     try {
       const data = await fetchMarkets({ 
         status: 'open', 
-        limit: 2000,
+        limit: BATCH_SIZE,
+        offset: 0,
         category: category || undefined
       });
       // Deduplicate by ID to prevent any duplicates
@@ -26,18 +35,60 @@ export default function Home(){
         return true;
       });
       setItems(unique);
+      setOffset(BATCH_SIZE);
+      setHasMore(data.length === BATCH_SIZE);
     } finally {
       setLoading(false);
     }
   }, [category]);
 
+  const loadMoreMarkets = React.useCallback(async () => {
+    if (loadingMore || !hasMore) return;
+    
+    setLoadingMore(true);
+    try {
+      const data = await fetchMarkets({ 
+        status: 'open', 
+        limit: BATCH_SIZE,
+        offset,
+        category: category || undefined
+      });
+      
+      // Deduplicate new data
+      const seen = new Set(items.map((m: any) => m.id));
+      const unique = data.filter((m: any) => {
+        if (seen.has(m.id)) return false;
+        seen.add(m.id);
+        return true;
+      });
+      
+      setItems(prev => [...prev, ...unique]);
+      setOffset(prev => prev + BATCH_SIZE);
+      setHasMore(data.length === BATCH_SIZE);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [offset, loadingMore, hasMore, category, items]);
+
+  const loadMoreRef = useInfiniteScroll({
+    onLoadMore: loadMoreMarkets,
+    hasMore,
+    loading: loadingMore
+  });
+
   React.useEffect(() => { 
-    loadMarkets();
-  }, [loadMarkets]);
+    loadInitialMarkets();
+  }, [loadInitialMarkets]);
   
   return (
-    <PullToRefresh onRefresh={loadMarkets}>
-      <MarketGrid items={items} loading={loading}/>
+    <PullToRefresh onRefresh={loadInitialMarkets}>
+      <MarketGrid 
+        items={items} 
+        loading={loading}
+        loadingMore={loadingMore}
+        hasMore={hasMore}
+        loadMoreRef={loadMoreRef}
+      />
     </PullToRefresh>
   );
 }
