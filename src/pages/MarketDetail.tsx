@@ -7,6 +7,7 @@ import StatChip from "../components/StatChip";
 import Comments from "../components/Comments";
 import {fetchMarketDetail} from "../lib/apiClient";
 import { useAuth } from "@/contexts/AuthContext";
+import MarketDetailSkeleton from "../components/MarketDetailSkeleton";
 
 export default function MarketDetail(){
   const {id}=useParams();
@@ -14,7 +15,8 @@ export default function MarketDetail(){
   const { user } = useAuth();
   
   React.useEffect(()=>{ if(id) fetchMarketDetail(id).then(setM); },[id]);
-  if(!m) return <div className="container section">Loading…</div>
+  
+  if(!m) return <MarketDetailSkeleton />;
   return (
     <div className="container" style={{paddingTop:24,paddingBottom:48}}>
       <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:20}}>
