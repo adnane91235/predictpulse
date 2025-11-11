@@ -20,13 +20,5 @@ export default function Home(){
     ? items 
     : items.filter(m => m.category === filter);
   
-  if (loading) {
-    return (
-      <div className="container section" style={{textAlign: 'center', padding: 60}}>
-        Loading markets...
-      </div>
-    );
-  }
-  
-  return <MarketGrid items={filtered}/>;
+  return <MarketGrid items={filtered} loading={loading}/>;
 }
