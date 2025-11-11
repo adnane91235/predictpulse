@@ -71,20 +71,51 @@ serve(async (req) => {
     }
 
     const data = await response.json();
-    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const rawUrl: string | undefined = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
     
-    if (!imageUrl) {
+    if (!rawUrl) {
       throw new Error('No image returned from AI');
     }
 
-    // Update the market with the generated thumbnail
+    // Prepare bytes for storage upload
+    let bytes: Uint8Array;
+    let contentType = 'image/png';
+    if (rawUrl.startsWith('data:')) {
+      const [meta, b64] = rawUrl.split(',');
+      const ct = meta?.split(';')?.[0]?.split(':')?.[1];
+      if (ct) contentType = ct;
+      bytes = base64ToUint8Array(b64);
+    } else {
+      const imgResp = await fetch(rawUrl);
+      const arr = await imgResp.arrayBuffer();
+      bytes = new Uint8Array(arr);
+      const ct = imgResp.headers.get('content-type');
+      if (ct) contentType = ct;
+    }
+
+    // Upload to storage and store a small public URL in DB
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    const fileExt = contentType.includes('jpeg') ? 'jpg' : contentType.includes('webp') ? 'webp' : 'png';
+    const path = `markets/${marketId}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('thumbnails')
+      .upload(path, bytes, { contentType, upsert: true });
+
+    if (uploadError) {
+      console.error('Storage upload error:', uploadError);
+      throw uploadError;
+    }
+
+    const { data: publicUrlData } = supabase.storage.from('thumbnails').getPublicUrl(path);
+    const publicUrl = publicUrlData.publicUrl;
+
     const { error: updateError } = await supabase
       .from('markets')
-      .update({ thumbnail_url: imageUrl })
+      .update({ thumbnail_url: publicUrl })
       .eq('id', marketId);
 
     if (updateError) {
@@ -98,7 +129,7 @@ serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         marketId,
-        thumbnailUrl: imageUrl 
+        thumbnailUrl: publicUrl 
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

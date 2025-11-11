@@ -14,7 +14,7 @@ async function generateThumbnailInBackground(marketId: string, title: string, ca
   }
 
   try {
-    const prompt = createImagePrompt(title, category);
+    const prompt = createImagePrompt(title, category, marketId);
     
     console.log(`Generating thumbnail for market ${marketId}: ${title}`);
 
@@ -68,32 +68,44 @@ async function generateThumbnailInBackground(marketId: string, title: string, ca
   }
 }
 
-function createImagePrompt(title: string, category: string): string {
-  const baseStyle = 'Modern, clean, professional illustration for a prediction market. 16:9 aspect ratio. Vibrant colors with gradient backgrounds.';
-  
+function createImagePrompt(title: string, category: string, marketId?: string): string {
+  const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background';
   const titleLower = title.toLowerCase();
-  
-  if (category === 'CRYPTO' || titleLower.includes('bitcoin') || titleLower.includes('btc')) {
-    return `${baseStyle} Bitcoin cryptocurrency theme with golden coin, blockchain network patterns, and upward trending charts. Dark blue to purple gradient background.`;
-  }
-  
-  if (category === 'CRYPTO' || titleLower.includes('ethereum') || titleLower.includes('eth')) {
-    return `${baseStyle} Ethereum cryptocurrency theme with silver/purple ethereal diamond logo, digital networks, and market charts. Purple to blue gradient background.`;
-  }
-  
-  if (category === 'SPORTS') {
-    return `${baseStyle} Sports theme with athletic action, competition elements, and dynamic movement. Orange to red gradient background.`;
-  }
-  
-  if (category === 'POLITICS') {
-    return `${baseStyle} Political theme with capitol building silhouette, voting elements, and patriotic imagery. Red to blue gradient background.`;
-  }
-  
-  if (category === 'TECHNOLOGY') {
-    return `${baseStyle} Technology theme with circuit boards, digital networks, and futuristic elements. Cyan to blue gradient background.`;
-  }
-  
-  return `${baseStyle} Economic market theme with rising charts, financial graphs, and global market indicators. Blue to teal gradient background.`;
+  const uniqueContext = title.substring(0, 80);
+  const uniqueSuffix = ` Unique key: ${marketId ?? ''}`;
+
+  // Sports
+  if (titleLower.includes('nba') || titleLower.includes('basketball')) return `${baseStyle}. Basketball icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('nfl') || (titleLower.includes('football') && !titleLower.includes('soccer'))) return `${baseStyle}. Football icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('nhl') || titleLower.includes('hockey')) return `${baseStyle}. Hockey icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('soccer') || titleLower.includes('world cup')) return `${baseStyle}. Soccer ball icon for: ${uniqueContext}.${uniqueSuffix}`;
+
+  // Politics
+  if (titleLower.includes('election') || titleLower.includes('vote')) return `${baseStyle}. Ballot box icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('government') || titleLower.includes('shutdown')) return `${baseStyle}. Capitol building icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('president') || titleLower.includes('trump') || titleLower.includes('biden')) return `${baseStyle}. Political portrait silhouette for: ${uniqueContext}.${uniqueSuffix}`;
+
+  // Crypto
+  if (titleLower.includes('bitcoin') || titleLower.includes('btc')) return `${baseStyle}. Bitcoin B icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('ethereum') || titleLower.includes('eth')) return `${baseStyle}. Ethereum diamond icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('crypto') || titleLower.includes('coin')) return `${baseStyle}. Crypto coin icon for: ${uniqueContext}.${uniqueSuffix}`;
+
+  // Economy
+  if (titleLower.includes('fed') || titleLower.includes('interest')) return `${baseStyle}. Dollar or Fed icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('stock') || titleLower.includes('market')) return `${baseStyle}. Upward chart icon for: ${uniqueContext}.${uniqueSuffix}`;
+
+  // Technology
+  if (titleLower.includes('ai')) return `${baseStyle}. Circuit brain icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (titleLower.includes('tech')) return `${baseStyle}. Microchip icon for: ${uniqueContext}.${uniqueSuffix}`;
+
+  // Category defaults
+  if (category === 'SPORTS') return `${baseStyle}. Sports icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (category === 'POLITICS') return `${baseStyle}. Flag/building icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (category === 'CRYPTO') return `${baseStyle}. Cryptocurrency coin icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (category === 'ECONOMY') return `${baseStyle}. Dollar or chart icon for: ${uniqueContext}.${uniqueSuffix}`;
+  if (category === 'TECHNOLOGY') return `${baseStyle}. Gear or chip icon for: ${uniqueContext}.${uniqueSuffix}`;
+
+  return `${baseStyle}. Unique abstract icon for: ${uniqueContext}.${uniqueSuffix}`;
 }
 
 serve(async (req) => {
@@ -106,11 +118,20 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { data: markets, error } = await supabase
-      .from('markets')
-      .select('id, title, category')
-      .is('thumbnail_url', null)
-      .limit(50);
+    // Parse options
+    let force = false;
+    let limit = 50;
+    try {
+      const body = await req.json();
+      if (typeof body?.force === 'boolean') force = body.force;
+      if (typeof body?.limit === 'number') limit = Math.max(1, Math.min(200, body.limit));
+    } catch {}
+
+    let query = supabase.from('markets').select('id, title, category');
+    if (!force) {
+      query = query.is('thumbnail_url', null);
+    }
+    const { data: markets, error } = await query.limit(limit);
 
     if (error) {
       throw error;
