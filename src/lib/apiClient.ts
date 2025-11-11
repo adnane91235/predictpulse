@@ -40,11 +40,15 @@ export async function fetchMarkets(params?: {
   status?: string;
   category?: string;
   search?: string;
+  limit?: number;
+  offset?: number;
 }): Promise<Market[]> {
   const url = new URL(`${BASE_URL}/markets`);
   if (params?.status) url.searchParams.set('status', params.status);
   if (params?.category) url.searchParams.set('category', params.category);
   if (params?.search) url.searchParams.set('search', params.search);
+  if (params?.limit) url.searchParams.set('limit', String(params.limit));
+  if (params?.offset) url.searchParams.set('offset', String(params.offset));
 
   const res = await fetch(url.toString());
   if (!res.ok) throw new Error('Failed to fetch markets');

@@ -13,7 +13,7 @@ export default function Home(){
   const loadMarkets = React.useCallback(async () => {
     setLoading(true);
     try {
-      const data = await fetchMarkets({ status: 'open' });
+      const data = await fetchMarkets({ status: 'open', limit: 2000 });
       setItems(data);
     } finally {
       setLoading(false);

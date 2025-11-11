@@ -127,13 +127,15 @@ Deno.serve(async (req) => {
       const endDateStr = poly.endDate || poly.end_date_iso || poly.endDateIso;
       const endsAt = new Date(endDateStr);
       
-      // Map category from tags or category field
-      let category = 'ECONOMY';
+      // Determine category: prefer title analysis, then tags/category
+      const titleCategory = mapCategory(title);
+      let metaCategory: string | undefined = undefined;
       if (poly.tags && Array.isArray(poly.tags) && poly.tags.length > 0) {
-        category = mapCategory(poly.tags[0]);
+        metaCategory = mapCategory(String(poly.tags.join(' ')));
       } else if (poly.category) {
-        category = mapCategory(poly.category);
+        metaCategory = mapCategory(poly.category);
       }
+      const category = titleCategory !== 'ECONOMY' ? titleCategory : (metaCategory || 'ECONOMY');
 
       try {
         // Insert market
@@ -222,26 +224,53 @@ function createSlug(text: string): string {
     .slice(0, 70);
 }
 
-function mapCategory(polyCategory: string): string {
-  const categoryMap: Record<string, string> = {
-    'crypto': 'CRYPTO',
-    'cryptocurrency': 'CRYPTO',
-    'sports': 'SPORTS',
-    'football': 'SPORTS',
-    'basketball': 'SPORTS',
-    'politics': 'POLITICS',
-    'election': 'POLITICS',
-    'business': 'ECONOMY',
-    'economics': 'ECONOMY',
-    'technology': 'TECHNOLOGY',
-    'tech': 'TECHNOLOGY',
-    'ai': 'TECHNOLOGY',
-    'culture': 'CULTURE',
-    'entertainment': 'CULTURE',
-    'science': 'TECHNOLOGY',
-    'finance': 'FINANCE'
-  };
-
-  const normalized = polyCategory.toLowerCase();
-  return categoryMap[normalized] || 'ECONOMY';
+function mapCategory(input: string): string {
+  const text = input.toLowerCase();
+  
+  // CRYPTO patterns
+  if (text.includes('bitcoin') || text.includes('btc') || text.includes('ethereum') || text.includes('eth') ||
+      text.includes('crypto') || text.includes('solana') || text.includes('sol') || text.includes('doge') ||
+      text.includes('xrp') || text.includes('bnb') || text.includes('ada') || text.includes('avax') ||
+      text.includes('polygon') || text.includes('matic') || text.includes('chainlink') || text.includes('link') ||
+      text.includes('uniswap') || text.includes('defi') || text.includes('nft') || text.includes('web3') ||
+      text.includes('blockchain') || text.includes('coin') || text.includes('token')) {
+    return 'CRYPTO';
+  }
+  
+  // SPORTS patterns  
+  if (text.includes('nba') || text.includes('nfl') || text.includes('nhl') || text.includes('mlb') ||
+      text.includes('football') || text.includes('basketball') || text.includes('soccer') || text.includes('tennis') ||
+      text.includes('baseball') || text.includes('hockey') || text.includes('olympics') || text.includes('fifa') ||
+      text.includes('championship') || text.includes('playoffs') || text.includes('world cup') ||
+      text.includes('super bowl') || text.includes('champions league') || text.includes('premier league') ||
+      text.includes('lakers') || text.includes('warriors') || text.includes('celtics') || text.includes('bulls') ||
+      text.includes('yankees') || text.includes('cowboys') || text.includes('patriots') || text.includes('game ') ||
+      text.includes('match') || text.includes('vs ') || text.includes('vs.') || text.includes('beat ') ||
+      text.includes('win ') || text.includes('defeat') || text.includes('score') || text.includes('goal') ||
+      text.includes('sport') || text.includes('esport') || text.includes('counter-strike') || text.includes('elo') ||
+      text.includes('grammy') || text.includes('award') || text.includes('tournament')) {
+    return 'SPORTS';
+  }
+  
+  // POLITICS patterns
+  if (text.includes('trump') || text.includes('biden') || text.includes('election') || text.includes('president') ||
+      text.includes('congress') || text.includes('senate') || text.includes('republican') || text.includes('democrat') ||
+      text.includes('vote') || text.includes('poll') || text.includes('campaign') || text.includes('political') ||
+      text.includes('government') || text.includes('law') || text.includes('bill') || text.includes('policy') ||
+      text.includes('court') || text.includes('supreme') || text.includes('justice') || text.includes('impeach')) {
+    return 'POLITICS';
+  }
+  
+  // TECHNOLOGY patterns
+  if (text.includes('ai ') || text.includes('artificial intelligence') || text.includes('openai') || text.includes('chatgpt') ||
+      text.includes('tesla') || text.includes('spacex') || text.includes('apple') || text.includes('google') ||
+      text.includes('microsoft') || text.includes('amazon') || text.includes('meta') || text.includes('facebook') ||
+      text.includes('tech') || text.includes('software') || text.includes('app') || text.includes('ipo') ||
+      text.includes('stock') || text.includes('nasdaq') || text.includes('autonomous') || text.includes('robot') ||
+      text.includes('quantum') || text.includes('nasa') || text.includes('space') || text.includes('launch')) {
+    return 'TECHNOLOGY';
+  }
+  
+  // Default to ECONOMY for financial/economic topics
+  return 'ECONOMY';
 }

@@ -110,5 +110,43 @@ export const marketImages: Record<string, string> = {
 };
 
 export function getMarketImage(slug: string): string {
-  return marketImages[slug] || btcImg;
+  return marketImages[slug] || capitolImg;
+}
+
+export function getMarketImageMeta(slug: string, title?: string): string {
+  // 1) Exact mapping if available
+  if (marketImages[slug]) return marketImages[slug];
+
+  const hay = `${slug} ${title || ''}`.toLowerCase();
+
+  // 2) Heuristic mappings by keywords
+  if (hay.includes('bitcoin') || hay.includes('btc') || hay.includes('ethereum') || hay.includes('eth') ||
+      hay.includes('crypto') || hay.includes('solana') || hay.includes('sol') || hay.includes('xrp') ||
+      hay.includes('doge') || hay.includes('ada') || hay.includes('avax')) {
+    return btcImg;
+  }
+
+  if (hay.includes('nba') || hay.includes('nfl') || hay.includes('nhl') || hay.includes('mlb') ||
+      hay.includes('sport') || hay.includes('cfb') || hay.includes('ncaa') || hay.includes('game') || hay.includes('match') ||
+      hay.includes('championship') || hay.includes('tournament') || hay.includes(' vs ') || hay.includes('vs.') ||
+      hay.includes('ufc') || hay.includes('fifa') || hay.includes('premier league') || hay.includes('champions league')) {
+    return sportsImg;
+  }
+
+  if (hay.includes('fed') || hay.includes('rate') || hay.includes('cut') ||
+      hay.includes('bank') || hay.includes('interest') || hay.includes('inflation')) {
+    return fedImg;
+  }
+
+  if (hay.includes('president') || hay.includes('election') || hay.includes('trump') ||
+      hay.includes('biden') || hay.includes('vote') || hay.includes('congress')) {
+    return presidentImg;
+  }
+
+  if (hay.includes('oil') || hay.includes('gas') || hay.includes('energy')) return oilImg;
+  if (hay.includes('gold') || hay.includes('silver') || hay.includes('metal')) return goldImg;
+  if (hay.includes('house') || hay.includes('housing') || hay.includes('real estate') || hay.includes('rent') || hay.includes('property')) return housingImg;
+
+  // 3) Safe default
+  return capitolImg;
 }

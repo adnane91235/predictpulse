@@ -28,7 +28,8 @@ serve(async (req) => {
         outcomes:outcomes(*)
       `)
       .eq('status', status)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(1000); // Show up to 1000 markets
 
     if (category) {
       query = query.eq('category', category);

@@ -2,11 +2,11 @@ import React from "react";
 import { Link } from "react-router-dom";
 import css from "./MarketCard.module.css";
 import { Market } from "../../types/models";
-import { getMarketImage } from "@/lib/marketImages";
+import { getMarketImageMeta } from "@/lib/marketImages";
 
 export default function MarketCard(p: Market & { slug?: string }){
   const pct = Math.round(p.yes * 100);
-  const image = p.slug ? getMarketImage(p.slug) : p.image;
+  const image = p.slug ? getMarketImageMeta(p.slug, p.title) : p.image;
 
   return (
     <Link to={`/market/${p.id}`} className={`${css.card} card`} aria-label={p.title}>
