@@ -155,15 +155,182 @@ function base64ToUint8Array(base64: string): Uint8Array {
 }
 
 function createImagePrompt(title: string, category: string, marketId?: string): string {
-  const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background. Create a UNIQUE visual representation';
+  const titleLower = title.toLowerCase();
   
-  const fullTitle = title;
+  // Extract key entities and concepts from the title
+  const entities = extractEntities(titleLower);
+  
+  // Deterministic color based on market ID
   const uniqueId = marketId || title || 'default';
-  // Deterministic color hash
   let sum = 0;
   for (let i = 0; i < uniqueId.length; i++) sum = (sum + uniqueId.charCodeAt(i)) % 997;
-  const colors = ['blue', 'green', 'purple', 'orange', 'red', 'teal', 'indigo', 'pink', 'amber', 'cyan'];
-  const bgColor = colors[sum % colors.length];
+  const colorSchemes = [
+    'vibrant blue and electric cyan gradient',
+    'forest green with gold accents',
+    'deep purple with magenta highlights',
+    'sunset orange with warm amber',
+    'crimson red with pink undertones',
+    'ocean teal with turquoise',
+    'royal indigo with lavender',
+    'hot pink with coral accents',
+    'golden amber with yellow highlights',
+    'bright cyan with sky blue'
+  ];
+  const colorScheme = colorSchemes[sum % colorSchemes.length];
   
-  return `${baseStyle} with ${bgColor} tones. Icon must be UNIQUE and specific to: "${fullTitle}". ID: ${uniqueId}. Make it visually distinct from other similar topics.`;
+  // Build detailed, context-aware prompt
+  let prompt = `Professional prediction market thumbnail, 1:1 square format, modern design. `;
+  
+  // Add category-specific styling
+  switch (category) {
+    case 'SPORTS':
+      prompt += `Sports theme with dynamic action elements. `;
+      if (entities.teams.length > 0) {
+        prompt += `Feature ${entities.teams.join(' versus ')} with team colors and emblems. `;
+      }
+      if (entities.sport) {
+        prompt += `${entities.sport} specific imagery: `;
+        if (entities.sport.includes('basketball')) prompt += `basketball court, hoops, ball in motion. `;
+        if (entities.sport.includes('football')) prompt += `football field, goalposts, dynamic play action. `;
+        if (entities.sport.includes('soccer')) prompt += `soccer field, goal nets, ball trajectory. `;
+        if (entities.sport.includes('baseball')) prompt += `baseball diamond, bat, ball in flight. `;
+        if (entities.sport.includes('hockey')) prompt += `ice rink, hockey sticks, puck. `;
+      }
+      break;
+      
+    case 'CRYPTO':
+      prompt += `Cryptocurrency theme with digital assets. `;
+      if (entities.coins.length > 0) {
+        prompt += `Showcase ${entities.coins.join(' and ')} with official logos and branding. `;
+      }
+      prompt += `Blockchain network visualization, digital currency symbols, price chart elements, futuristic tech aesthetic. `;
+      break;
+      
+    case 'POLITICS':
+      prompt += `Political theme with authority and governance. `;
+      if (entities.politicians.length > 0) {
+        prompt += `Feature ${entities.politicians.join(' and ')} with recognizable imagery. `;
+      }
+      if (titleLower.includes('election')) prompt += `Ballot boxes, voting booths, campaign imagery. `;
+      if (titleLower.includes('president')) prompt += `Presidential seal, White House, official government imagery. `;
+      prompt += `American flag elements, capitol building silhouette, professional political aesthetic. `;
+      break;
+      
+    case 'TECHNOLOGY':
+      prompt += `Technology theme with innovation and futurism. `;
+      if (entities.companies.length > 0) {
+        prompt += `Incorporate ${entities.companies.join(' and ')} branding and products. `;
+      }
+      if (titleLower.includes('ai')) prompt += `AI neural networks, robot, circuit patterns, machine learning visuals. `;
+      if (titleLower.includes('space') || titleLower.includes('spacex') || titleLower.includes('nasa')) {
+        prompt += `Space rockets, satellites, planets, cosmic elements. `;
+      }
+      prompt += `Sleek tech interface, innovation symbols, futuristic design. `;
+      break;
+      
+    default: // ECONOMY
+      prompt += `Economic/financial theme with market dynamics. `;
+      if (titleLower.includes('stock') || titleLower.includes('nasdaq')) prompt += `Stock market charts, trading floor, ticker symbols. `;
+      if (titleLower.includes('fed') || titleLower.includes('interest rate')) prompt += `Federal Reserve building, interest rate graphs, monetary symbols. `;
+      if (titleLower.includes('inflation')) prompt += `Price charts, dollar signs, economic indicators. `;
+      if (titleLower.includes('gold')) prompt += `Gold bars, precious metal imagery, commodity trading. `;
+      prompt += `Financial charts, economic growth indicators, market trends. `;
+  }
+  
+  // Add specific event details
+  if (entities.date) {
+    prompt += `Time-sensitive event marker showing ${entities.date}. `;
+  }
+  
+  if (entities.numbers.length > 0) {
+    prompt += `Highlight key metric: ${entities.numbers[0]}. `;
+  }
+  
+  // Add color scheme and style
+  prompt += `Color scheme: ${colorScheme}. `;
+  prompt += `Style: Clean, professional, high contrast, instantly recognizable at small sizes. `;
+  prompt += `The image must be visually distinct and immediately convey: "${title}". `;
+  prompt += `Ultra high resolution, perfect for thumbnails.`;
+  
+  return prompt;
+}
+
+function extractEntities(titleLower: string): {
+  teams: string[];
+  sport: string;
+  coins: string[];
+  politicians: string[];
+  companies: string[];
+  date: string;
+  numbers: string[];
+} {
+  const entities = {
+    teams: [] as string[],
+    sport: '',
+    coins: [] as string[],
+    politicians: [] as string[],
+    companies: [] as string[],
+    date: '',
+    numbers: [] as string[]
+  };
+  
+  // Extract sports teams (common patterns)
+  const teamPatterns = [
+    'lakers', 'warriors', 'celtics', 'bulls', 'heat', 'nets', 'knicks',
+    'yankees', 'dodgers', 'red sox', 'cubs',
+    'cowboys', 'patriots', 'chiefs', 'packers', '49ers',
+    'real madrid', 'barcelona', 'manchester united', 'liverpool',
+    'bears', 'eagles', 'ravens', 'steelers'
+  ];
+  
+  for (const team of teamPatterns) {
+    if (titleLower.includes(team)) {
+      entities.teams.push(team);
+    }
+  }
+  
+  // Extract sport type
+  if (titleLower.includes('nba') || titleLower.includes('basketball')) entities.sport = 'basketball';
+  else if (titleLower.includes('nfl') || titleLower.includes('football')) entities.sport = 'football';
+  else if (titleLower.includes('mlb') || titleLower.includes('baseball')) entities.sport = 'baseball';
+  else if (titleLower.includes('nhl') || titleLower.includes('hockey')) entities.sport = 'hockey';
+  else if (titleLower.includes('soccer') || titleLower.includes('fifa')) entities.sport = 'soccer';
+  
+  // Extract crypto coins
+  const coinPatterns = ['bitcoin', 'btc', 'ethereum', 'eth', 'solana', 'sol', 'doge', 'xrp', 'ada', 'avax'];
+  for (const coin of coinPatterns) {
+    if (titleLower.includes(coin)) {
+      entities.coins.push(coin.toUpperCase());
+    }
+  }
+  
+  // Extract politicians
+  const politicianPatterns = ['trump', 'biden', 'harris', 'desantis', 'newsom', 'obama', 'clinton'];
+  for (const pol of politicianPatterns) {
+    if (titleLower.includes(pol)) {
+      entities.politicians.push(pol.charAt(0).toUpperCase() + pol.slice(1));
+    }
+  }
+  
+  // Extract tech companies
+  const companyPatterns = ['apple', 'google', 'microsoft', 'tesla', 'amazon', 'meta', 'spacex', 'nvidia', 'openai'];
+  for (const company of companyPatterns) {
+    if (titleLower.includes(company)) {
+      entities.companies.push(company.charAt(0).toUpperCase() + company.slice(1));
+    }
+  }
+  
+  // Extract dates
+  const dateMatch = titleLower.match(/\d{4}|january|february|march|april|may|june|july|august|september|october|november|december/);
+  if (dateMatch) {
+    entities.date = dateMatch[0];
+  }
+  
+  // Extract numbers
+  const numberMatches = titleLower.match(/\$?\d+(?:,\d{3})*(?:\.\d+)?[kmb]?/g);
+  if (numberMatches) {
+    entities.numbers = numberMatches;
+  }
+  
+  return entities;
 }
