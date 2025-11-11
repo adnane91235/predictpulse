@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
     console.log('Fetching markets from Polymarket...');
     
     // Fetch active markets from Polymarket
-    const response = await fetch('https://clob.polymarket.com/markets');
+    const response = await fetch('https://gamma-api.polymarket.com/markets');
     
     if (!response.ok) {
       throw new Error(`Polymarket API error: ${response.status}`);
@@ -73,14 +73,14 @@ Deno.serve(async (req) => {
     }
 
     for (const poly of polymarkets) {
-      // Skip closed markets
-      if (poly.closed === true) {
+      // Skip closed or inactive markets
+      if (poly.closed === true || poly.active === false) {
         skipped++;
         continue;
       }
       
       // Check end date is in future
-      const endDateStr = poly.end_date_iso || poly.endDateIso;
+      const endDateStr = poly.end_date_iso || poly.endDateIso || poly.endDate;
       if (!endDateStr) {
         skipped++;
         continue;
@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
         continue;
       }
       
-      const slug = poly.market_slug || createSlug(title);
+      const slug = poly.slug || poly.market_slug || createSlug(title);
       if (existingSlugs.has(slug)) {
         skipped++;
         continue;
