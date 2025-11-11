@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Wallet } from "lucide-react";
 import logo from "@/assets/logo.png";
 import PageTransition from "./PageTransition";
+import MobileNav from "./MobileNav";
 
 export default function NavbarFooter(){
   const nav = useNavigate();
@@ -16,20 +17,20 @@ export default function NavbarFooter(){
   return (
     <div>
       <nav style={{position:"sticky",top:0,zIndex:100,borderBottom:"1px solid var(--pp-line)",background:"var(--pp-surface)"}}>
-        <div className="container" style={{display:"flex",gap:24,alignItems:"center",height:64}}>
-          <Link to="/" aria-label="PredictPlus Home" style={{fontFamily:"Inter Tight",fontWeight:800,fontSize:"20px",letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:8}}>
+        <div className="container" style={{display:"flex",gap:12,alignItems:"center",height:64,flexWrap:"wrap"}}>
+          <Link to="/" aria-label="PredictPlus Home" className="nav-brand" style={{fontFamily:"Inter Tight",fontWeight:800,fontSize:"20px",letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:8}}>
             <img src={logo} alt="PredictPlus Logo" style={{width:36,height:36,objectFit:"contain"}} />
             <span style={{color:"var(--pp-text)"}}>PredictPlus</span>
           </Link>
-          <form onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} role="search" aria-label="Search markets" style={{flex:1,maxWidth:400}}>
+          <form onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} role="search" aria-label="Search markets" className="nav-search" style={{flex:1,maxWidth:400,minWidth:0}}>
             <input className="input" placeholder="Search markets" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search" style={{width:"100%",height:40,fontSize:"14px"}} />
           </form>
-          <div style={{display:"flex",gap:12,alignItems:"center",marginLeft:"auto"}}>
-            <Link to="/portfolio" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Portfolio</Link>
-            <Link to="/leaderboard" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Leaderboard</Link>
+          <div className="nav-links" style={{display:"flex",gap:12,alignItems:"center",marginLeft:"auto"}}>
+            <Link to="/portfolio" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Portfolio</Link>
+            <Link to="/leaderboard" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Leaderboard</Link>
             {user ? (
-              <div style={{display:"flex",alignItems:"center",gap:12}}>
-                <span style={{fontSize:14,fontWeight:500,color:"var(--pp-text)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+                <span className="user-balance" style={{fontSize:14,fontWeight:500,color:"var(--pp-text)"}}>
                   {user.username} • ${Number(user.balanceUsd).toFixed(2)}
                 </span>
                 <Button 
@@ -49,6 +50,7 @@ export default function NavbarFooter(){
                 onClick={() => connectWallet()} 
                 disabled={isConnecting} 
                 size="sm"
+                className="connect-wallet-btn"
                 style={{
                   background:"linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)",
                   border:"none",
@@ -63,6 +65,7 @@ export default function NavbarFooter(){
                   alignItems:"center",
                   justifyContent:"center",
                   gap:"6px",
+                  whiteSpace:"nowrap"
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-1px)";
@@ -73,13 +76,14 @@ export default function NavbarFooter(){
                   e.currentTarget.style.boxShadow = "0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)";
                 }}
               >
-                <Wallet className="h-4 w-4" />
-                {isConnecting ? 'Connecting...' : 'Connect Wallet'}
+                <Wallet className="h-4 w-4 wallet-icon" />
+                <span className="wallet-text">{isConnecting ? 'Connecting...' : 'Connect'}</span>
               </Button>
             )}
+            <MobileNav />
           </div>
         </div>
-        <div className="container" style={{display:"flex",gap:32,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center"}}>
+        <div className="container category-scroll" style={{display:"flex",gap:32,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center"}}>
           <Link to="/" style={{fontSize:"14px",fontWeight:activeFilter==="All"?600:500,color:activeFilter==="All"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="All"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px",gap:"4px"}}><span style={{display:"inline-flex",alignItems:"center"}}>🔥</span> Trending</Link>
           <Link to="/?filter=Politics" style={{fontSize:"14px",fontWeight:activeFilter==="Politics"?600:500,color:activeFilter==="Politics"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Politics"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Politics</Link>
           <Link to="/?filter=Elections" style={{fontSize:"14px",fontWeight:activeFilter==="Elections"?600:500,color:activeFilter==="Elections"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Elections"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Elections</Link>

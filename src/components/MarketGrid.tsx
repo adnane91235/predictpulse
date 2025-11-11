@@ -6,7 +6,7 @@ import {Market} from "../types/models";
 export default function MarketGrid({items, loading}:{items:Market[], loading?:boolean}){
   if (loading) {
     return (
-      <div className="container section" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:16}}>
+      <div className="container section market-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:16}}>
         {Array.from({ length: 8 }).map((_, index) => (
           <div 
             key={index}
@@ -24,7 +24,7 @@ export default function MarketGrid({items, loading}:{items:Market[], loading?:bo
   }
 
   return (
-    <div className="container section" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:16}}>
+    <div className="container section market-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:16}}>
       {items.map((m, index)=> (
         <div 
           key={m.id}

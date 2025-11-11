@@ -17,6 +17,7 @@ export default function MarketDetail(){
   React.useEffect(()=>{ if(id) fetchMarketDetail(id).then(setM); },[id]);
   
   if(!m) return <MarketDetailSkeleton />;
+  
   return (
     <div className="container" style={{paddingTop:24,paddingBottom:48}}>
       <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:20}}>
@@ -32,12 +33,12 @@ export default function MarketDetail(){
         </div>
         <h1 style={{
           margin:0,
-          fontSize:"28px",
+          fontSize:"clamp(20px, 5vw, 28px)",
           fontWeight:600,
           lineHeight:"1.3",
           color:"var(--pp-text)"
         }}>{m.title}</h1>
-        <div style={{display:"flex",gap:16,alignItems:"center",marginTop:8}}>
+        <div style={{display:"flex",gap:16,alignItems:"center",marginTop:8,flexWrap:"wrap"}}>
           <div style={{fontSize:"13px",color:"var(--pp-text-secondary)",display:"flex",alignItems:"center",gap:4}}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{opacity:0.5}}>
               <path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z" stroke="currentColor" strokeWidth="1.5"/>
@@ -50,7 +51,7 @@ export default function MarketDetail(){
         </div>
       </div>
       
-      <div style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
+      <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
           <PriceChart/>
           <OrderBook bids={m.bids} asks={m.asks}/>

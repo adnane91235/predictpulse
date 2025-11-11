@@ -71,8 +71,25 @@ a:hover{color:var(--pp-primary)}
 button{font:inherit;cursor:pointer;transition:all 0.2s ease}
 
 /* Layout */
-.container{max-width:1240px;margin:0 auto;padding:0 var(--pp-space-5)}
+.container{
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 var(--pp-space-5);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding:0 16px;
+  }
+}
+
 .section{padding:var(--pp-space-5) 0}
+
+@media (max-width: 768px) {
+  .section {
+    padding:16px 0;
+  }
+}
 
 /* Card system */
 .card{
@@ -149,5 +166,60 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+  .nav-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100% !important;
+    margin-top: 8px;
+  }
+  
+  .nav-links {
+    margin-left: 0 !important;
+  }
+  
+  .desktop-link {
+    display: none !important;
+  }
+  
+  .mobile-menu-btn {
+    display: flex !important;
+  }
+  
+  .category-scroll {
+    display: none !important;
+  }
+  
+  .user-balance {
+    display: none !important;
+  }
+  
+  .wallet-text {
+    display: none !important;
+  }
+  
+  .wallet-icon {
+    margin: 0 !important;
+  }
+  
+  .connect-wallet-btn {
+    padding: 8px 12px !important;
+  }
+  
+  .nav-brand span {
+    display: none !important;
+  }
+  
+  .market-detail-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .market-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
   }
 }
