@@ -33,10 +33,7 @@ serve(async (req) => {
 
     let query = supabase
       .from('markets')
-      .select(`
-        *,
-        outcomes:outcomes(*)
-      `)
+      .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url')
       .eq('status', status)
       .order('created_at', { ascending: false });
 
@@ -61,10 +58,27 @@ serve(async (req) => {
       );
     }
 
+    // Fetch outcomes separately for better performance
+    const marketIds = markets.map(m => m.id);
+    const { data: outcomes } = await supabase
+      .from('outcomes')
+      .select('market_id, key, shares')
+      .in('market_id', marketIds);
+
+    // Create a map for quick lookup
+    const outcomesMap = new Map();
+    outcomes?.forEach(o => {
+      if (!outcomesMap.has(o.market_id)) {
+        outcomesMap.set(o.market_id, {});
+      }
+      outcomesMap.get(o.market_id)[o.key] = o.shares;
+    });
+
     // Calculate current prices for each market
     const marketsWithPrices = markets.map(market => {
-      const yesShares = market.outcomes?.find((o: any) => o.key === 'YES')?.shares || 0;
-      const noShares = market.outcomes?.find((o: any) => o.key === 'NO')?.shares || 0;
+      const marketOutcomes = outcomesMap.get(market.id) || {};
+      const yesShares = marketOutcomes['YES'] || 0;
+      const noShares = marketOutcomes['NO'] || 0;
       const b = parseFloat(market.b);
 
       const eY = Math.exp(yesShares / b);
