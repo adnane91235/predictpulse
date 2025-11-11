@@ -85,18 +85,13 @@ export default function Home(){
   
   return (
     <PullToRefresh onRefresh={loadInitialMarkets}>
-      <div className="container py-4">
-        <div className="text-sm text-muted-foreground mb-4">
-          Showing {items.length} markets
-        </div>
-        <MarketGrid 
-          items={items} 
-          loading={loading}
-          loadingMore={loadingMore}
-          hasMore={hasMore}
-          loadMoreRef={loadMoreRef}
-        />
-      </div>
+      <MarketGrid 
+        items={items} 
+        loading={loading}
+        loadingMore={loadingMore}
+        hasMore={hasMore}
+        loadMoreRef={loadMoreRef}
+      />
     </PullToRefresh>
   );
 }
