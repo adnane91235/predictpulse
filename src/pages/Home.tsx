@@ -18,7 +18,14 @@ export default function Home(){
         limit: 2000,
         category: category || undefined
       });
-      setItems(data);
+      // Deduplicate by ID to prevent any duplicates
+      const seen = new Set();
+      const unique = data.filter((m: any) => {
+        if (seen.has(m.id)) return false;
+        seen.add(m.id);
+        return true;
+      });
+      setItems(unique);
     } finally {
       setLoading(false);
     }

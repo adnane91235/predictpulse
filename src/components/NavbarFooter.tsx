@@ -24,7 +24,16 @@ export default function NavbarFooter(){
     // Fetch categories with counts
     fetch('https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/markets-categories')
       .then(res => res.json())
-      .then((data: CategoryCount[]) => setCategories(data.filter(Boolean)))
+      .then((data: CategoryCount[]) => {
+        // Deduplicate categories by name
+        const seen = new Set();
+        const unique = data.filter((cat: CategoryCount) => {
+          if (!cat || seen.has(cat.category)) return false;
+          seen.add(cat.category);
+          return true;
+        });
+        setCategories(unique);
+      })
       .catch(err => console.error('Failed to load categories:', err));
   }, []);
   
