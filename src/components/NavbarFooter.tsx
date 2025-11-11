@@ -2,7 +2,7 @@ import React from "react";
 import {Link, useNavigate, useSearchParams, Outlet} from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Wallet } from "lucide-react";
+import { Wallet, TrendingUp, Zap, Clock, Star } from "lucide-react";
 import logo from "@/assets/logo.png";
 import PageTransition from "./PageTransition";
 import MobileNav from "./MobileNav";
@@ -109,8 +109,8 @@ export default function NavbarFooter(){
             <MobileNav />
           </div>
         </div>
-        <div className="container category-scroll" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center",scrollBehavior:"smooth"}}>
-          <Link 
+        <div className="container category-scroll animate-fade-in" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center",scrollBehavior:"smooth"}}>
+          <Link
             to={`/?sort=trending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
             style={{
               fontSize:"14px",
@@ -126,7 +126,8 @@ export default function NavbarFooter(){
               transition:"all 0.2s ease-out"
             }}
           >
-            🔥 Trending
+            <TrendingUp size={16} />
+            Trending
           </Link>
           <Link 
             to={`/?sort=new${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
@@ -144,7 +145,8 @@ export default function NavbarFooter(){
               transition:"all 0.2s ease-out"
             }}
           >
-            ✨ New
+            <Zap size={16} />
+            New
           </Link>
           <Link 
             to={`/?sort=ending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
@@ -162,7 +164,8 @@ export default function NavbarFooter(){
               transition:"all 0.2s ease-out"
             }}
           >
-            ⏰ Ending Soon
+            <Clock size={16} />
+            Ending Soon
           </Link>
           <Link 
             to={`/?sort=popular${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
@@ -180,17 +183,21 @@ export default function NavbarFooter(){
               transition:"all 0.2s ease-out"
             }}
           >
-            ⭐ Popular
+            <Star size={16} />
+            Popular
           </Link>
           <div style={{width:"1px",height:"20px",background:"var(--pp-line)",margin:"0 4px"}}></div>
           <Link 
             to={`/?sort=${activeSort}`}
+            className="hover-scale"
             style={{
               fontSize:"14px",
               fontWeight:activeFilter==="All"?600:500,
               color:activeFilter==="All"?"var(--pp-text)":"var(--pp-text-secondary)",
-              padding:"4px 0",
-              borderBottom:activeFilter==="All"?"2px solid var(--pp-primary)":"2px solid transparent",
+              padding:"6px 12px",
+              background:activeFilter==="All"?"var(--pp-chip)":"transparent",
+              border:"1px solid var(--pp-line)",
+              borderRadius:9999,
               display:"inline-flex",
               alignItems:"center",
               lineHeight:"20px",
@@ -199,22 +206,25 @@ export default function NavbarFooter(){
               transition:"all 0.2s ease-out"
             }}
           >
-            All Markets
+            All
           </Link>
           {categories.map(cat => (
             <Link 
               key={cat.category}
               to={`/?category=${cat.category}&sort=${activeSort}`}
+              className="hover-scale"
               style={{
                 fontSize:"14px",
                 fontWeight:activeFilter===cat.category?600:500,
                 color:activeFilter===cat.category?"var(--pp-text)":"var(--pp-text-secondary)",
-                padding:"4px 0",
-                borderBottom:activeFilter===cat.category?"2px solid var(--pp-primary)":"2px solid transparent",
+                padding:"6px 12px",
+                background:activeFilter===cat.category?"var(--pp-chip)":"transparent",
+                border:"1px solid var(--pp-line)",
+                borderRadius:9999,
                 display:"inline-flex",
                 alignItems:"center",
                 lineHeight:"20px",
-                gap:"6px",
+                gap:"8px",
                 whiteSpace:"nowrap",
                 transition:"all 0.2s ease-out"
               }}
@@ -222,10 +232,10 @@ export default function NavbarFooter(){
               {cat.category}
               <span style={{
                 fontSize:"11px",
-                fontWeight:500,
+                fontWeight:600,
                 color:"var(--pp-text-secondary)",
-                background:"var(--pp-chip)",
-                padding:"2px 6px",
+                background:"transparent",
+                padding:"0 0",
                 borderRadius:"6px"
               }}>
                 {cat.count}
