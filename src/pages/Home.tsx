@@ -8,29 +8,29 @@ export default function Home(){
   const [items,setItems]=React.useState([] as any[]);
   const [loading, setLoading] = React.useState(true);
   const [searchParams] = useSearchParams();
-  const filter = searchParams.get("filter") || "All";
+  const category = searchParams.get("category");
   
   const loadMarkets = React.useCallback(async () => {
     setLoading(true);
     try {
-      const data = await fetchMarkets({ status: 'open', limit: 2000 });
+      const data = await fetchMarkets({ 
+        status: 'open', 
+        limit: 2000,
+        category: category || undefined
+      });
       setItems(data);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [category]);
 
   React.useEffect(() => { 
     loadMarkets();
   }, [loadMarkets]);
   
-  const filtered = filter === "All" 
-    ? items 
-    : items.filter(m => m.category === filter);
-  
   return (
     <PullToRefresh onRefresh={loadMarkets}>
-      <MarketGrid items={filtered} loading={loading}/>
+      <MarketGrid items={items} loading={loading}/>
     </PullToRefresh>
   );
 }

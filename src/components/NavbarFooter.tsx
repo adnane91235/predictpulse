@@ -7,12 +7,26 @@ import logo from "@/assets/logo.png";
 import PageTransition from "./PageTransition";
 import MobileNav from "./MobileNav";
 
+interface CategoryCount {
+  category: string;
+  count: number;
+}
+
 export default function NavbarFooter(){
   const nav = useNavigate();
   const [q,setQ]=React.useState("");
   const [searchParams] = useSearchParams();
-  const activeFilter = searchParams.get("filter") || "All";
+  const activeFilter = searchParams.get("category") || "All";
   const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
+  const [categories, setCategories] = React.useState<CategoryCount[]>([]);
+  
+  React.useEffect(() => {
+    // Fetch categories with counts
+    fetch('https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/markets?get_categories=true')
+      .then(res => res.json())
+      .then(data => setCategories(data))
+      .catch(err => console.error('Failed to load categories:', err));
+  }, []);
   
   return (
     <div>
@@ -83,34 +97,54 @@ export default function NavbarFooter(){
             <MobileNav />
           </div>
         </div>
-        <div className="container category-scroll" style={{display:"flex",gap:32,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center"}}>
-          <Link to="/" style={{fontSize:"14px",fontWeight:activeFilter==="All"?600:500,color:activeFilter==="All"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="All"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px",gap:"4px"}}><span style={{display:"inline-flex",alignItems:"center"}}>🔥</span> Trending</Link>
-          <Link to="/?filter=Politics" style={{fontSize:"14px",fontWeight:activeFilter==="Politics"?600:500,color:activeFilter==="Politics"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Politics"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Politics</Link>
-          <Link to="/?filter=Elections" style={{fontSize:"14px",fontWeight:activeFilter==="Elections"?600:500,color:activeFilter==="Elections"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Elections"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Elections</Link>
-          <Link to="/?filter=Sports" style={{fontSize:"14px",fontWeight:activeFilter==="Sports"?600:500,color:activeFilter==="Sports"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Sports"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Sports</Link>
-          <Link to="/?filter=Crypto" style={{fontSize:"14px",fontWeight:activeFilter==="Crypto"?600:500,color:activeFilter==="Crypto"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Crypto"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Crypto</Link>
-          <Link to="/?filter=Finance" style={{fontSize:"14px",fontWeight:activeFilter==="Finance"?600:500,color:activeFilter==="Finance"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Finance"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Finance</Link>
-          <Link to="/?filter=Economy" style={{fontSize:"14px",fontWeight:activeFilter==="Economy"?600:500,color:activeFilter==="Economy"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Economy"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Economy</Link>
-          <Link to="/?filter=Technology" style={{fontSize:"14px",fontWeight:activeFilter==="Technology"?600:500,color:activeFilter==="Technology"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Technology"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Tech</Link>
-          <Link to="/?filter=AI" style={{fontSize:"14px",fontWeight:activeFilter==="AI"?600:500,color:activeFilter==="AI"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="AI"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>AI</Link>
-          <Link to="/?filter=Business" style={{fontSize:"14px",fontWeight:activeFilter==="Business"?600:500,color:activeFilter==="Business"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Business"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Business</Link>
-          <Link to="/?filter=Commodities" style={{fontSize:"14px",fontWeight:activeFilter==="Commodities"?600:500,color:activeFilter==="Commodities"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Commodities"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Commodities</Link>
-          <Link to="/?filter=Energy" style={{fontSize:"14px",fontWeight:activeFilter==="Energy"?600:500,color:activeFilter==="Energy"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Energy"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Energy</Link>
-          <Link to="/?filter=Entertainment" style={{fontSize:"14px",fontWeight:activeFilter==="Entertainment"?600:500,color:activeFilter==="Entertainment"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Entertainment"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Entertainment</Link>
-          <Link to="/?filter=Gaming" style={{fontSize:"14px",fontWeight:activeFilter==="Gaming"?600:500,color:activeFilter==="Gaming"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Gaming"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Gaming</Link>
-          <Link to="/?filter=Health" style={{fontSize:"14px",fontWeight:activeFilter==="Health"?600:500,color:activeFilter==="Health"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Health"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Health</Link>
-          <Link to="/?filter=Science" style={{fontSize:"14px",fontWeight:activeFilter==="Science"?600:500,color:activeFilter==="Science"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Science"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Science</Link>
-          <Link to="/?filter=Space" style={{fontSize:"14px",fontWeight:activeFilter==="Space"?600:500,color:activeFilter==="Space"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Space"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Space</Link>
-          <Link to="/?filter=Climate" style={{fontSize:"14px",fontWeight:activeFilter==="Climate"?600:500,color:activeFilter==="Climate"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Climate"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Climate</Link>
-          <Link to="/?filter=Weather" style={{fontSize:"14px",fontWeight:activeFilter==="Weather"?600:500,color:activeFilter==="Weather"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Weather"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Weather</Link>
-          <Link to="/?filter=RealEstate" style={{fontSize:"14px",fontWeight:activeFilter==="RealEstate"?600:500,color:activeFilter==="RealEstate"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="RealEstate"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Real Estate</Link>
-          <Link to="/?filter=Legal" style={{fontSize:"14px",fontWeight:activeFilter==="Legal"?600:500,color:activeFilter==="Legal"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Legal"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Legal</Link>
-          <Link to="/?filter=International" style={{fontSize:"14px",fontWeight:activeFilter==="International"?600:500,color:activeFilter==="International"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="International"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>International</Link>
-          <Link to="/?filter=Military" style={{fontSize:"14px",fontWeight:activeFilter==="Military"?600:500,color:activeFilter==="Military"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Military"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Military</Link>
-          <Link to="/?filter=Transportation" style={{fontSize:"14px",fontWeight:activeFilter==="Transportation"?600:500,color:activeFilter==="Transportation"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Transportation"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Transportation</Link>
-          <Link to="/?filter=Education" style={{fontSize:"14px",fontWeight:activeFilter==="Education"?600:500,color:activeFilter==="Education"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Education"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Education</Link>
-          <Link to="/?filter=Culture" style={{fontSize:"14px",fontWeight:activeFilter==="Culture"?600:500,color:activeFilter==="Culture"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Culture"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Culture</Link>
-          <Link to="/?filter=Social" style={{fontSize:"14px",fontWeight:activeFilter==="Social"?600:500,color:activeFilter==="Social"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Social"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Social</Link>
+        <div className="container category-scroll" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center"}}>
+          <Link 
+            to="/" 
+            style={{
+              fontSize:"14px",
+              fontWeight:activeFilter==="All"?600:500,
+              color:activeFilter==="All"?"var(--pp-text)":"var(--pp-text-secondary)",
+              padding:"4px 0",
+              borderBottom:activeFilter==="All"?"2px solid var(--pp-primary)":"2px solid transparent",
+              display:"inline-flex",
+              alignItems:"center",
+              lineHeight:"20px",
+              gap:"6px",
+              whiteSpace:"nowrap"
+            }}
+          >
+            <span style={{display:"inline-flex",alignItems:"center"}}>🔥</span> All Markets
+          </Link>
+          {categories.map(cat => (
+            <Link 
+              key={cat.category}
+              to={`/?category=${cat.category}`}
+              style={{
+                fontSize:"14px",
+                fontWeight:activeFilter===cat.category?600:500,
+                color:activeFilter===cat.category?"var(--pp-text)":"var(--pp-text-secondary)",
+                padding:"4px 0",
+                borderBottom:activeFilter===cat.category?"2px solid var(--pp-primary)":"2px solid transparent",
+                display:"inline-flex",
+                alignItems:"center",
+                lineHeight:"20px",
+                gap:"6px",
+                whiteSpace:"nowrap"
+              }}
+            >
+              {cat.category}
+              <span style={{
+                fontSize:"11px",
+                fontWeight:500,
+                color:"var(--pp-text-secondary)",
+                background:"var(--pp-chip)",
+                padding:"2px 6px",
+                borderRadius:"6px"
+              }}>
+                {cat.count}
+              </span>
+            </Link>
+          ))}
         </div>
       </nav>
       <PageTransition>

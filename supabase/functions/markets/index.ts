@@ -17,9 +17,47 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const url = new URL(req.url);
+    
+    // Check if requesting categories
+    if (url.searchParams.get('get_categories') === 'true') {
+      const { data: categories, error } = await supabase
+        .from('markets')
+        .select('category')
+        .eq('status', 'open');
+
+      if (error) {
+        console.error('Error fetching categories:', error);
+        return new Response(
+          JSON.stringify({ error: 'Failed to fetch categories' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Count occurrences of each category
+      const counts: Record<string, number> = {};
+      categories.forEach((m: any) => {
+        counts[m.category] = (counts[m.category] || 0) + 1;
+      });
+
+      // Convert to array and sort by count
+      const result = Object.entries(counts)
+        .map(([category, count]) => ({ category, count }))
+        .sort((a, b) => b.count - a.count);
+
+      return new Response(
+        JSON.stringify(result),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
+    // Normal markets query
     const status = url.searchParams.get('status') || 'open';
     const category = url.searchParams.get('category');
     const search = url.searchParams.get('search');
+    const limitParam = parseInt(url.searchParams.get('limit') || '1000', 10);
+    const offsetParam = parseInt(url.searchParams.get('offset') || '0', 10);
+    const limit = Math.min(Math.max(1, isNaN(limitParam) ? 1000 : limitParam), 2000);
+    const offset = Math.max(0, isNaN(offsetParam) ? 0 : offsetParam);
 
     let query = supabase
       .from('markets')
@@ -28,8 +66,7 @@ serve(async (req) => {
         outcomes:outcomes(*)
       `)
       .eq('status', status)
-      .order('created_at', { ascending: false })
-      .limit(1000); // Show up to 1000 markets
+      .order('created_at', { ascending: false });
 
     if (category) {
       query = query.eq('category', category);
@@ -38,6 +75,9 @@ serve(async (req) => {
     if (search) {
       query = query.ilike('title', `%${search}%`);
     }
+
+    // Pagination
+    query = query.range(offset, offset + limit - 1);
 
     const { data: markets, error } = await query;
 
