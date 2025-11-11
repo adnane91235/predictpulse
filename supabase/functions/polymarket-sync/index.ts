@@ -37,6 +37,11 @@ Deno.serve(async (req) => {
     }
     
     console.log(`Fetched ${polymarkets.length} markets from Polymarket`);
+    
+    // Log first market structure for debugging
+    if (polymarkets.length > 0) {
+      console.log('Sample market structure:', JSON.stringify(polymarkets[0], null, 2));
+    }
 
     // Get existing market slugs to avoid duplicates
     const { data: existingMarkets } = await supabase
@@ -48,47 +53,58 @@ Deno.serve(async (req) => {
 
     let imported = 0;
     let skipped = 0;
+    
+    console.log(`Starting import loop for ${polymarkets.length} markets...`);
+    
+    // Log first market to debug structure
+    if (polymarkets.length > 0) {
+      const first = polymarkets[0];
+      console.log('First market fields:', {
+        closed: first.closed,
+        acceptingOrders: first.acceptingOrders,
+        volume: first.volume,
+        volume24hr: first.volume24hr,
+        volumeNum: first.volumeNum,
+        question: first.question,
+        title: first.title,
+        endDateIso: first.endDateIso,
+        endDate: first.endDate
+      });
+    }
 
     for (const poly of polymarkets) {
-      // Filter: only active binary markets with reasonable volume
-      if (!poly.active || poly.closed) {
+      // Skip closed markets
+      if (poly.closed === true) {
         skipped++;
         continue;
       }
-
-      // Basic filters
-      const volume = parseFloat(poly.volume || '0');
-      if (volume < 5000) { // Minimum $5k volume
-        skipped++;
-        continue;
-      }
-
-      // Check for duplicate
-      const title = poly.question || poly.title || 'Untitled';
-      const slug = createSlug(title);
       
-      if (existingSlugs.has(slug) || existingTitles.has(title.toLowerCase())) {
+      // Check end date is in future
+      const endDateStr = poly.end_date_iso || poly.endDateIso;
+      if (!endDateStr) {
         skipped++;
         continue;
       }
-
-      // Calculate end time
-      const endDate = poly.end_date_iso || poly.endDate;
-      if (!endDate) {
-        skipped++;
-        continue;
-      }
-
-      const endsAt = new Date(endDate);
-      const daysUntil = (endsAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24);
       
-      if (daysUntil < 0 || daysUntil > 180) { // Skip if expired or too far ahead
+      const endsAt = new Date(endDateStr);
+      if (endsAt.getTime() < Date.now()) {
         skipped++;
         continue;
       }
-
-      // Map category
-      const category = mapCategory(poly.category || poly.tags?.[0] || 'Other');
+      
+      const title = poly.question || '';
+      if (!title) {
+        skipped++;
+        continue;
+      }
+      
+      const slug = poly.market_slug || createSlug(title);
+      if (existingSlugs.has(slug)) {
+        skipped++;
+        continue;
+      }
+      
+      const category = mapCategory(poly.tags?.[0] || 'ECONOMY');
 
       try {
         // Insert market
