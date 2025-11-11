@@ -40,6 +40,7 @@ export async function fetchMarkets(params?: {
   status?: string;
   category?: string;
   search?: string;
+  sort?: 'trending' | 'new' | 'ending' | 'popular' | 'default';
   limit?: number;
   offset?: number;
 }): Promise<Market[]> {
@@ -47,6 +48,7 @@ export async function fetchMarkets(params?: {
   if (params?.status) url.searchParams.set('status', params.status);
   if (params?.category) url.searchParams.set('category', params.category);
   if (params?.search) url.searchParams.set('search', params.search);
+  if (params?.sort) url.searchParams.set('sort', params.sort);
   if (params?.limit) url.searchParams.set('limit', String(params.limit));
   if (params?.offset) url.searchParams.set('offset', String(params.offset));
 

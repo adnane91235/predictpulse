@@ -26,6 +26,7 @@ serve(async (req) => {
     const status = url.searchParams.get('status') || 'open';
     const category = url.searchParams.get('category');
     const search = url.searchParams.get('search');
+    const sort = url.searchParams.get('sort') || 'default'; // default keeps polymarket_order
     const limitParam = parseInt(url.searchParams.get('limit') || '1000', 10);
     const offsetParam = parseInt(url.searchParams.get('offset') || '0', 10);
     const limit = Math.min(Math.max(1, isNaN(limitParam) ? 1000 : limitParam), 2000);
@@ -33,7 +34,7 @@ serve(async (req) => {
 
     let query = supabase
       .from('markets')
-      .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url, polymarket_order')
+      .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url, polymarket_order, created_at')
       .eq('status', status)
       .order('polymarket_order', { ascending: true });
 
@@ -88,7 +89,7 @@ serve(async (req) => {
       oiMap.set(p.market_id, current + positionSize);
     });
 
-    // Calculate prices - markets are already sorted by Polymarket order from query
+    // Calculate prices and derive sortable metrics
     const marketsWithPrices = markets.map(market => {
       const marketOutcomes = outcomesMap.get(market.id) || {};
       const yesShares = marketOutcomes['YES'] || 0;
@@ -113,12 +114,33 @@ serve(async (req) => {
         yes: pYes,
         volume,
         oi,
-        thumbnailUrl: market.thumbnail_url
-      };
+        thumbnailUrl: market.thumbnail_url,
+        createdAt: market.created_at
+      } as any;
     });
 
-    // Apply pagination (markets already sorted by Polymarket order)
-    const paginatedMarkets = marketsWithPrices.slice(offset, offset + limit);
+    // Apply sorting
+    let sorted = [...marketsWithPrices];
+    switch (sort) {
+      case 'trending': // highest recent activity (proxy: volume)
+        sorted.sort((a, b) => (b.volume || 0) - (a.volume || 0));
+        break;
+      case 'popular': // most open interest
+        sorted.sort((a, b) => (b.oi || 0) - (a.oi || 0));
+        break;
+      case 'ending': // soonest to end
+        sorted.sort((a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime());
+        break;
+      case 'new': // newest markets first
+        sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        break;
+      default:
+        // keep polymarket_order
+        break;
+    }
+
+    // Apply pagination
+    const paginatedMarkets = sorted.slice(offset, offset + limit);
 
     return new Response(
       JSON.stringify(paginatedMarkets),

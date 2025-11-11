@@ -13,8 +13,14 @@ export default function Home(){
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [offset, setOffset] = React.useState(0);
   const [hasMore, setHasMore] = React.useState(true);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category");
+  const sort = (searchParams.get("sort") as 'trending' | 'new' | 'ending' | 'popular' | 'default') || 'trending';
+  const setSort = React.useCallback((s: 'trending' | 'new' | 'ending' | 'popular' | 'default') => {
+    const next = new URLSearchParams(searchParams);
+    next.set('sort', s);
+    setSearchParams(next);
+  }, [searchParams, setSearchParams]);
   
   const loadInitialMarkets = React.useCallback(async () => {
     setLoading(true);
@@ -25,7 +31,8 @@ export default function Home(){
         status: 'open', 
         limit: BATCH_SIZE,
         offset: 0,
-        category: category || undefined
+        category: category || undefined,
+        sort
       });
       // Deduplicate by ID to prevent any duplicates
       const seen = new Set();
@@ -40,7 +47,7 @@ export default function Home(){
     } finally {
       setLoading(false);
     }
-  }, [category]);
+  }, [category, sort]);
 
   const loadMoreMarkets = React.useCallback(async () => {
     if (loadingMore || !hasMore) return;
@@ -51,7 +58,8 @@ export default function Home(){
         status: 'open', 
         limit: BATCH_SIZE,
         offset,
-        category: category || undefined
+        category: category || undefined,
+        sort
       });
       
       // Deduplicate new data
