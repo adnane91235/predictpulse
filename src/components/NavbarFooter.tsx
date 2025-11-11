@@ -79,7 +79,7 @@ export default function NavbarFooter(){
           </div>
         </div>
         <div className="container" style={{display:"flex",gap:32,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center"}}>
-          <Link to="/" style={{fontSize:"14px",fontWeight:activeFilter==="All"?600:500,color:activeFilter==="All"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="All"?"2px solid var(--pp-primary)":"2px solid transparent"}}>🔥 Trending</Link>
+          <Link to="/" style={{fontSize:"14px",fontWeight:activeFilter==="All"?600:500,color:activeFilter==="All"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="All"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>🔥 Trending</Link>
           <Link to="/?filter=Politics" style={{fontSize:"14px",fontWeight:activeFilter==="Politics"?600:500,color:activeFilter==="Politics"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Politics"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Politics</Link>
           <Link to="/?filter=Elections" style={{fontSize:"14px",fontWeight:activeFilter==="Elections"?600:500,color:activeFilter==="Elections"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Elections"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Elections</Link>
           <Link to="/?filter=Sports" style={{fontSize:"14px",fontWeight:activeFilter==="Sports"?600:500,color:activeFilter==="Sports"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Sports"?"2px solid var(--pp-primary)":"2px solid transparent"}}>Sports</Link>
