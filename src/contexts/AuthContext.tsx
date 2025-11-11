@@ -11,7 +11,7 @@ interface AuthContextType {
   user: User | null;
   accessToken: string | null;
   isConnecting: boolean;
-  connectWallet: () => Promise<void>;
+  connectWallet: (walletName?: string) => Promise<void>;
   disconnectWallet: () => void;
 }
 
@@ -32,19 +32,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const connectWallet = async () => {
+  const connectWallet = async (walletName?: string) => {
     setIsConnecting(true);
     try {
-      // Check if Phantom wallet is installed
-      const { solana } = window as any;
-      if (!solana?.isPhantom) {
-        alert('Please install Phantom wallet: https://phantom.app/');
-        return;
+      const windowAny = window as any;
+      let walletAdapter: any;
+      let walletAddress: string;
+
+      // Detect and connect to different wallets
+      if (walletName === 'phantom' || (!walletName && windowAny.solana?.isPhantom)) {
+        if (!windowAny.solana?.isPhantom) {
+          alert('Please install Phantom wallet: https://phantom.app/');
+          return;
+        }
+        walletAdapter = windowAny.solana;
+      } else if (walletName === 'solflare' || (!walletName && windowAny.solflare?.isSolflare)) {
+        if (!windowAny.solflare) {
+          alert('Please install Solflare wallet: https://solflare.com/');
+          return;
+        }
+        walletAdapter = windowAny.solflare;
+      } else if (walletName === 'backpack' || (!walletName && windowAny.backpack)) {
+        if (!windowAny.backpack) {
+          alert('Please install Backpack wallet: https://backpack.app/');
+          return;
+        }
+        walletAdapter = windowAny.backpack;
+      } else if (walletName === 'coinbase' || (!walletName && windowAny.coinbaseSolana)) {
+        if (!windowAny.coinbaseSolana) {
+          alert('Please install Coinbase Wallet: https://www.coinbase.com/wallet');
+          return;
+        }
+        walletAdapter = windowAny.coinbaseSolana;
+      } else {
+        // Default: try any available wallet
+        walletAdapter = windowAny.solana || windowAny.solflare || windowAny.backpack || windowAny.coinbaseSolana;
+        if (!walletAdapter) {
+          alert('Please install a Solana wallet (Phantom, Solflare, Backpack, or Coinbase Wallet)');
+          return;
+        }
       }
 
       // Connect to wallet
-      const response = await solana.connect();
-      const walletAddress = response.publicKey.toString();
+      const response = await walletAdapter.connect();
+      walletAddress = response.publicKey.toString();
 
       // Step 1: Get nonce
       const nonceRes = await fetch(
@@ -59,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Step 2: Sign message
       const encodedMessage = new TextEncoder().encode(messageToSign);
-      const signedMessage = await solana.signMessage(encodedMessage, 'utf8');
+      const signedMessage = await walletAdapter.signMessage(encodedMessage, 'utf8');
       const signature = btoa(String.fromCharCode(...signedMessage.signature));
 
       // Step 3: Verify signature

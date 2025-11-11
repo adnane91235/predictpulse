@@ -46,7 +46,7 @@ export default function NavbarFooter(){
               </div>
             ) : (
               <Button 
-                onClick={connectWallet} 
+                onClick={() => connectWallet()} 
                 disabled={isConnecting} 
                 size="sm"
                 style={{
