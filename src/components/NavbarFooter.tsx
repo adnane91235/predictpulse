@@ -47,8 +47,8 @@ export default function NavbarFooter(){
             <img src={logo} alt="PredictPlus Logo" style={{width:36,height:36,objectFit:"contain"}} />
             <span style={{color:"var(--pp-text)"}}>PredictPlus</span>
           </Link>
-          <form onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} role="search" aria-label="Search markets" className="nav-search" style={{flex:1,maxWidth:400,minWidth:0}}>
-            <input className="input" placeholder="Search markets" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search" style={{width:"100%",height:40,fontSize:"14px"}} />
+          <form onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} role="search" aria-label="Search markets" className="nav-search" style={{flex:1,maxWidth:400,minWidth:0,display:"none"}}>
+            <input className="input desktop-search" placeholder="Search markets" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search" style={{width:"100%",height:40,fontSize:"14px"}} />
           </form>
           <div className="nav-links" style={{display:"flex",gap:12,alignItems:"center",marginLeft:"auto"}}>
             <Link to="/portfolio" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Portfolio</Link>
@@ -186,6 +186,38 @@ export default function NavbarFooter(){
             <Star size={16} />
             Popular
           </Link>
+          
+          {/* Mobile search bar */}
+          <form 
+            onSubmit={e=>{e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`)}} 
+            role="search" 
+            aria-label="Search markets" 
+            className="mobile-search-form"
+            style={{
+              display:"none",
+              width:"100%",
+              padding:"12px 16px 0 16px"
+            }}
+          >
+            <input 
+              className="input mobile-search-input" 
+              placeholder="Search markets" 
+              value={q} 
+              onChange={e=>setQ(e.target.value)} 
+              aria-label="Search" 
+              style={{
+                width:"100%",
+                height:44,
+                fontSize:"15px",
+                borderRadius:"12px",
+                border:"1px solid var(--pp-line)",
+                padding:"0 16px",
+                boxShadow:"0 2px 8px rgba(0, 0, 0, 0.04)",
+                background:"var(--pp-surface)"
+              }} 
+            />
+          </form>
+
           <div style={{width:"1px",height:"20px",background:"var(--pp-line)",margin:"0 4px"}}></div>
           <Link 
             to={`/?sort=${activeSort}`}

@@ -176,10 +176,11 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
 /* Mobile Responsive Styles */
 @media (max-width: 768px) {
   .nav-search {
-    order: 3;
-    flex-basis: 100%;
-    max-width: 100% !important;
-    margin-top: 8px;
+    display: none !important;
+  }
+  
+  .mobile-search-form {
+    display: flex !important;
   }
   
   .nav-links {
@@ -195,7 +196,8 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
   }
   
   .category-scroll {
-    display: none !important;
+    display: flex !important;
+    flex-direction: column !important;
   }
   
   .user-balance {
