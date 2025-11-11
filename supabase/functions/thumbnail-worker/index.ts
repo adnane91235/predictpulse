@@ -15,12 +15,12 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get up to 10 markets without thumbnails
+    // Get up to 50 markets without thumbnails per batch
     const { data: markets, error: fetchError } = await supabase
       .from('markets')
       .select('id, title, category')
       .is('thumbnail_url', null)
-      .limit(10);
+      .limit(50);
 
     if (fetchError) {
       console.error('Failed to fetch markets:', fetchError);
@@ -40,16 +40,19 @@ Deno.serve(async (req) => {
     console.log(`📸 Processing ${markets.length} markets for thumbnails...`);
     let successCount = 0;
 
-    // Process each market
-    for (const market of markets) {
-      try {
-        const prompt = createImagePrompt(market.title, market.category, market.id);
-        console.log(`Generating thumbnail for: ${market.title.substring(0, 50)}...`);
+    // Process all markets in parallel batches of 5 to respect rate limits
+    for (let i = 0; i < markets.length; i += 5) {
+      const batch = markets.slice(i, i + 5);
+      
+      await Promise.all(batch.map(async (market) => {
+        try {
+          const prompt = createImagePrompt(market.title, market.category, market.id);
+          console.log(`Generating thumbnail for: ${market.title.substring(0, 50)}...`);
 
         const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
         if (!LOVABLE_API_KEY) {
           console.error('LOVABLE_API_KEY not configured');
-          continue;
+          return;
         }
 
         // Generate image using Lovable AI
@@ -74,7 +77,7 @@ Deno.serve(async (req) => {
         if (!aiResponse.ok) {
           const errorText = await aiResponse.text();
           console.error(`AI generation failed for ${market.id}:`, aiResponse.status, errorText);
-          continue;
+          return;
         }
 
         const aiData = await aiResponse.json();
@@ -82,7 +85,7 @@ Deno.serve(async (req) => {
 
         if (!imageBase64 || !imageBase64.startsWith('data:image/')) {
           console.error(`No valid image returned for ${market.id}`);
-          continue;
+          return;
         }
 
         // Extract base64 data
@@ -92,7 +95,7 @@ Deno.serve(async (req) => {
         // Upload to Supabase Storage
         const fileName = `${market.id}.png`;
         const { error: uploadError } = await supabase.storage
-          .from('market-thumbnails')
+          .from('thumbnails')
           .upload(fileName, imageBytes, {
             contentType: 'image/png',
             upsert: true,
@@ -100,12 +103,12 @@ Deno.serve(async (req) => {
 
         if (uploadError) {
           console.error(`Upload failed for ${market.id}:`, uploadError);
-          continue;
+          return;
         }
 
         // Get public URL
         const { data: urlData } = supabase.storage
-          .from('market-thumbnails')
+          .from('thumbnails')
           .getPublicUrl(fileName);
 
         // Update market record
@@ -116,7 +119,7 @@ Deno.serve(async (req) => {
 
         if (updateError) {
           console.error(`Database update failed for ${market.id}:`, updateError);
-          continue;
+          return;
         }
 
         console.log(`✅ Thumbnail created for: ${market.title.substring(0, 50)}...`);
@@ -125,6 +128,7 @@ Deno.serve(async (req) => {
       } catch (error) {
         console.error(`Failed to process ${market.id}:`, error);
       }
+      }));
     }
 
     return new Response(
