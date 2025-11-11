@@ -1,7 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import { Button } from "./ui/button";
 
 const categories = [
   { label: "🔥 Trending", filter: "All" },
@@ -17,62 +15,42 @@ const categories = [
 ];
 
 export default function MobileNav() {
-  const [isOpen, setIsOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const activeFilter = searchParams.get("filter") || "All";
 
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setIsOpen(!isOpen)}
-        style={{
-          padding: "8px",
-          display: "none"
-        }}
-        className="mobile-menu-btn"
-      >
-        {isOpen ? <X size={24} /> : <Menu size={24} />}
-      </Button>
-
-      {isOpen && (
-        <div
-          style={{
-            position: "fixed",
-            top: 64,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "var(--pp-surface)",
-            zIndex: 99,
-            overflowY: "auto",
-            padding: "16px",
-            borderTop: "1px solid var(--pp-line)"
-          }}
-          onClick={() => setIsOpen(false)}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {categories.map((cat) => (
-              <Link
-                key={cat.filter}
-                to={cat.filter === "All" ? "/" : `/?filter=${cat.filter}`}
-                style={{
-                  padding: "12px 16px",
-                  fontSize: "16px",
-                  fontWeight: activeFilter === cat.filter ? 600 : 500,
-                  color: activeFilter === cat.filter ? "var(--pp-primary)" : "var(--pp-text)",
-                  background: activeFilter === cat.filter ? "var(--pp-chip)" : "transparent",
-                  borderRadius: "8px",
-                  transition: "all 0.2s"
-                }}
-              >
-                {cat.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </>
+    <div 
+      style={{ 
+        display: "none",
+        overflowX: "auto",
+        padding: "12px 16px",
+        background: "var(--pp-surface)",
+        borderBottom: "1px solid var(--pp-line)",
+        gap: 8
+      }}
+      className="mobile-menu-btn"
+    >
+      <div style={{ display: "flex", gap: 8, minWidth: "max-content" }}>
+        {categories.map((cat) => (
+          <Link
+            key={cat.filter}
+            to={cat.filter === "All" ? "/" : `/?filter=${cat.filter}`}
+            style={{
+              padding: "8px 14px",
+              fontSize: "14px",
+              fontWeight: activeFilter === cat.filter ? 600 : 500,
+              color: activeFilter === cat.filter ? "var(--pp-primary)" : "var(--pp-text)",
+              background: activeFilter === cat.filter ? "var(--pp-chip)" : "transparent",
+              borderRadius: "8px",
+              transition: "all 0.2s",
+              whiteSpace: "nowrap",
+              border: activeFilter === cat.filter ? "1px solid var(--pp-primary)" : "1px solid var(--pp-line)"
+            }}
+          >
+            {cat.label}
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }
