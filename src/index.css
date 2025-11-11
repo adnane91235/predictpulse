@@ -179,8 +179,8 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
     display: none !important;
   }
   
-  .mobile-search-form {
-    display: flex !important;
+  .mobile-search-container {
+    display: block !important;
   }
   
   .nav-links {
@@ -197,7 +197,6 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
   
   .category-scroll {
     display: flex !important;
-    flex-direction: column !important;
   }
   
   .user-balance {
