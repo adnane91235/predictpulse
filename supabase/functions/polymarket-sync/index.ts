@@ -135,8 +135,7 @@ Deno.serve(async (req) => {
         skipped++;
       }
 
-      // Limit per run
-      if (imported >= 20) break;
+      // No limit - import all markets
     }
 
     return new Response(
