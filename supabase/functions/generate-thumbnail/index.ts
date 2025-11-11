@@ -119,74 +119,67 @@ function createImagePrompt(title: string, category: string): string {
   const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background';
   const titleLower = title.toLowerCase();
   
-  // Sports - specific teams/events
+  // Extract key unique elements from title
+  const uniqueContext = title.substring(0, 80);
+  
+  // Sports
   if (titleLower.includes('nba') || titleLower.includes('basketball')) {
-    return `${baseStyle}. Orange basketball icon on white background`;
+    return `${baseStyle}. Basketball icon representing: ${uniqueContext}`;
   }
   if (titleLower.includes('nfl') || titleLower.includes('football') && !titleLower.includes('soccer')) {
-    return `${baseStyle}. Brown football icon on green background`;
+    return `${baseStyle}. Football icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('nhl') || titleLower.includes('hockey')) {
-    return `${baseStyle}. Black hockey puck icon on ice blue background`;
+    return `${baseStyle}. Hockey icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('soccer') || titleLower.includes('world cup')) {
-    return `${baseStyle}. Black and white soccer ball icon`;
+    return `${baseStyle}. Soccer icon for: ${uniqueContext}`;
   }
   
-  // Politics
+  // Politics - include person/topic
   if (titleLower.includes('trump')) {
-    return `${baseStyle}. Simple silhouette portrait icon on blue background`;
+    return `${baseStyle}. Political icon specifically about: ${uniqueContext}`;
   }
   if (titleLower.includes('election') || titleLower.includes('vote')) {
-    return `${baseStyle}. Ballot box icon with checkmark, red and blue colors`;
+    return `${baseStyle}. Election icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('government') || titleLower.includes('shutdown')) {
-    return `${baseStyle}. Capitol building icon silhouette on blue background`;
+    return `${baseStyle}. Government icon for: ${uniqueContext}`;
   }
   
-  // Crypto
+  // Crypto - include specific coin/topic
   if (titleLower.includes('bitcoin') || titleLower.includes('btc')) {
-    return `${baseStyle}. Orange Bitcoin B symbol icon on dark background`;
+    return `${baseStyle}. Bitcoin icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('ethereum') || titleLower.includes('eth')) {
-    return `${baseStyle}. Purple Ethereum diamond logo icon`;
+    return `${baseStyle}. Ethereum icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('crypto') || titleLower.includes('coin')) {
-    return `${baseStyle}. Golden coin icon with crypto symbol`;
+    return `${baseStyle}. Crypto icon for: ${uniqueContext}`;
   }
   
   // Economy
-  if (titleLower.includes('fed') || titleLower.includes('interest rate')) {
-    return `${baseStyle}. Federal Reserve building icon or dollar symbol`;
+  if (titleLower.includes('fed') || titleLower.includes('interest')) {
+    return `${baseStyle}. Federal Reserve icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('stock') || titleLower.includes('market')) {
-    return `${baseStyle}. Simple line chart icon trending upward, green color`;
+    return `${baseStyle}. Market icon for: ${uniqueContext}`;
   }
   
   // Technology
-  if (titleLower.includes('ai') || titleLower.includes('artificial intelligence')) {
-    return `${baseStyle}. Circuit brain icon, blue and white colors`;
+  if (titleLower.includes('ai')) {
+    return `${baseStyle}. AI technology icon for: ${uniqueContext}`;
   }
-  if (titleLower.includes('tech') || titleLower.includes('silicon valley')) {
-    return `${baseStyle}. Microchip icon on blue background`;
-  }
-  
-  // Default by category
-  if (category === 'SPORTS') {
-    return `${baseStyle}. Generic sports trophy or medal icon`;
-  }
-  if (category === 'POLITICS') {
-    return `${baseStyle}. Simple government building or flag icon`;
-  }
-  if (category === 'CRYPTO') {
-    return `${baseStyle}. Generic cryptocurrency coin icon with chain links`;
-  }
-  if (category === 'ECONOMY') {
-    return `${baseStyle}. Dollar sign or upward trend arrow icon`;
-  }
-  if (category === 'TECHNOLOGY') {
-    return `${baseStyle}. Computer monitor or gear icon`;
+  if (titleLower.includes('tech')) {
+    return `${baseStyle}. Technology icon for: ${uniqueContext}`;
   }
   
-  return `${baseStyle}. Simple abstract icon for: ${title.substring(0, 60)}`;
+  // Category defaults with unique context
+  if (category === 'SPORTS') return `${baseStyle}. Sports icon for: ${uniqueContext}`;
+  if (category === 'POLITICS') return `${baseStyle}. Political icon for: ${uniqueContext}`;
+  if (category === 'CRYPTO') return `${baseStyle}. Crypto icon for: ${uniqueContext}`;
+  if (category === 'ECONOMY') return `${baseStyle}. Economic icon for: ${uniqueContext}`;
+  if (category === 'TECHNOLOGY') return `${baseStyle}. Tech icon for: ${uniqueContext}`;
+  
+  return `${baseStyle}. Unique icon specifically for: ${uniqueContext}`;
 }

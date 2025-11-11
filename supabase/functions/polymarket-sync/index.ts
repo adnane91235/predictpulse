@@ -68,67 +68,68 @@ async function generateThumbnailInBackground(marketId: string, title: string, ca
 function createImagePrompt(title: string, category: string): string {
   const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background';
   const titleLower = title.toLowerCase();
+  const uniqueContext = title.substring(0, 80);
   
   // Sports
   if (titleLower.includes('nba') || titleLower.includes('basketball')) {
-    return `${baseStyle}. Orange basketball icon on white background`;
+    return `${baseStyle}. Basketball icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('nfl') || titleLower.includes('football') && !titleLower.includes('soccer')) {
-    return `${baseStyle}. Brown football icon on green background`;
+    return `${baseStyle}. Football icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('nhl') || titleLower.includes('hockey')) {
-    return `${baseStyle}. Black hockey puck icon on ice blue background`;
+    return `${baseStyle}. Hockey icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('soccer') || titleLower.includes('world cup')) {
-    return `${baseStyle}. Black and white soccer ball icon`;
+    return `${baseStyle}. Soccer icon for: ${uniqueContext}`;
   }
   
   // Politics
   if (titleLower.includes('trump')) {
-    return `${baseStyle}. Simple portrait silhouette icon on blue background`;
+    return `${baseStyle}. Political icon about: ${uniqueContext}`;
   }
   if (titleLower.includes('election') || titleLower.includes('vote')) {
-    return `${baseStyle}. Ballot box icon, red and blue colors`;
+    return `${baseStyle}. Election icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('government') || titleLower.includes('shutdown')) {
-    return `${baseStyle}. Capitol building icon on blue background`;
+    return `${baseStyle}. Government icon for: ${uniqueContext}`;
   }
   
   // Crypto
   if (titleLower.includes('bitcoin') || titleLower.includes('btc')) {
-    return `${baseStyle}. Orange Bitcoin B symbol on dark background`;
+    return `${baseStyle}. Bitcoin icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('ethereum') || titleLower.includes('eth')) {
-    return `${baseStyle}. Purple Ethereum diamond logo`;
+    return `${baseStyle}. Ethereum icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('crypto') || titleLower.includes('coin')) {
-    return `${baseStyle}. Golden coin with crypto symbol`;
+    return `${baseStyle}. Crypto icon for: ${uniqueContext}`;
   }
   
   // Economy
   if (titleLower.includes('fed') || titleLower.includes('interest')) {
-    return `${baseStyle}. Federal building or dollar icon`;
+    return `${baseStyle}. Fed icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('stock') || titleLower.includes('market')) {
-    return `${baseStyle}. Upward chart arrow, green color`;
+    return `${baseStyle}. Market icon for: ${uniqueContext}`;
   }
   
   // Technology
   if (titleLower.includes('ai')) {
-    return `${baseStyle}. Circuit brain icon, blue colors`;
+    return `${baseStyle}. AI icon for: ${uniqueContext}`;
   }
   if (titleLower.includes('tech')) {
-    return `${baseStyle}. Microchip icon on blue background`;
+    return `${baseStyle}. Tech icon for: ${uniqueContext}`;
   }
   
   // Category defaults
-  if (category === 'SPORTS') return `${baseStyle}. Sports trophy icon`;
-  if (category === 'POLITICS') return `${baseStyle}. Flag or building icon`;
-  if (category === 'CRYPTO') return `${baseStyle}. Crypto coin icon`;
-  if (category === 'ECONOMY') return `${baseStyle}. Dollar or chart icon`;
-  if (category === 'TECHNOLOGY') return `${baseStyle}. Gear or chip icon`;
+  if (category === 'SPORTS') return `${baseStyle}. Sports icon for: ${uniqueContext}`;
+  if (category === 'POLITICS') return `${baseStyle}. Political icon for: ${uniqueContext}`;
+  if (category === 'CRYPTO') return `${baseStyle}. Crypto icon for: ${uniqueContext}`;
+  if (category === 'ECONOMY') return `${baseStyle}. Economic icon for: ${uniqueContext}`;
+  if (category === 'TECHNOLOGY') return `${baseStyle}. Tech icon for: ${uniqueContext}`;
   
-  return `${baseStyle}. Abstract icon for ${title.substring(0, 50)}`;
+  return `${baseStyle}. Unique icon for: ${uniqueContext}`;
 }
 
 Deno.serve(async (req) => {
