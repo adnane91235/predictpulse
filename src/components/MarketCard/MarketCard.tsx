@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import css from "./MarketCard.module.css";
 import { Market } from "../../types/models";
 import { getMarketImage } from "@/lib/marketImages";
@@ -8,7 +9,7 @@ export default function MarketCard(p: Market & { slug?: string }){
   const image = p.slug ? getMarketImage(p.slug) : p.image;
 
   return (
-    <a href={`/market/${p.id}`} className={`${css.card} card`} aria-label={p.title}>
+    <Link to={`/market/${p.id}`} className={`${css.card} card`} aria-label={p.title}>
       {image && (
         <img src={image} alt={`${p.title} thumbnail`} className={css.thumbnail} />
       )}
@@ -27,6 +28,6 @@ export default function MarketCard(p: Market & { slug?: string }){
           </div>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }

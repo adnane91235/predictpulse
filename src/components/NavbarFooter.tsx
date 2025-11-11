@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Wallet } from "lucide-react";
 import logo from "@/assets/logo.png";
+import PageTransition from "./PageTransition";
 
 export default function NavbarFooter(){
   const nav = useNavigate();
@@ -108,7 +109,9 @@ export default function NavbarFooter(){
           <Link to="/?filter=Social" style={{fontSize:"14px",fontWeight:activeFilter==="Social"?600:500,color:activeFilter==="Social"?"var(--pp-text)":"var(--pp-text-secondary)",padding:"4px 0",borderBottom:activeFilter==="Social"?"2px solid var(--pp-primary)":"2px solid transparent",display:"inline-flex",alignItems:"center",lineHeight:"20px"}}>Social</Link>
         </div>
       </nav>
-      <Outlet />
+      <PageTransition>
+        <Outlet />
+      </PageTransition>
       <footer className="container section" style={{borderTop:"1px solid var(--pp-line)",marginTop:"var(--pp-space-8)",paddingTop:"var(--pp-space-7)",paddingBottom:"var(--pp-space-7)"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:24}}>
           <div style={{color:"var(--pp-muted)",fontSize:"14px"}}>© {new Date().getFullYear()} PredictPlus.io — Decentralized predictions</div>
