@@ -83,63 +83,37 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
       </h3>
 
       {/* Outcomes section */}
-      <div style={{display:"flex",gap:"8px",marginBottom:"12px"}}>
-        <div style={{
-          flex:1,
+      <div style={{display:"flex",gap:"8px",marginBottom:"8px",alignItems:"center"}}>
+        <span style={{
+          display:"inline-flex",
+          alignItems:"center",
+          gap:"6px",
+          padding:"6px 10px",
+          fontSize:"12px",
+          fontWeight:600,
+          color:"var(--pp-positive)",
           background:"var(--pp-positive-light)",
           border:"1px solid var(--pp-positive-glow)",
-          borderRadius:"8px",
-          padding:"8px 12px",
-          display:"flex",
-          flexDirection:"column",
-          gap:"4px"
+          borderRadius:9999,
+          whiteSpace:"nowrap"
         }}>
-          <span style={{
-            fontSize:"11px",
-            fontWeight:600,
-            color:"var(--pp-positive)",
-            textTransform:"uppercase",
-            letterSpacing:"0.3px"
-          }}>
-            Yes
-          </span>
-          <span style={{
-            fontSize:"20px",
-            fontWeight:700,
-            color:"var(--pp-positive)",
-            lineHeight:"1"
-          }}>
-            {yesPct}%
-          </span>
-        </div>
-        <div style={{
-          flex:1,
+          {yesPct}% Yes
+        </span>
+        <span style={{
+          display:"inline-flex",
+          alignItems:"center",
+          gap:"6px",
+          padding:"6px 10px",
+          fontSize:"12px",
+          fontWeight:600,
+          color:"var(--pp-negative)",
           background:"var(--pp-negative-light)",
           border:"1px solid var(--pp-negative-glow)",
-          borderRadius:"8px",
-          padding:"8px 12px",
-          display:"flex",
-          flexDirection:"column",
-          gap:"4px"
+          borderRadius:9999,
+          whiteSpace:"nowrap"
         }}>
-          <span style={{
-            fontSize:"11px",
-            fontWeight:600,
-            color:"var(--pp-negative)",
-            textTransform:"uppercase",
-            letterSpacing:"0.3px"
-          }}>
-            No
-          </span>
-          <span style={{
-            fontSize:"20px",
-            fontWeight:700,
-            color:"var(--pp-negative)",
-            lineHeight:"1"
-          }}>
-            {noPct}%
-          </span>
-        </div>
+          {noPct}% No
+        </span>
       </div>
 
       {/* Meta info */}
