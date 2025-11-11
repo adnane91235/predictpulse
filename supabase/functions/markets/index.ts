@@ -34,8 +34,7 @@ serve(async (req) => {
     let query = supabase
       .from('markets')
       .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url')
-      .eq('status', status)
-      .order('created_at', { ascending: false });
+      .eq('status', status);
 
     if (category) {
       query = query.eq('category', category);
@@ -44,9 +43,6 @@ serve(async (req) => {
     if (search) {
       query = query.ilike('title', `%${search}%`);
     }
-
-    // Pagination
-    query = query.range(offset, offset + limit - 1);
 
     const { data: markets, error } = await query;
 
@@ -58,23 +54,40 @@ serve(async (req) => {
       );
     }
 
-    // Fetch outcomes separately for better performance
+    // Fetch outcomes, trades volume, and positions for accuracy scoring
     const marketIds = markets.map(m => m.id);
-    const { data: outcomes } = await supabase
-      .from('outcomes')
-      .select('market_id, key, shares')
-      .in('market_id', marketIds);
+    
+    const [outcomesRes, tradesRes, positionsRes] = await Promise.all([
+      supabase.from('outcomes').select('market_id, key, shares').in('market_id', marketIds),
+      supabase.from('trades').select('market_id, cost_usd').in('market_id', marketIds),
+      supabase.from('positions').select('market_id, yes_shares, no_shares').in('market_id', marketIds)
+    ]);
 
-    // Create a map for quick lookup
+    // Create maps for quick lookup
     const outcomesMap = new Map();
-    outcomes?.forEach(o => {
+    outcomesRes.data?.forEach(o => {
       if (!outcomesMap.has(o.market_id)) {
         outcomesMap.set(o.market_id, {});
       }
       outcomesMap.get(o.market_id)[o.key] = o.shares;
     });
 
-    // Calculate current prices for each market
+    // Calculate volume per market
+    const volumeMap = new Map();
+    tradesRes.data?.forEach(t => {
+      const current = volumeMap.get(t.market_id) || 0;
+      volumeMap.set(t.market_id, current + parseFloat(t.cost_usd));
+    });
+
+    // Calculate open interest per market
+    const oiMap = new Map();
+    positionsRes.data?.forEach(p => {
+      const current = oiMap.get(p.market_id) || 0;
+      const positionSize = Math.abs(parseFloat(p.yes_shares)) + Math.abs(parseFloat(p.no_shares));
+      oiMap.set(p.market_id, current + positionSize);
+    });
+
+    // Calculate prices and accuracy scores
     const marketsWithPrices = markets.map(market => {
       const marketOutcomes = outcomesMap.get(market.id) || {};
       const yesShares = marketOutcomes['YES'] || 0;
@@ -85,6 +98,15 @@ serve(async (req) => {
       const eN = Math.exp(noShares / b);
       const pYes = eY / (eY + eN);
 
+      const volume = volumeMap.get(market.id) || 0;
+      const oi = oiMap.get(market.id) || 0;
+
+      // Accuracy score: higher volume + OI = more accurate pricing
+      // Bonus for probabilities in "interesting" range (0.2-0.8)
+      const liquidityScore = Math.log(1 + volume) + Math.log(1 + oi);
+      const uncertaintyBonus = pYes >= 0.2 && pYes <= 0.8 ? 2 : 0;
+      const accuracyScore = liquidityScore + uncertaintyBonus;
+
       return {
         id: market.id,
         slug: market.slug,
@@ -94,14 +116,23 @@ serve(async (req) => {
         endsAt: market.ends_at,
         status: market.status,
         yes: pYes,
-        volume: 0, // TODO: Calculate from trades
-        oi: 0, // TODO: Calculate from positions
+        volume,
+        oi,
         thumbnailUrl: market.thumbnail_url,
+        accuracyScore
       };
     });
 
+    // Sort by accuracy score (most accurate first)
+    marketsWithPrices.sort((a, b) => b.accuracyScore - a.accuracyScore);
+
+    // Apply pagination after sorting
+    const paginatedMarkets = marketsWithPrices
+      .slice(offset, offset + limit)
+      .map(({ accuracyScore, ...market }) => market); // Remove internal score from response
+
     return new Response(
-      JSON.stringify(marketsWithPrices),
+      JSON.stringify(paginatedMarkets),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
