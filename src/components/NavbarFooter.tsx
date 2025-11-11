@@ -22,9 +22,9 @@ export default function NavbarFooter(){
   
   React.useEffect(() => {
     // Fetch categories with counts
-    fetch('https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/markets?get_categories=true')
+    fetch('https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/markets-categories')
       .then(res => res.json())
-      .then(data => setCategories(data))
+      .then((data: CategoryCount[]) => setCategories(data.filter(Boolean)))
       .catch(err => console.error('Failed to load categories:', err));
   }, []);
   

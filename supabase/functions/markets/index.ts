@@ -18,37 +18,9 @@ serve(async (req) => {
 
     const url = new URL(req.url);
     
-    // Check if requesting categories
-    if (url.searchParams.get('get_categories') === 'true') {
-      const { data: categories, error } = await supabase
-        .from('markets')
-        .select('category')
-        .eq('status', 'open');
+    // Category counts endpoint moved to standalone function markets-categories
+    // Keeping markets function focused on listing markets only.
 
-      if (error) {
-        console.error('Error fetching categories:', error);
-        return new Response(
-          JSON.stringify({ error: 'Failed to fetch categories' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      // Count occurrences of each category
-      const counts: Record<string, number> = {};
-      categories.forEach((m: any) => {
-        counts[m.category] = (counts[m.category] || 0) + 1;
-      });
-
-      // Convert to array and sort by count
-      const result = Object.entries(counts)
-        .map(([category, count]) => ({ category, count }))
-        .sort((a, b) => b.count - a.count);
-
-      return new Response(
-        JSON.stringify(result),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
     
     // Normal markets query
     const status = url.searchParams.get('status') || 'open';

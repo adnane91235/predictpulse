@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.polymarket-sync]
 verify_jwt = false
+
+[functions.markets-categories]
+verify_jwt = false
