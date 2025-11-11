@@ -9,6 +9,7 @@ import Leaderboard from "./pages/Leaderboard";
 import About from "./pages/About";
 import Faq from "./pages/Faq";
 import Legal from "./pages/Legal";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const router = createBrowserRouter([
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
       {
         path: "leaderboard",
         element: <Leaderboard />,
+      },
+      {
+        path: "admin",
+        element: <Admin />,
       },
       {
         path: "about",
