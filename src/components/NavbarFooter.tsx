@@ -18,6 +18,7 @@ export default function NavbarFooter(){
   const [q,setQ]=React.useState("");
   const [searchParams] = useSearchParams();
   const activeFilter = searchParams.get("category") || "All";
+  const activeSort = searchParams.get("sort") || "trending";
   const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
   const [categories, setCategories] = React.useState<CategoryCount[]>([]);
   
@@ -110,7 +111,76 @@ export default function NavbarFooter(){
         </div>
         <div className="container category-scroll" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center"}}>
           <Link 
-            to="/" 
+            to={`/?sort=trending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
+            style={{
+              fontSize:"14px",
+              fontWeight:activeSort==="trending"?600:500,
+              color:activeSort==="trending"?"var(--pp-text)":"var(--pp-text-secondary)",
+              padding:"4px 0",
+              borderBottom:activeSort==="trending"?"2px solid var(--pp-primary)":"2px solid transparent",
+              display:"inline-flex",
+              alignItems:"center",
+              lineHeight:"20px",
+              gap:"6px",
+              whiteSpace:"nowrap"
+            }}
+          >
+            🔥 Trending
+          </Link>
+          <Link 
+            to={`/?sort=new${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
+            style={{
+              fontSize:"14px",
+              fontWeight:activeSort==="new"?600:500,
+              color:activeSort==="new"?"var(--pp-text)":"var(--pp-text-secondary)",
+              padding:"4px 0",
+              borderBottom:activeSort==="new"?"2px solid var(--pp-primary)":"2px solid transparent",
+              display:"inline-flex",
+              alignItems:"center",
+              lineHeight:"20px",
+              gap:"6px",
+              whiteSpace:"nowrap"
+            }}
+          >
+            ✨ New
+          </Link>
+          <Link 
+            to={`/?sort=ending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
+            style={{
+              fontSize:"14px",
+              fontWeight:activeSort==="ending"?600:500,
+              color:activeSort==="ending"?"var(--pp-text)":"var(--pp-text-secondary)",
+              padding:"4px 0",
+              borderBottom:activeSort==="ending"?"2px solid var(--pp-primary)":"2px solid transparent",
+              display:"inline-flex",
+              alignItems:"center",
+              lineHeight:"20px",
+              gap:"6px",
+              whiteSpace:"nowrap"
+            }}
+          >
+            ⏰ Ending Soon
+          </Link>
+          <Link 
+            to={`/?sort=popular${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
+            style={{
+              fontSize:"14px",
+              fontWeight:activeSort==="popular"?600:500,
+              color:activeSort==="popular"?"var(--pp-text)":"var(--pp-text-secondary)",
+              padding:"4px 0",
+              borderBottom:activeSort==="popular"?"2px solid var(--pp-primary)":"2px solid transparent",
+              display:"inline-flex",
+              alignItems:"center",
+              lineHeight:"20px",
+              gap:"6px",
+              whiteSpace:"nowrap"
+            }}
+          >
+            ⭐ Popular
+          </Link>
+          <div style={{width:"1px",height:"20px",background:"var(--pp-line)",margin:"0 4px"}}></div>
+          <Link 
+            to={`/?sort=${activeSort}`}
             style={{
               fontSize:"14px",
               fontWeight:activeFilter==="All"?600:500,
@@ -124,12 +194,12 @@ export default function NavbarFooter(){
               whiteSpace:"nowrap"
             }}
           >
-            <span style={{display:"inline-flex",alignItems:"center"}}>🔥</span> All Markets
+            All Markets
           </Link>
           {categories.map(cat => (
             <Link 
               key={cat.category}
-              to={`/?category=${cat.category}`}
+              to={`/?category=${cat.category}&sort=${activeSort}`}
               style={{
                 fontSize:"14px",
                 fontWeight:activeFilter===cat.category?600:500,
