@@ -197,8 +197,6 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
   
   .category-scroll {
     display: flex !important;
-    flex-direction: column !important;
-    gap: 8px !important;
   }
   
   .user-balance {

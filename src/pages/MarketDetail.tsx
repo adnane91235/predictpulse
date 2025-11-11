@@ -54,11 +54,11 @@ export default function MarketDetail(){
       <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
           <PriceChart/>
-          <OrderBook bids={m.bids} asks={m.asks}/>
           <div className="card" style={{padding:20}}>
             <h3 style={{margin:"0 0 12px 0",fontSize:"16px",fontWeight:600,color:"var(--pp-text)"}}>About this market</h3>
             <p style={{margin:0,fontSize:"14px",lineHeight:"1.6",color:"var(--pp-text-secondary)"}}>{m.description}</p>
           </div>
+          <OrderBook bids={m.bids} asks={m.asks}/>
           <Comments marketId={m.id} />
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:16}}>
