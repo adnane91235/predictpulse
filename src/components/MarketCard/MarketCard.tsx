@@ -4,9 +4,10 @@ import css from "./MarketCard.module.css";
 import { Market } from "../../types/models";
 import { getMarketImageMeta } from "@/lib/marketImages";
 
-export default function MarketCard(p: Market & { slug?: string }){
+export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: string }){
   const pct = Math.round(p.yes * 100);
-  const image = p.slug ? getMarketImageMeta(p.slug, p.title) : p.image;
+  // Prefer database thumbnail, then fallback to slug-based image
+  const image = p.thumbnailUrl || (p.slug ? getMarketImageMeta(p.slug, p.title) : p.image);
 
   return (
     <Link to={`/market/${p.id}`} className={`${css.card} card`} aria-label={p.title}>

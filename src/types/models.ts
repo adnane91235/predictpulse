@@ -1,6 +1,6 @@
 export type Market = {
-  id:string; title:string; category:string; image?:string;
-  yes:number; volume:number; oi:number; endsAt:string; featured?:boolean;
+  id:string; title:string; category:string; image?:string; thumbnailUrl?:string;
+  yes:number; volume:number; oi:number; endsAt:string; featured?:boolean; slug?:string;
 };
 
 export type OrderRow = { price:number; size:number };

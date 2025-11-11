@@ -123,6 +123,7 @@ export type Database = {
           resolution: string | null
           slug: string
           status: string
+          thumbnail_url: string | null
           title: string
         }
         Insert: {
@@ -135,6 +136,7 @@ export type Database = {
           resolution?: string | null
           slug: string
           status?: string
+          thumbnail_url?: string | null
           title: string
         }
         Update: {
@@ -147,6 +149,7 @@ export type Database = {
           resolution?: string | null
           slug?: string
           status?: string
+          thumbnail_url?: string | null
           title?: string
         }
         Relationships: []

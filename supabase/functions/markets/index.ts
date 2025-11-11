@@ -82,6 +82,7 @@ serve(async (req) => {
         yes: pYes,
         volume: 0, // TODO: Calculate from trades
         oi: 0, // TODO: Calculate from positions
+        thumbnailUrl: market.thumbnail_url,
       };
     });
 
