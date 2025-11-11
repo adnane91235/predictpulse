@@ -116,43 +116,77 @@ serve(async (req) => {
 });
 
 function createImagePrompt(title: string, category: string): string {
-  const baseStyle = 'Modern, clean, professional illustration for a prediction market. 16:9 aspect ratio. Vibrant colors with gradient backgrounds.';
-  
-  // Extract key concepts from title
+  const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background';
   const titleLower = title.toLowerCase();
   
-  if (category === 'CRYPTO' || titleLower.includes('bitcoin') || titleLower.includes('btc')) {
-    return `${baseStyle} Bitcoin cryptocurrency theme with golden coin, blockchain network patterns, and upward trending charts. Dark blue to purple gradient background.`;
+  // Sports - specific teams/events
+  if (titleLower.includes('nba') || titleLower.includes('basketball')) {
+    return `${baseStyle}. Orange basketball icon on white background`;
+  }
+  if (titleLower.includes('nfl') || titleLower.includes('football') && !titleLower.includes('soccer')) {
+    return `${baseStyle}. Brown football icon on green background`;
+  }
+  if (titleLower.includes('nhl') || titleLower.includes('hockey')) {
+    return `${baseStyle}. Black hockey puck icon on ice blue background`;
+  }
+  if (titleLower.includes('soccer') || titleLower.includes('world cup')) {
+    return `${baseStyle}. Black and white soccer ball icon`;
   }
   
-  if (category === 'CRYPTO' || titleLower.includes('ethereum') || titleLower.includes('eth')) {
-    return `${baseStyle} Ethereum cryptocurrency theme with silver/purple ethereal diamond logo, digital networks, and market charts. Purple to blue gradient background.`;
+  // Politics
+  if (titleLower.includes('trump')) {
+    return `${baseStyle}. Simple silhouette portrait icon on blue background`;
+  }
+  if (titleLower.includes('election') || titleLower.includes('vote')) {
+    return `${baseStyle}. Ballot box icon with checkmark, red and blue colors`;
+  }
+  if (titleLower.includes('government') || titleLower.includes('shutdown')) {
+    return `${baseStyle}. Capitol building icon silhouette on blue background`;
   }
   
-  if (category === 'CRYPTO' || titleLower.includes('solana') || titleLower.includes('sol')) {
-    return `${baseStyle} Solana cryptocurrency theme with teal/purple gradient logo, fast blockchain visualization, and rising price indicators. Teal to purple gradient background.`;
+  // Crypto
+  if (titleLower.includes('bitcoin') || titleLower.includes('btc')) {
+    return `${baseStyle}. Orange Bitcoin B symbol icon on dark background`;
+  }
+  if (titleLower.includes('ethereum') || titleLower.includes('eth')) {
+    return `${baseStyle}. Purple Ethereum diamond logo icon`;
+  }
+  if (titleLower.includes('crypto') || titleLower.includes('coin')) {
+    return `${baseStyle}. Golden coin icon with crypto symbol`;
   }
   
-  if (category === 'SPORTS' || titleLower.includes('nba') || titleLower.includes('basketball')) {
-    return `${baseStyle} NBA basketball theme with basketball, court elements, and action silhouettes. Orange to red gradient background.`;
+  // Economy
+  if (titleLower.includes('fed') || titleLower.includes('interest rate')) {
+    return `${baseStyle}. Federal Reserve building icon or dollar symbol`;
+  }
+  if (titleLower.includes('stock') || titleLower.includes('market')) {
+    return `${baseStyle}. Simple line chart icon trending upward, green color`;
   }
   
-  if (category === 'SPORTS' || titleLower.includes('nfl') || titleLower.includes('football')) {
-    return `${baseStyle} NFL football theme with football, field elements, and player silhouettes. Green to dark green gradient background.`;
+  // Technology
+  if (titleLower.includes('ai') || titleLower.includes('artificial intelligence')) {
+    return `${baseStyle}. Circuit brain icon, blue and white colors`;
+  }
+  if (titleLower.includes('tech') || titleLower.includes('silicon valley')) {
+    return `${baseStyle}. Microchip icon on blue background`;
   }
   
-  if (category === 'SPORTS' || titleLower.includes('nhl') || titleLower.includes('hockey')) {
-    return `${baseStyle} NHL hockey theme with hockey puck, ice rink elements, and player silhouettes. Light blue to dark blue gradient background.`;
+  // Default by category
+  if (category === 'SPORTS') {
+    return `${baseStyle}. Generic sports trophy or medal icon`;
+  }
+  if (category === 'POLITICS') {
+    return `${baseStyle}. Simple government building or flag icon`;
+  }
+  if (category === 'CRYPTO') {
+    return `${baseStyle}. Generic cryptocurrency coin icon with chain links`;
+  }
+  if (category === 'ECONOMY') {
+    return `${baseStyle}. Dollar sign or upward trend arrow icon`;
+  }
+  if (category === 'TECHNOLOGY') {
+    return `${baseStyle}. Computer monitor or gear icon`;
   }
   
-  if (category === 'POLITICS' || titleLower.includes('election') || titleLower.includes('president')) {
-    return `${baseStyle} Political theme with capitol building silhouette, voting elements, and patriotic imagery. Red to blue gradient background.`;
-  }
-  
-  if (category === 'TECHNOLOGY' || titleLower.includes('ai') || titleLower.includes('tech')) {
-    return `${baseStyle} Technology theme with circuit boards, AI neural networks, and futuristic elements. Cyan to blue gradient background.`;
-  }
-  
-  // Default economy/general theme
-  return `${baseStyle} Economic market theme with rising charts, financial graphs, and global market indicators. Blue to teal gradient background.`;
+  return `${baseStyle}. Simple abstract icon for: ${title.substring(0, 60)}`;
 }
