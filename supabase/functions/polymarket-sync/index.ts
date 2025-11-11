@@ -16,16 +16,16 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    console.log('Fetching active/future markets from Polymarket Gamma API...');
+    console.log('Fetching active events from Polymarket Gamma API...');
     
-    let allMarkets: any[] = [];
+    let allEvents: any[] = [];
     let offset = 0;
     const limit = 100;
     let hasMore = true;
     
-    // Paginate through all markets
-    while (hasMore && offset < 1000) { // Safety limit of 10 pages
-      const url = `https://gamma-api.polymarket.com/markets?limit=${limit}&offset=${offset}`;
+    // Paginate through all active events
+    while (hasMore && offset < 5000) { // Safety limit of 50 pages
+      const url = `https://gamma-api.polymarket.com/events?order=id&ascending=false&closed=false&limit=${limit}&offset=${offset}`;
       console.log(`Fetching page: offset=${offset}, limit=${limit}`);
       
       const response = await fetch(url);
@@ -33,37 +33,46 @@ Deno.serve(async (req) => {
         throw new Error(`Polymarket API error: ${response.status}`);
       }
 
-      const data = await response.json();
-      const markets = Array.isArray(data) ? data : (data?.data || data?.markets || []);
+      const events = await response.json();
       
-      if (!Array.isArray(markets) || markets.length === 0) {
+      if (!Array.isArray(events) || events.length === 0) {
         hasMore = false;
         break;
       }
       
-      allMarkets = allMarkets.concat(markets);
-      console.log(`Fetched ${markets.length} markets, total so far: ${allMarkets.length}`);
+      allEvents = allEvents.concat(events);
+      console.log(`Fetched ${events.length} events, total so far: ${allEvents.length}`);
       
-      if (markets.length < limit) {
+      if (events.length < limit) {
         hasMore = false;
       } else {
         offset += limit;
       }
     }
     
-    console.log(`Total fetched: ${allMarkets.length} markets from Polymarket`);
+    console.log(`Total fetched: ${allEvents.length} events from Polymarket`);
     
-    // Filter for active, future markets on client side
-    const now = Date.now();
+    // Extract markets from events
+    const allMarkets: any[] = [];
+    for (const event of allEvents) {
+      if (event.markets && Array.isArray(event.markets)) {
+        allMarkets.push(...event.markets);
+      }
+    }
+    
+    console.log(`Extracted ${allMarkets.length} markets from events`);
+    
+    // Filter markets
     const polymarkets = allMarkets.filter(m => {
+      const title = m.question || m.title || '';
+      if (!title || title.length < 10) return false;
+      
+      // Events endpoint should already filter for active/open markets
+      // But double-check
       if (m.closed === true) return false;
       if (m.archived === true) return false;
       
-      const endDate = m.endDate || m.endDateIso;
-      if (!endDate) return false;
-      
-      const endsAt = new Date(endDate).getTime();
-      return endsAt > now;
+      return true;
     });
     
     console.log(`After filtering: ${polymarkets.length} active/future markets`);
