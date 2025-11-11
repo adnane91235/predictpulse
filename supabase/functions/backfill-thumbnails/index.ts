@@ -132,20 +132,22 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Parse options
-    let force = false;
-    let limit = 50;
-    try {
-      const body = await req.json();
-      if (typeof body?.force === 'boolean') force = body.force;
-      if (typeof body?.limit === 'number') limit = Math.max(1, Math.min(200, body.limit));
-    } catch {}
+// Parse options
+let force = false;
+let limit = 200; // higher default batch
+let offset = 0;
+try {
+  const body = await req.json();
+  if (typeof body?.force === 'boolean') force = body.force;
+  if (typeof body?.limit === 'number') limit = Math.max(1, Math.min(1000, body.limit));
+  if (typeof body?.offset === 'number') offset = Math.max(0, body.offset);
+} catch {}
 
-    let query = supabase.from('markets').select('id, title, category');
-    if (!force) {
-      query = query.is('thumbnail_url', null);
-    }
-    const { data: markets, error } = await query.limit(limit);
+let query = supabase.from('markets').select('id, title, category');
+if (!force) {
+  query = query.is('thumbnail_url', null);
+}
+const { data: markets, error } = await query.range(offset, offset + limit - 1);
 
     if (error) {
       throw error;

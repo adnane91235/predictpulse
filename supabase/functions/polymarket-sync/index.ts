@@ -24,7 +24,7 @@ async function generateThumbnailInBackground(marketId: string, title: string, ca
       return;
     }
 
-    const prompt = createImagePrompt(title, category);
+    const prompt = createImagePrompt(title, category, marketId);
     
     console.log(`[Background] Generating thumbnail for: ${title.substring(0, 50)}...`);
 
@@ -105,7 +105,7 @@ async function generateThumbnailInBackground(marketId: string, title: string, ca
   }
 }
 
-function createImagePrompt(title: string, category: string): string {
+function createImagePrompt(title: string, category: string, marketId?: string): string {
   const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background. Create a UNIQUE visual representation';
   
   // Use full title for maximum uniqueness + random color variation

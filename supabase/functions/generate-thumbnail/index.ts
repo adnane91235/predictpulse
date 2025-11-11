@@ -37,7 +37,7 @@ serve(async (req) => {
     }
 
     // Create a prompt based on the market title and category
-    const prompt = createImagePrompt(title, category);
+    const prompt = createImagePrompt(title, category, marketId);
     
     console.log(`Generating thumbnail for market ${marketId}: ${title}`);
 
@@ -156,15 +156,16 @@ serve(async (req) => {
   }
 });
 
-function createImagePrompt(title: string, category: string): string {
+function createImagePrompt(title: string, category: string, marketId?: string): string {
   const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background. Create a UNIQUE visual representation';
   
-  // Use full title for maximum uniqueness + random color variation
   const fullTitle = title;
-  const uniqueId = Math.random().toString(36).substring(2, 9);
-  const colorVariant = parseInt(uniqueId.slice(-2), 36) % 10;
+  const uniqueId = marketId || title || 'default';
+  // Deterministic tiny hash for color selection
+  let sum = 0;
+  for (let i = 0; i < uniqueId.length; i++) sum = (sum + uniqueId.charCodeAt(i)) % 997;
   const colors = ['blue', 'green', 'purple', 'orange', 'red', 'teal', 'indigo', 'pink', 'amber', 'cyan'];
-  const bgColor = colors[colorVariant];
+  const bgColor = colors[sum % colors.length];
   
   return `${baseStyle} with ${bgColor} tones. Icon must be UNIQUE and specific to: "${fullTitle}". ID: ${uniqueId}. Make it visually distinct from other similar topics.`;
 }
