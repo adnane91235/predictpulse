@@ -25,7 +25,17 @@ Deno.serve(async (req) => {
       throw new Error(`Polymarket API error: ${response.status}`);
     }
 
-    const polymarkets = await response.json();
+    const data = await response.json();
+    console.log('Polymarket API response structure:', typeof data, Array.isArray(data));
+    
+    // Handle different response formats
+    const polymarkets = Array.isArray(data) ? data : (data?.data || data?.markets || []);
+    
+    if (!Array.isArray(polymarkets)) {
+      console.error('Unexpected API response format:', data);
+      throw new Error('Polymarket API did not return an array of markets');
+    }
+    
     console.log(`Fetched ${polymarkets.length} markets from Polymarket`);
 
     // Get existing market slugs to avoid duplicates
