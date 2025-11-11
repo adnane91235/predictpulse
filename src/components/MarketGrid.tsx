@@ -23,8 +23,8 @@ export default function MarketGrid({
       <div className="container" style={{paddingTop:"24px",paddingBottom:"24px"}}>
         <div style={{
           display:"grid",
-          gridTemplateColumns:"repeat(auto-fill, minmax(320px, 1fr))",
-          gap:"16px"
+          gridTemplateColumns:"repeat(4, 1fr)",
+          gap:"12px"
         }}>
           {Array.from({ length: 12 }).map((_, i) => (
             <MarketCardSkeleton key={i} />
@@ -38,8 +38,8 @@ export default function MarketGrid({
     <div className="container" style={{paddingTop:"24px",paddingBottom:"24px"}}>
       <div style={{
         display:"grid",
-        gridTemplateColumns:"repeat(auto-fill, minmax(320px, 1fr))",
-        gap:"16px"
+        gridTemplateColumns:"repeat(4, 1fr)",
+        gap:"12px"
       }}>
         {items.map((m) => (
           <MarketCard key={m.id} {...m} />
@@ -50,9 +50,9 @@ export default function MarketGrid({
       {loadingMore && (
         <div style={{
           display:"grid",
-          gridTemplateColumns:"repeat(auto-fill, minmax(320px, 1fr))",
-          gap:"16px",
-          marginTop:"16px"
+          gridTemplateColumns:"repeat(4, 1fr)",
+          gap:"12px",
+          marginTop:"12px"
         }}>
           {Array.from({ length: 8 }).map((_, i) => (
             <MarketCardSkeleton key={`loading-${i}`} />
