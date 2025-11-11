@@ -75,71 +75,89 @@ export default function TradeTicket({ marketId, currentPrice }: TradeTicketProps
   };
 
   return (
-    <div className="card" style={{padding:16,display:"grid",gap:12}}>
-      <div style={{display:"grid",gap:8}}>
-        <label style={{fontSize:13,opacity:.8}}>Outcome</label>
+    <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",flexDirection:"column",gap:12}}>
+        <label style={{fontSize:13,fontWeight:500,color:"var(--pp-text)"}}>Outcome</label>
         <div style={{display:"flex",gap:8}}>
           <button 
             onClick={()=>setSide("YES")} 
-            className="card" 
             style={{
               flex:1,
-              padding:"10px 0",
-              background:side==="YES"?"var(--pp-positive)":"",
-              color:side==="YES"?"#000":""
+              padding:"12px",
+              background:side==="YES"?"var(--pp-positive)":"var(--pp-surface)",
+              color:side==="YES"?"#fff":"var(--pp-text)",
+              border:side==="YES"?"none":"1px solid var(--pp-line)",
+              borderRadius:"6px",
+              fontWeight:600,
+              fontSize:"14px",
+              cursor:"pointer",
+              transition:"all 0.2s"
             }}
           >
-            YES {(currentPrice * 100).toFixed(1)}¢
+            Yes {(currentPrice * 100).toFixed(1)}¢
           </button>
           <button 
             onClick={()=>setSide("NO")} 
-            className="card" 
             style={{
               flex:1,
-              padding:"10px 0",
-              background:side==="NO"?"var(--pp-negative)":"",
-              color:side==="NO"?"#fff":""
+              padding:"12px",
+              background:side==="NO"?"var(--pp-negative)":"var(--pp-surface)",
+              color:side==="NO"?"#fff":"var(--pp-text)",
+              border:side==="NO"?"none":"1px solid var(--pp-line)",
+              borderRadius:"6px",
+              fontWeight:600,
+              fontSize:"14px",
+              cursor:"pointer",
+              transition:"all 0.2s"
             }}
           >
-            NO {((1 - currentPrice) * 100).toFixed(1)}¢
+            No {((1 - currentPrice) * 100).toFixed(1)}¢
           </button>
         </div>
       </div>
-      <div style={{display:"grid",gap:8}}>
-        <label style={{fontSize:13,opacity:.8}}>Shares</label>
+      <div style={{display:"flex",flexDirection:"column",gap:12}}>
+        <label style={{fontSize:13,fontWeight:500,color:"var(--pp-text)"}}>Amount</label>
         <input 
           type="number" 
           value={amt} 
           onChange={e=>setAmt(e.target.value)} 
           placeholder="0" 
-          className="card" 
-          style={{padding:12,background:"var(--pp-card)",border:"1px solid var(--pp-border)"}}
+          style={{
+            padding:"12px",
+            background:"var(--pp-surface)",
+            border:"1px solid var(--pp-line)",
+            borderRadius:"6px",
+            fontSize:"14px",
+            color:"var(--pp-text)"
+          }}
         />
       </div>
-      {loading && <div style={{opacity:.75,fontSize:13}}>Loading quote...</div>}
+      {loading && <div style={{fontSize:13,color:"var(--pp-text-secondary)"}}>Getting quote...</div>}
       {quote && !loading && (
-        <div style={{display:'flex', justifyContent:'space-between', fontSize:13, opacity:.85}}>
-          <span>Est. cost:</span>
-          <span style={{fontWeight:600}}>${quote.costUsd?.toFixed(2) || '0.00'}</span>
+        <div style={{display:'flex', justifyContent:'space-between', fontSize:13, color:"var(--pp-text-secondary)",padding:"12px",background:"var(--pp-surface-elevated)",borderRadius:"6px"}}>
+          <span>Est. cost</span>
+          <span style={{fontWeight:600,color:"var(--pp-text)"}}>${quote.costUsd?.toFixed(2) || '0.00'}</span>
         </div>
       )}
       {user && (
-        <div style={{fontSize:12,opacity:.6}}>Balance: ${Number(user.balanceUsd).toFixed(2)}</div>
+        <div style={{fontSize:12,color:"var(--pp-text-secondary)"}}>Balance: ${Number(user.balanceUsd).toFixed(2)}</div>
       )}
       <button 
         onClick={buy} 
         disabled={executing || loading || !amt}
-        className="card" 
         style={{
-          padding:"8px 12px",
-          background: executing || loading ? 'var(--pp-border)' : 'var(--pp-primary)',
-          color:"#000",
+          padding:"14px",
+          background: executing || loading || !amt ? 'var(--pp-chip)' : side==="YES" ? 'var(--pp-positive)' : 'var(--pp-negative)',
+          color:"#fff",
           fontWeight:600,
           fontSize:"14px",
-          cursor: executing || loading ? 'not-allowed' : 'pointer'
+          border:"none",
+          borderRadius:"8px",
+          cursor: executing || loading || !amt ? 'not-allowed' : 'pointer',
+          transition:"all 0.2s"
         }}
       >
-        {executing ? 'Executing...' : user ? 'Place Order' : 'Connect Wallet'}
+        {executing ? 'Executing...' : user ? 'Place Trade' : 'Connect Wallet'}
       </button>
     </div>
   );

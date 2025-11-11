@@ -158,36 +158,53 @@ export default function Comments({ marketId }: CommentsProps) {
   };
 
   return (
-    <div className="card" style={{ padding: 16 }}>
-      <h4 style={{ marginTop: 0 }}>Comments ({comments.length})</h4>
+    <div className="card" style={{ padding: 20 }}>
+      <h3 style={{ margin: "0 0 16px 0", fontSize: "16px", fontWeight: 600, color: "var(--pp-text)" }}>
+        Comments {comments.length > 0 && `(${comments.length})`}
+      </h3>
       
       {user && (
         <form onSubmit={handleSubmit} style={{ marginBottom: 24 }}>
           <textarea
-            className="input"
             placeholder="Share your thoughts on this market..."
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
-            rows={3}
             maxLength={1000}
             style={{
               width: "100%",
-              marginBottom: 8,
-              resize: "vertical",
+              padding: "12px",
+              background: "var(--pp-surface)",
+              border: "1px solid var(--pp-line)",
+              borderRadius: "6px",
               fontSize: "14px",
+              color: "var(--pp-text)",
+              minHeight: "80px",
+              resize: "vertical",
+              fontFamily: "inherit",
+              marginBottom: 8
             }}
           />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: "12px", color: "var(--pp-muted)" }}>
+            <span style={{ fontSize: "12px", color: "var(--pp-text-secondary)" }}>
               {newComment.length}/1000
             </span>
-            <Button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={submitting || !newComment.trim()}
-              size="sm"
+              style={{
+                padding: "8px 16px",
+                background: submitting || !newComment.trim() ? "var(--pp-chip)" : "var(--pp-primary)",
+                color: submitting || !newComment.trim() ? "var(--pp-text-secondary)" : "#fff",
+                border: "none",
+                borderRadius: "6px",
+                fontSize: "13px",
+                fontWeight: 500,
+                cursor: submitting || !newComment.trim() ? "not-allowed" : "pointer",
+                transition: "all 0.2s"
+              }}
             >
               {submitting ? "Posting..." : "Post Comment"}
-            </Button>
+            </button>
           </div>
         </form>
       )}
@@ -195,79 +212,94 @@ export default function Comments({ marketId }: CommentsProps) {
       {!user && (
         <div style={{ 
           padding: 16, 
-          background: "var(--pp-surface-hover)", 
-          borderRadius: 8,
+          background: "var(--pp-surface-elevated)", 
+          borderRadius: 6,
           marginBottom: 24,
           textAlign: "center"
         }}>
-          <p style={{ margin: 0, opacity: 0.75, fontSize: "14px" }}>
+          <p style={{ margin: 0, color: "var(--pp-text-secondary)", fontSize: "13px" }}>
             Connect your wallet to join the discussion
           </p>
         </div>
       )}
 
       {loading ? (
-        <div style={{ padding: 24, textAlign: "center", opacity: 0.6 }}>
+        <div style={{ padding: 24, textAlign: "center", color: "var(--pp-text-secondary)", fontSize: "13px" }}>
           Loading comments...
         </div>
       ) : comments.length === 0 ? (
-        <div style={{ padding: 24, textAlign: "center", opacity: 0.6 }}>
+        <div style={{ padding: 24, textAlign: "center", color: "var(--pp-muted)", fontSize: "13px" }}>
           No comments yet. Be the first to share your thoughts!
         </div>
       ) : (
-        <div style={{ display: "grid", gap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {comments.map((comment) => (
             <div
               key={comment.id}
               style={{
-                padding: 12,
-                background: "var(--pp-surface-hover)",
-                borderRadius: 8,
-                borderLeft: "3px solid var(--pp-primary)",
+                padding: 16,
+                background: "var(--pp-surface-elevated)",
+                borderRadius: 6,
+                display: "flex",
+                flexDirection: "column",
+                gap: 8
               }}
             >
               <div style={{ 
                 display: "flex", 
                 justifyContent: "space-between", 
-                alignItems: "flex-start",
-                marginBottom: 8 
+                alignItems: "flex-start"
               }}>
-                <div>
-                  <div style={{ 
-                    fontWeight: 600, 
-                    fontSize: "14px",
+                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <span style={{ 
+                    fontWeight: 500, 
+                    fontSize: "13px",
                     color: "var(--pp-text)",
                   }}>
                     {comment.users.username}
-                  </div>
-                  <div style={{ 
-                    fontSize: "12px", 
+                  </span>
+                  <span style={{ 
+                    fontSize: "11px", 
                     color: "var(--pp-muted)",
                     fontFamily: "monospace",
                   }}>
-                    {comment.users.wallet_address.slice(0, 8)}...{comment.users.wallet_address.slice(-6)}
-                  </div>
+                    {comment.users.wallet_address.slice(0, 6)}...{comment.users.wallet_address.slice(-4)}
+                  </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: "12px", color: "var(--pp-muted)" }}>
+                  <span style={{ fontSize: "11px", color: "var(--pp-text-secondary)" }}>
                     {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
                   </span>
                   {user?.id === comment.user_id && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
+                    <button
                       onClick={() => handleDelete(comment.id)}
-                      style={{ padding: "4px 8px", height: "auto", fontSize: "12px" }}
+                      style={{
+                        padding: "4px 8px",
+                        background: "transparent",
+                        color: "var(--pp-negative)",
+                        border: "none",
+                        borderRadius: "4px",
+                        fontSize: "11px",
+                        cursor: "pointer",
+                        transition: "all 0.2s"
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "var(--pp-negative-light)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "transparent";
+                      }}
                     >
                       Delete
-                    </Button>
+                    </button>
                   )}
                 </div>
               </div>
               <p style={{ 
                 margin: 0, 
                 fontSize: "14px", 
-                color: "var(--pp-text-secondary)",
+                lineHeight: "1.5",
+                color: "var(--pp-text)",
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
               }}>

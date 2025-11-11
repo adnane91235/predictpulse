@@ -9,27 +9,37 @@ export default function OrderBook({bids,asks}:{bids:OrderRow[];asks:OrderRow[]})
   const safeAsks = asks || [];
   
   return (
-    <div className="card" style={{padding:16,display:"grid",gap:12}}>
-      <h4 style={{margin:0}}>Order Book</h4>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-        <div>
-          <div style={{opacity:.7,marginBottom:6}}>Bids (Yes)</div>
-          <div style={{display:"grid",gap:6}}>
-            {safeBids.map((r,i)=> (
-              <div key={i} style={{display:"flex",justifyContent:"space-between"}}>
-                <span>{fmt(r.price)}</span><span>{r.size.toLocaleString()} shares</span>
-              </div>
-            ))}
+    <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
+      <h3 style={{margin:0,fontSize:"16px",fontWeight:600,color:"var(--pp-text)"}}>Order Book</h3>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}}>
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          <div style={{fontSize:"12px",fontWeight:500,color:"var(--pp-text-secondary)",textTransform:"uppercase",letterSpacing:"0.5px"}}>Bids</div>
+          <div style={{display:"flex",flexDirection:"column",gap:6}}>
+            {safeBids.length === 0 ? (
+              <div style={{fontSize:"13px",color:"var(--pp-muted)",padding:"8px 0"}}>No bids</div>
+            ) : (
+              safeBids.map((r,i)=> (
+                <div key={i} style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"4px 0"}}>
+                  <span style={{color:"var(--pp-positive)",fontWeight:500}}>{fmt(r.price)}</span>
+                  <span style={{color:"var(--pp-text-secondary)"}}>{r.size.toLocaleString()}</span>
+                </div>
+              ))
+            )}
           </div>
         </div>
-        <div>
-          <div style={{opacity:.7,marginBottom:6}}>Asks (Yes)</div>
-          <div style={{display:"grid",gap:6}}>
-            {safeAsks.map((r,i)=> (
-              <div key={i} style={{display:"flex",justifyContent:"space-between"}}>
-                <span>{fmt(r.price)}</span><span>{r.size.toLocaleString()} shares</span>
-              </div>
-            ))}
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          <div style={{fontSize:"12px",fontWeight:500,color:"var(--pp-text-secondary)",textTransform:"uppercase",letterSpacing:"0.5px"}}>Asks</div>
+          <div style={{display:"flex",flexDirection:"column",gap:6}}>
+            {safeAsks.length === 0 ? (
+              <div style={{fontSize:"13px",color:"var(--pp-muted)",padding:"8px 0"}}>No asks</div>
+            ) : (
+              safeAsks.map((r,i)=> (
+                <div key={i} style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"4px 0"}}>
+                  <span style={{color:"var(--pp-negative)",fontWeight:500}}>{fmt(r.price)}</span>
+                  <span style={{color:"var(--pp-text-secondary)"}}>{r.size.toLocaleString()}</span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

@@ -14,14 +14,14 @@ export default function PriceChart(){
   
   return (
     <div className="card" style={{padding:0,display:"flex",flexDirection:"column"}}>
-      <div style={{flex:1,padding:"16px 16px 8px 16px"}}>
-        <ResponsiveContainer width="100%" height={280}>
-          <LineChart data={data} margin={{top:8,right:45,left:0,bottom:8}}>
+      <div style={{flex:1,padding:"20px 20px 12px 20px"}}>
+        <ResponsiveContainer width="100%" height={300}>
+          <LineChart data={data} margin={{top:8,right:50,left:0,bottom:8}}>
             <XAxis dataKey="t" hide />
             <YAxis 
               domain={[0,1]} 
               tickFormatter={(v)=> (v*100).toFixed(0)+"%"} 
-              width={45}
+              width={50}
               orientation="right"
               tick={{fill:"var(--pp-text-secondary)",fontSize:12}}
               axisLine={false}
@@ -31,10 +31,11 @@ export default function PriceChart(){
               formatter={(v)=>[(v as number*100).toFixed(1)+"%"]} 
               labelFormatter={(v)=>""}
               contentStyle={{
-                background:"var(--pp-surface-elevated)",
+                background:"var(--pp-surface)",
                 border:"1px solid var(--pp-line)",
-                borderRadius:"8px",
-                padding:"8px 12px"
+                borderRadius:"6px",
+                padding:"8px 12px",
+                fontSize:"13px"
               }}
               cursor={{stroke:"var(--pp-line)",strokeWidth:1}}
             />
@@ -43,26 +44,26 @@ export default function PriceChart(){
               dataKey="yes" 
               name="Yes"
               dot={false} 
-              strokeWidth={2} 
-              stroke="#16a34a" 
-              activeDot={{r:4}}
+              strokeWidth={2.5} 
+              stroke="var(--pp-positive)" 
+              activeDot={{r:5,fill:"var(--pp-positive)"}}
             />
             <Line 
               type="monotone" 
               dataKey="no" 
               name="No"
               dot={false} 
-              strokeWidth={2} 
-              stroke="#dc2626"
-              activeDot={{r:4}}
+              strokeWidth={2.5} 
+              stroke="var(--pp-negative)"
+              activeDot={{r:5,fill:"var(--pp-negative)"}}
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
       <div style={{
         display:"flex",
-        gap:"4px",
-        padding:"8px 16px 12px 16px",
+        gap:"6px",
+        padding:"12px 20px",
         borderTop:"1px solid var(--pp-line)"
       }}>
         {timeRanges.map(range => (
@@ -71,12 +72,12 @@ export default function PriceChart(){
             onClick={() => setActiveRange(range)}
             style={{
               padding:"6px 12px",
-              fontSize:"13px",
-              fontWeight:600,
-              background: activeRange === range ? "var(--pp-surface-elevated)" : "transparent",
+              fontSize:"12px",
+              fontWeight:500,
+              background: activeRange === range ? "var(--pp-chip)" : "transparent",
               color: activeRange === range ? "var(--pp-text)" : "var(--pp-text-secondary)",
               border:"none",
-              borderRadius:"6px",
+              borderRadius:"4px",
               cursor:"pointer",
               transition:"all 0.2s"
             }}
