@@ -1,5 +1,6 @@
 import React from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import logo from "@/assets/logo.png";
 
 const data = Array.from({length:48}).map((_,i)=>({ 
   t: i, 
@@ -14,8 +15,29 @@ export default function PriceChart(){
   
   return (
     <div className="card" style={{padding:0,display:"flex",flexDirection:"column"}}>
-      <div style={{flex:1,padding:"20px 20px 12px 20px"}}>
-        <ResponsiveContainer width="100%" height={300}>
+      <div style={{flex:1,padding:"20px 20px 12px 20px",position:"relative"}}>
+        <div style={{
+          position:"absolute",
+          inset:0,
+          display:"flex",
+          alignItems:"center",
+          justifyContent:"center",
+          opacity:0.08,
+          pointerEvents:"none",
+          zIndex:0
+        }}>
+          <img 
+            src={logo} 
+            alt="" 
+            style={{
+              width:"200px",
+              height:"auto",
+              filter:"grayscale(100%)",
+              mixBlendMode:"multiply"
+            }}
+          />
+        </div>
+        <ResponsiveContainer width="100%" height={300} style={{position:"relative",zIndex:1}}>
           <LineChart data={data} margin={{top:8,right:50,left:0,bottom:8}}>
             <XAxis dataKey="t" hide />
             <YAxis 
