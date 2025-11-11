@@ -23,9 +23,9 @@ Deno.serve(async (req) => {
     const limit = 100;
     let hasMore = true;
     
-    // Paginate through all active events
+    // Paginate through all active events - use active filter which is more reliable
     while (hasMore && offset < 5000) { // Safety limit of 50 pages
-      const url = `https://gamma-api.polymarket.com/events?order=id&ascending=false&closed=false&limit=${limit}&offset=${offset}`;
+      const url = `https://gamma-api.polymarket.com/events?order=id&ascending=false&active=true&limit=${limit}&offset=${offset}`;
       console.log(`Fetching page: offset=${offset}, limit=${limit}`);
       
       const response = await fetch(url);
@@ -62,15 +62,36 @@ Deno.serve(async (req) => {
     
     console.log(`Extracted ${allMarkets.length} markets from events`);
     
-    // Filter markets
+    // Log sample market structure
+    if (allMarkets.length > 0) {
+      console.log('Sample market structure:', JSON.stringify({
+        question: allMarkets[0].question,
+        groupItemTitle: allMarkets[0].groupItemTitle,
+        tags: allMarkets[0].tags,
+        category: allMarkets[0].category,
+        closed: allMarkets[0].closed,
+        active: allMarkets[0].active,
+        archived: allMarkets[0].archived
+      }, null, 2));
+    }
+    
+    // Filter markets - only keep truly active ones
+    const now = Date.now();
     const polymarkets = allMarkets.filter(m => {
-      const title = m.question || m.title || '';
+      const title = m.question || m.groupItemTitle || m.title || '';
       if (!title || title.length < 10) return false;
       
-      // Events endpoint should already filter for active/open markets
-      // But double-check
+      // Must be explicitly active and not closed
+      if (m.active !== true) return false;
       if (m.closed === true) return false;
       if (m.archived === true) return false;
+      
+      // Check end date is in the future
+      const endDate = m.endDate || m.end_date_iso || m.endDateIso;
+      if (endDate) {
+        const endsAt = new Date(endDate).getTime();
+        if (endsAt <= now) return false;
+      }
       
       return true;
     });
@@ -103,10 +124,16 @@ Deno.serve(async (req) => {
         continue;
       }
       
-      const endDateStr = poly.endDate || poly.endDateIso;
+      const endDateStr = poly.endDate || poly.end_date_iso || poly.endDateIso;
       const endsAt = new Date(endDateStr);
       
-      const category = mapCategory(poly.category || 'ECONOMY');
+      // Map category from tags or category field
+      let category = 'ECONOMY';
+      if (poly.tags && Array.isArray(poly.tags) && poly.tags.length > 0) {
+        category = mapCategory(poly.tags[0]);
+      } else if (poly.category) {
+        category = mapCategory(poly.category);
+      }
 
       try {
         // Insert market
