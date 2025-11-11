@@ -1,6 +1,7 @@
 import React from "react";
 import {useSearchParams} from "react-router-dom";
 import MarketGrid from "../components/MarketGrid";
+import PullToRefresh from "../components/PullToRefresh";
 import {fetchMarkets} from "../lib/apiClient";
 
 export default function Home(){
@@ -9,16 +10,27 @@ export default function Home(){
   const [searchParams] = useSearchParams();
   const filter = searchParams.get("filter") || "All";
   
-  React.useEffect(()=>{ 
+  const loadMarkets = React.useCallback(async () => {
     setLoading(true);
-    fetchMarkets({ status: 'open' })
-      .then(setItems)
-      .finally(() => setLoading(false));
-  },[]);
+    try {
+      const data = await fetchMarkets({ status: 'open' });
+      setItems(data);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => { 
+    loadMarkets();
+  }, [loadMarkets]);
   
   const filtered = filter === "All" 
     ? items 
     : items.filter(m => m.category === filter);
   
-  return <MarketGrid items={filtered} loading={loading}/>;
+  return (
+    <PullToRefresh onRefresh={loadMarkets}>
+      <MarketGrid items={filtered} loading={loading}/>
+    </PullToRefresh>
+  );
 }
