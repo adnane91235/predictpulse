@@ -16,32 +16,57 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    console.log('Fetching markets from Polymarket...');
+    console.log('Fetching active/future markets from Polymarket Gamma API...');
     
-    // Fetch active markets from Polymarket
-    const response = await fetch('https://gamma-api.polymarket.com/markets');
+    let allMarkets: any[] = [];
+    let offset = 0;
+    const limit = 100;
+    let hasMore = true;
     
-    if (!response.ok) {
-      throw new Error(`Polymarket API error: ${response.status}`);
-    }
+    // Paginate through all markets
+    while (hasMore && offset < 1000) { // Safety limit of 10 pages
+      const url = `https://gamma-api.polymarket.com/markets?limit=${limit}&offset=${offset}`;
+      console.log(`Fetching page: offset=${offset}, limit=${limit}`);
+      
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Polymarket API error: ${response.status}`);
+      }
 
-    const data = await response.json();
-    console.log('Polymarket API response structure:', typeof data, Array.isArray(data));
-    
-    // Handle different response formats
-    const polymarkets = Array.isArray(data) ? data : (data?.data || data?.markets || []);
-    
-    if (!Array.isArray(polymarkets)) {
-      console.error('Unexpected API response format:', data);
-      throw new Error('Polymarket API did not return an array of markets');
+      const data = await response.json();
+      const markets = Array.isArray(data) ? data : (data?.data || data?.markets || []);
+      
+      if (!Array.isArray(markets) || markets.length === 0) {
+        hasMore = false;
+        break;
+      }
+      
+      allMarkets = allMarkets.concat(markets);
+      console.log(`Fetched ${markets.length} markets, total so far: ${allMarkets.length}`);
+      
+      if (markets.length < limit) {
+        hasMore = false;
+      } else {
+        offset += limit;
+      }
     }
     
-    console.log(`Fetched ${polymarkets.length} markets from Polymarket`);
+    console.log(`Total fetched: ${allMarkets.length} markets from Polymarket`);
     
-    // Log first market structure for debugging
-    if (polymarkets.length > 0) {
-      console.log('Sample market structure:', JSON.stringify(polymarkets[0], null, 2));
-    }
+    // Filter for active, future markets on client side
+    const now = Date.now();
+    const polymarkets = allMarkets.filter(m => {
+      if (m.closed === true) return false;
+      if (m.archived === true) return false;
+      
+      const endDate = m.endDate || m.endDateIso;
+      if (!endDate) return false;
+      
+      const endsAt = new Date(endDate).getTime();
+      return endsAt > now;
+    });
+    
+    console.log(`After filtering: ${polymarkets.length} active/future markets`);
 
     // Get existing market slugs to avoid duplicates
     const { data: existingMarkets } = await supabase
@@ -54,57 +79,25 @@ Deno.serve(async (req) => {
     let imported = 0;
     let skipped = 0;
     
-    console.log(`Starting import loop for ${polymarkets.length} markets...`);
-    
-    // Log first market to debug structure
-    if (polymarkets.length > 0) {
-      const first = polymarkets[0];
-      console.log('First market fields:', {
-        closed: first.closed,
-        acceptingOrders: first.acceptingOrders,
-        volume: first.volume,
-        volume24hr: first.volume24hr,
-        volumeNum: first.volumeNum,
-        question: first.question,
-        title: first.title,
-        endDateIso: first.endDateIso,
-        endDate: first.endDate
-      });
-    }
+    console.log(`Starting import for ${polymarkets.length} filtered markets...`);
 
     for (const poly of polymarkets) {
-      // Skip closed or inactive markets
-      if (poly.closed === true || poly.active === false) {
+      const title = poly.question || poly.title || '';
+      if (!title || title.length < 10) {
         skipped++;
         continue;
       }
       
-      // Check end date is in future
-      const endDateStr = poly.end_date_iso || poly.endDateIso || poly.endDate;
-      if (!endDateStr) {
-        skipped++;
-        continue;
-      }
-      
-      const endsAt = new Date(endDateStr);
-      if (endsAt.getTime() < Date.now()) {
-        skipped++;
-        continue;
-      }
-      
-      const title = poly.question || '';
-      if (!title) {
-        skipped++;
-        continue;
-      }
-      
-      const slug = poly.slug || poly.market_slug || createSlug(title);
+      const slug = poly.slug || createSlug(title);
       if (existingSlugs.has(slug)) {
         skipped++;
         continue;
       }
       
-      const category = mapCategory(poly.tags?.[0] || 'ECONOMY');
+      const endDateStr = poly.endDate || poly.endDateIso;
+      const endsAt = new Date(endDateStr);
+      
+      const category = mapCategory(poly.category || 'ECONOMY');
 
       try {
         // Insert market
