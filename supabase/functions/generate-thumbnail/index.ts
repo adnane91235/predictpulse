@@ -157,70 +157,14 @@ serve(async (req) => {
 });
 
 function createImagePrompt(title: string, category: string): string {
-  const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background';
-  const titleLower = title.toLowerCase();
+  const baseStyle = 'Simple icon-style thumbnail, 1:1 square, clean minimal design, solid color background. Create a UNIQUE visual representation';
   
-  // Extract key unique elements from title
-  const uniqueContext = title.substring(0, 80);
+  // Use full title for maximum uniqueness + random color variation
+  const fullTitle = title;
+  const uniqueId = Math.random().toString(36).substring(2, 9);
+  const colorVariant = parseInt(uniqueId.slice(-2), 36) % 10;
+  const colors = ['blue', 'green', 'purple', 'orange', 'red', 'teal', 'indigo', 'pink', 'amber', 'cyan'];
+  const bgColor = colors[colorVariant];
   
-  // Sports
-  if (titleLower.includes('nba') || titleLower.includes('basketball')) {
-    return `${baseStyle}. Basketball icon representing: ${uniqueContext}`;
-  }
-  if (titleLower.includes('nfl') || titleLower.includes('football') && !titleLower.includes('soccer')) {
-    return `${baseStyle}. Football icon for: ${uniqueContext}`;
-  }
-  if (titleLower.includes('nhl') || titleLower.includes('hockey')) {
-    return `${baseStyle}. Hockey icon for: ${uniqueContext}`;
-  }
-  if (titleLower.includes('soccer') || titleLower.includes('world cup')) {
-    return `${baseStyle}. Soccer icon for: ${uniqueContext}`;
-  }
-  
-  // Politics - include person/topic
-  if (titleLower.includes('trump')) {
-    return `${baseStyle}. Political icon specifically about: ${uniqueContext}`;
-  }
-  if (titleLower.includes('election') || titleLower.includes('vote')) {
-    return `${baseStyle}. Election icon for: ${uniqueContext}`;
-  }
-  if (titleLower.includes('government') || titleLower.includes('shutdown')) {
-    return `${baseStyle}. Government icon for: ${uniqueContext}`;
-  }
-  
-  // Crypto - include specific coin/topic
-  if (titleLower.includes('bitcoin') || titleLower.includes('btc')) {
-    return `${baseStyle}. Bitcoin icon for: ${uniqueContext}`;
-  }
-  if (titleLower.includes('ethereum') || titleLower.includes('eth')) {
-    return `${baseStyle}. Ethereum icon for: ${uniqueContext}`;
-  }
-  if (titleLower.includes('crypto') || titleLower.includes('coin')) {
-    return `${baseStyle}. Crypto icon for: ${uniqueContext}`;
-  }
-  
-  // Economy
-  if (titleLower.includes('fed') || titleLower.includes('interest')) {
-    return `${baseStyle}. Federal Reserve icon for: ${uniqueContext}`;
-  }
-  if (titleLower.includes('stock') || titleLower.includes('market')) {
-    return `${baseStyle}. Market icon for: ${uniqueContext}`;
-  }
-  
-  // Technology
-  if (titleLower.includes('ai')) {
-    return `${baseStyle}. AI technology icon for: ${uniqueContext}`;
-  }
-  if (titleLower.includes('tech')) {
-    return `${baseStyle}. Technology icon for: ${uniqueContext}`;
-  }
-  
-  // Category defaults with unique context
-  if (category === 'SPORTS') return `${baseStyle}. Sports icon for: ${uniqueContext}`;
-  if (category === 'POLITICS') return `${baseStyle}. Political icon for: ${uniqueContext}`;
-  if (category === 'CRYPTO') return `${baseStyle}. Crypto icon for: ${uniqueContext}`;
-  if (category === 'ECONOMY') return `${baseStyle}. Economic icon for: ${uniqueContext}`;
-  if (category === 'TECHNOLOGY') return `${baseStyle}. Tech icon for: ${uniqueContext}`;
-  
-  return `${baseStyle}. Unique icon specifically for: ${uniqueContext}`;
+  return `${baseStyle} with ${bgColor} tones. Icon must be UNIQUE and specific to: "${fullTitle}". ID: ${uniqueId}. Make it visually distinct from other similar topics.`;
 }
