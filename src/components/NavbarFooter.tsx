@@ -109,7 +109,7 @@ export default function NavbarFooter(){
             <MobileNav />
           </div>
         </div>
-        <div className="container category-scroll" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center"}}>
+        <div className="container category-scroll" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center",scrollBehavior:"smooth"}}>
           <Link 
             to={`/?sort=trending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
             style={{
@@ -122,7 +122,8 @@ export default function NavbarFooter(){
               alignItems:"center",
               lineHeight:"20px",
               gap:"6px",
-              whiteSpace:"nowrap"
+              whiteSpace:"nowrap",
+              transition:"all 0.2s ease-out"
             }}
           >
             🔥 Trending
@@ -139,7 +140,8 @@ export default function NavbarFooter(){
               alignItems:"center",
               lineHeight:"20px",
               gap:"6px",
-              whiteSpace:"nowrap"
+              whiteSpace:"nowrap",
+              transition:"all 0.2s ease-out"
             }}
           >
             ✨ New
@@ -156,7 +158,8 @@ export default function NavbarFooter(){
               alignItems:"center",
               lineHeight:"20px",
               gap:"6px",
-              whiteSpace:"nowrap"
+              whiteSpace:"nowrap",
+              transition:"all 0.2s ease-out"
             }}
           >
             ⏰ Ending Soon
@@ -173,7 +176,8 @@ export default function NavbarFooter(){
               alignItems:"center",
               lineHeight:"20px",
               gap:"6px",
-              whiteSpace:"nowrap"
+              whiteSpace:"nowrap",
+              transition:"all 0.2s ease-out"
             }}
           >
             ⭐ Popular
@@ -191,7 +195,8 @@ export default function NavbarFooter(){
               alignItems:"center",
               lineHeight:"20px",
               gap:"6px",
-              whiteSpace:"nowrap"
+              whiteSpace:"nowrap",
+              transition:"all 0.2s ease-out"
             }}
           >
             All Markets
@@ -210,7 +215,8 @@ export default function NavbarFooter(){
                 alignItems:"center",
                 lineHeight:"20px",
                 gap:"6px",
-                whiteSpace:"nowrap"
+                whiteSpace:"nowrap",
+                transition:"all 0.2s ease-out"
               }}
             >
               {cat.category}

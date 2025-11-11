@@ -37,14 +37,14 @@ export default function MarketGrid({
   }
 
   return (
-    <div className="container section">
+    <div className="container section animate-fade-in">
       <div className="market-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:16}}>
         {items.map((m, index)=> (
           <div 
-            key={m.id}
+            key={`${m.id}-${index}`}
+            className="animate-fade-in"
             style={{
-              animation: "fadeIn 0.4s ease-out",
-              animationDelay: `${Math.min(index, 20) * 0.05}s`
+              animationDelay: `${Math.min(index, 20) * 0.03}s`
             }}
           >
             <MarketCard {...m}/>

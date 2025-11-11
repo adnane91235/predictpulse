@@ -26,7 +26,8 @@ export default function MobileNav() {
         padding: "12px 16px",
         background: "var(--pp-surface)",
         borderBottom: "1px solid var(--pp-line)",
-        gap: 8
+        gap: 8,
+        scrollBehavior: "smooth"
       }}
       className="mobile-menu-btn"
     >
@@ -42,9 +43,16 @@ export default function MobileNav() {
               color: activeFilter === cat.filter ? "var(--pp-primary)" : "var(--pp-text)",
               background: activeFilter === cat.filter ? "var(--pp-chip)" : "transparent",
               borderRadius: "8px",
-              transition: "all 0.2s",
+              transition: "all 0.2s ease-out",
               whiteSpace: "nowrap",
-              border: activeFilter === cat.filter ? "1px solid var(--pp-primary)" : "1px solid var(--pp-line)"
+              border: activeFilter === cat.filter ? "1px solid var(--pp-primary)" : "1px solid var(--pp-line)",
+              transform: "scale(1)"
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = "scale(1.05)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = "scale(1)";
             }}
           >
             {cat.label}
