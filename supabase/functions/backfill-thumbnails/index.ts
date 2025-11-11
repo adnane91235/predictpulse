@@ -6,6 +6,17 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Helper to decode base64 to Uint8Array
+function base64ToUint8Array(base64: string): Uint8Array {
+  const binaryString = atob(base64);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes;
+}
+
+// Background thumbnail generation with storage upload
 async function generateThumbnailInBackground(marketId: string, title: string, category: string) {
   const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
   if (!LOVABLE_API_KEY) {
@@ -42,26 +53,56 @@ async function generateThumbnailInBackground(marketId: string, title: string, ca
     }
 
     const data = await response.json();
-    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const rawUrl: string | undefined = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
     
-    if (!imageUrl) {
+    if (!rawUrl) {
       console.error('No image returned from AI');
       return;
+    }
+
+    // Prepare bytes for storage upload
+    let bytes: Uint8Array;
+    let contentType = 'image/png';
+    if (rawUrl.startsWith('data:')) {
+      const [meta, b64] = rawUrl.split(',');
+      const ct = meta?.split(';')?.[0]?.split(':')?.[1];
+      if (ct) contentType = ct;
+      bytes = base64ToUint8Array(b64);
+    } else {
+      const imgResp = await fetch(rawUrl);
+      const arr = await imgResp.arrayBuffer();
+      bytes = new Uint8Array(arr);
+      const ct = imgResp.headers.get('content-type');
+      if (ct) contentType = ct;
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { error: updateError } = await supabase
-      .from('markets')
-      .update({ thumbnail_url: imageUrl })
-      .eq('id', marketId);
+    const fileExt = contentType.includes('jpeg') ? 'jpg' : contentType.includes('webp') ? 'webp' : 'png';
+    const path = `markets/${marketId}.${fileExt}`;
 
-    if (updateError) {
-      console.error('Error updating market:', updateError);
+    const { error: uploadError } = await supabase.storage
+      .from('thumbnails')
+      .upload(path, bytes, { contentType, upsert: true });
+
+    if (uploadError) {
+      console.error('Storage upload error:', uploadError);
     } else {
-      console.log(`✓ Successfully generated thumbnail for market ${marketId}`);
+      const { data: publicUrlData } = supabase.storage.from('thumbnails').getPublicUrl(path);
+      const publicUrl = publicUrlData.publicUrl;
+
+      const { error: updateError } = await supabase
+        .from('markets')
+        .update({ thumbnail_url: publicUrl })
+        .eq('id', marketId);
+
+      if (updateError) {
+        console.error('Error updating market:', updateError);
+      } else {
+        console.log(`✓ Successfully generated thumbnail for market ${marketId}`);
+      }
     }
   } catch (error) {
     console.error('Error generating thumbnail:', error);
