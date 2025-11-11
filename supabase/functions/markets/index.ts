@@ -33,8 +33,9 @@ serve(async (req) => {
 
     let query = supabase
       .from('markets')
-      .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url')
-      .eq('status', status);
+      .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url, polymarket_order')
+      .eq('status', status)
+      .order('polymarket_order', { ascending: true });
 
     if (category) {
       query = query.eq('category', category);
@@ -54,7 +55,7 @@ serve(async (req) => {
       );
     }
 
-    // Fetch outcomes, trades volume, and positions for accuracy scoring
+    // Fetch outcomes for price calculation
     const marketIds = markets.map(m => m.id);
     
     const [outcomesRes, tradesRes, positionsRes] = await Promise.all([
@@ -87,7 +88,7 @@ serve(async (req) => {
       oiMap.set(p.market_id, current + positionSize);
     });
 
-    // Calculate prices and accuracy scores
+    // Calculate prices - markets are already sorted by Polymarket order from query
     const marketsWithPrices = markets.map(market => {
       const marketOutcomes = outcomesMap.get(market.id) || {};
       const yesShares = marketOutcomes['YES'] || 0;
@@ -101,12 +102,6 @@ serve(async (req) => {
       const volume = volumeMap.get(market.id) || 0;
       const oi = oiMap.get(market.id) || 0;
 
-      // Accuracy score: higher volume + OI = more accurate pricing
-      // Bonus for probabilities in "interesting" range (0.2-0.8)
-      const liquidityScore = Math.log(1 + volume) + Math.log(1 + oi);
-      const uncertaintyBonus = pYes >= 0.2 && pYes <= 0.8 ? 2 : 0;
-      const accuracyScore = liquidityScore + uncertaintyBonus;
-
       return {
         id: market.id,
         slug: market.slug,
@@ -118,18 +113,12 @@ serve(async (req) => {
         yes: pYes,
         volume,
         oi,
-        thumbnailUrl: market.thumbnail_url,
-        accuracyScore
+        thumbnailUrl: market.thumbnail_url
       };
     });
 
-    // Sort by accuracy score (most accurate first)
-    marketsWithPrices.sort((a, b) => b.accuracyScore - a.accuracyScore);
-
-    // Apply pagination after sorting
-    const paginatedMarkets = marketsWithPrices
-      .slice(offset, offset + limit)
-      .map(({ accuracyScore, ...market }) => market); // Remove internal score from response
+    // Apply pagination (markets already sorted by Polymarket order)
+    const paginatedMarkets = marketsWithPrices.slice(offset, offset + limit);
 
     return new Response(
       JSON.stringify(paginatedMarkets),

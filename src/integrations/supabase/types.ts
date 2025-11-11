@@ -120,6 +120,7 @@ export type Database = {
           description: string
           ends_at: string
           id: string
+          polymarket_order: number | null
           resolution: string | null
           slug: string
           status: string
@@ -133,6 +134,7 @@ export type Database = {
           description: string
           ends_at: string
           id?: string
+          polymarket_order?: number | null
           resolution?: string | null
           slug: string
           status?: string
@@ -146,6 +148,7 @@ export type Database = {
           description?: string
           ends_at?: string
           id?: string
+          polymarket_order?: number | null
           resolution?: string | null
           slug?: string
           status?: string

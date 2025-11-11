@@ -211,7 +211,8 @@ Deno.serve(async (req) => {
     
     console.log(`Starting import for ${polymarkets.length} filtered markets...`);
 
-    for (const poly of polymarkets) {
+    for (let i = 0; i < polymarkets.length; i++) {
+      const poly = polymarkets[i];
       const title = poly.question || poly.title || '';
       if (!title || title.length < 10) {
         skipped++;
@@ -220,6 +221,11 @@ Deno.serve(async (req) => {
       
       const slug = poly.slug || createSlug(title);
       if (existingSlugs.has(slug)) {
+        // Update order for existing markets
+        await supabase
+          .from('markets')
+          .update({ polymarket_order: i })
+          .eq('slug', slug);
         skipped++;
         continue;
       }
@@ -238,7 +244,7 @@ Deno.serve(async (req) => {
       const category = titleCategory !== 'ECONOMY' ? titleCategory : (metaCategory || 'ECONOMY');
 
       try {
-        // Insert market
+        // Insert market with Polymarket order
         const { data: market, error: marketError } = await supabase
           .from('markets')
           .insert({
@@ -248,7 +254,8 @@ Deno.serve(async (req) => {
             category,
             ends_at: endsAt.toISOString(),
             status: 'open',
-            b: 500 // LMSR liquidity parameter
+            b: 500, // LMSR liquidity parameter
+            polymarket_order: i // Store Polymarket's order
           })
           .select()
           .single();
