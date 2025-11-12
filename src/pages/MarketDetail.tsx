@@ -15,6 +15,7 @@ export default function MarketDetail(){
   const {id}=useParams();
   const [m,setM]=React.useState<any>();
   const { user } = useAuth();
+  const [imageError, setImageError] = React.useState(false);
   
   React.useEffect(()=>{ if(id) fetchMarketDetail(id).then(setM); },[id]);
   
@@ -56,24 +57,35 @@ export default function MarketDetail(){
       <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
           <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
-            {m.thumbnailUrl && (
-              <div style={{width:"100%",maxWidth:800,margin:"0 auto"}}>
-                <img 
-                  src={getOptimizedThumbnailLarge(m.thumbnailUrl)}
-                  srcSet={getResponsiveThumbnailLargeSrcSet(m.thumbnailUrl)}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 800px, 800px"
-                  alt={`${m.title} chart thumbnail`}
-                  loading="eager"
-                  decoding="async"
-                  style={{
-                    width:"100%",
-                    height:"auto",
-                    borderRadius:"12px",
-                    objectFit:"cover"
-                  }}
-                />
-              </div>
-            )}
+            {(() => {
+              const fallbackImage = m.slug ? getMarketImageMeta(m.slug, m.title) : null;
+              const displayImage = (!imageError && m.thumbnailUrl) 
+                ? getOptimizedThumbnailLarge(m.thumbnailUrl) 
+                : fallbackImage;
+              const srcSet = (!imageError && m.thumbnailUrl) 
+                ? getResponsiveThumbnailLargeSrcSet(m.thumbnailUrl) 
+                : '';
+              
+              return displayImage && (
+                <div style={{width:"100%",maxWidth:800,margin:"0 auto"}}>
+                  <img 
+                    src={displayImage}
+                    srcSet={srcSet || undefined}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 800px, 800px"
+                    alt={`${m.title} chart thumbnail`}
+                    loading="eager"
+                    decoding="async"
+                    onError={() => setImageError(true)}
+                    style={{
+                      width:"100%",
+                      height:"auto",
+                      borderRadius:"12px",
+                      objectFit:"cover"
+                    }}
+                  />
+                </div>
+              );
+            })()}
             <PriceChart/>
           </div>
           <div className="card" style={{padding:20}}>
