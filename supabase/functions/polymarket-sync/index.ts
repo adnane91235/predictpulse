@@ -178,7 +178,33 @@ Deno.serve(async (req) => {
           console.error(`Failed to insert outcomes for ${slug}:`, outcomesError);
         }
 
-        // Thumbnail generation handled by separate cron job
+        // Auto-generate thumbnail using AI
+        try {
+          console.log(`Generating AI thumbnail for: ${title}`);
+          const thumbResponse = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/generate-thumbnail`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`
+            },
+            body: JSON.stringify({
+              marketId: market.id,
+              title: title,
+              category: category
+            })
+          });
+          
+          if (thumbResponse.ok) {
+            console.log(`✅ Generated thumbnail for: ${title}`);
+          } else {
+            const errorText = await thumbResponse.text();
+            console.warn(`⚠️ Thumbnail generation skipped for ${title}: ${errorText}`);
+          }
+        } catch (thumbError) {
+          console.warn(`⚠️ Thumbnail generation failed for ${title}:`, thumbError);
+          // Don't fail the market import if thumbnail fails
+        }
+
         imported++;
         existingSlugs.add(slug);
         existingTitles.add(title.toLowerCase());
