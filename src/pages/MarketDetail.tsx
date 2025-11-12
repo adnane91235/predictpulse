@@ -57,6 +57,7 @@ export default function MarketDetail(){
       <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
           <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
+            <PriceChart/>
             {(() => {
               const fallbackImage = m.slug ? getMarketImageMeta(m.slug, m.title) : null;
               const displayImage = (!imageError && m.thumbnailUrl) 
@@ -67,26 +68,25 @@ export default function MarketDetail(){
                 : '';
               
               return displayImage && (
-                <div style={{width:"100%",maxWidth:800,margin:"0 auto"}}>
+                <div style={{width:"100%",maxWidth:150}}>
                   <img 
                     src={displayImage}
                     srcSet={srcSet || undefined}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 800px, 800px"
-                    alt={`${m.title} chart thumbnail`}
-                    loading="eager"
+                    sizes="150px"
+                    alt={`${m.title} thumbnail`}
+                    loading="lazy"
                     decoding="async"
                     onError={() => setImageError(true)}
                     style={{
                       width:"100%",
                       height:"auto",
-                      borderRadius:"12px",
+                      borderRadius:"8px",
                       objectFit:"cover"
                     }}
                   />
                 </div>
               );
             })()}
-            <PriceChart/>
           </div>
           <div className="card" style={{padding:20}}>
             <h3 style={{margin:"0 0 12px 0",fontSize:"16px",fontWeight:600,color:"var(--pp-text)"}}>About this market</h3>
