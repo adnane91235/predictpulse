@@ -17,7 +17,7 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
         background:"var(--pp-surface)",
         border:"1px solid var(--pp-line)",
         borderRadius:"12px",
-        padding:"16px",
+        padding:"12px",
         transition:"all 0.2s ease",
         cursor:"pointer",
         textDecoration:"none"
@@ -67,17 +67,17 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
 
       {/* Title */}
       <h3 style={{
-        margin:"0 0 16px 0",
-        fontSize:"15px",
+        margin:"0 0 12px 0",
+        fontSize:"14px",
         fontWeight:600,
-        lineHeight:"1.4",
+        lineHeight:"1.3",
         color:"var(--pp-text)",
         overflow:"hidden",
         textOverflow:"ellipsis",
         display:"-webkit-box",
-        WebkitLineClamp:2,
+        WebkitLineClamp:1,
         WebkitBoxOrient:"vertical",
-        minHeight:"42px"
+        minHeight:"18px"
       }}>
         {p.title}
       </h3>
