@@ -35,20 +35,35 @@ export default function NavbarFooter(){
   };
   
   React.useEffect(() => {
-    // Fetch categories with counts
-    fetch('https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/markets-categories')
+    // Fetch categories with counts (cache-busted to avoid stale responses)
+    const url = 'https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/markets-categories?t=' + Date.now();
+    fetch(url, { cache: 'no-store' })
       .then(res => res.json())
       .then((data: CategoryCount[]) => {
         // Deduplicate categories by name
         const seen = new Set();
-        const unique = data.filter((cat: CategoryCount) => {
-          if (!cat || seen.has(cat.category)) return false;
+        const unique = (data || []).filter((cat: CategoryCount) => {
+          if (!cat || !cat.category || seen.has(cat.category)) return false;
           seen.add(cat.category);
           return true;
         });
-        setCategories(unique);
+        const defaults = ['ECONOMY','SPORTS','CRYPTO','TECHNOLOGY','POLITICS'];
+        const mergedMap = new Map<string, number>();
+        defaults.forEach(c => mergedMap.set(c, 0));
+        unique.forEach(c => mergedMap.set(c.category, c.count));
+        const merged = Array.from(mergedMap.entries()).map(([category, count]) => ({ category, count }));
+        setCategories(merged);
       })
-      .catch(err => console.error('Failed to load categories:', err));
+      .catch(err => {
+        console.error('Failed to load categories:', err);
+        setCategories([
+          { category: 'CRYPTO', count: 0 },
+          { category: 'SPORTS', count: 0 },
+          { category: 'ECONOMY', count: 0 },
+          { category: 'TECHNOLOGY', count: 0 },
+          { category: 'POLITICS', count: 0 },
+        ]);
+      });
   }, []);
   
   return (
