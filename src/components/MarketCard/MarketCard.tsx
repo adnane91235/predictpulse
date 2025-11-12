@@ -23,12 +23,12 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
         textDecoration:"none"
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "translateY(-2px)";
+        e.currentTarget.style.transform = "translateY(-2px) scale(1.02)";
         e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
         e.currentTarget.style.borderColor = "var(--pp-primary)";
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "translateY(0)";
+        e.currentTarget.style.transform = "translateY(0) scale(1)";
         e.currentTarget.style.boxShadow = "none";
         e.currentTarget.style.borderColor = "var(--pp-line)";
       }}
