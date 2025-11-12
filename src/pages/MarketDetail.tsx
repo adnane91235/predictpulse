@@ -23,8 +23,8 @@ export default function MarketDetail(){
   
   return (
     <div className="container" style={{paddingTop:24,paddingBottom:48}}>
-      <div style={{display:"flex",gap:16,marginBottom:20,alignItems:"flex-start"}}>
-        <div style={{flex:1,minWidth:0}}>
+      <div style={{display:"flex",gap:16,marginBottom:20,alignItems:"flex-start",flexWrap:"wrap"}}>
+        <div style={{flex:"1 1 200px",minWidth:0}}>
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:4}}>
               <span style={{
