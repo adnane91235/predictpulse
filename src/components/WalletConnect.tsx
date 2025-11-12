@@ -3,33 +3,37 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Wallet, Loader2 } from "lucide-react";
+import phantomLogo from "@/assets/wallet-phantom.png";
+import solflareLogo from "@/assets/wallet-solflare.png";
+import backpackLogo from "@/assets/wallet-backpack.png";
+import coinbaseLogo from "@/assets/wallet-coinbase.png";
 
 const wallets = [
   { 
     name: 'Phantom', 
     key: 'phantom',
-    icon: '👻',
+    logo: phantomLogo,
     downloadUrl: 'https://phantom.app/',
     checkInstalled: () => (window as any).solana?.isPhantom
   },
   { 
     name: 'Solflare', 
     key: 'solflare',
-    icon: '🌞',
+    logo: solflareLogo,
     downloadUrl: 'https://solflare.com/',
     checkInstalled: () => (window as any).solflare
   },
   { 
     name: 'Backpack', 
     key: 'backpack',
-    icon: '🎒',
+    logo: backpackLogo,
     downloadUrl: 'https://backpack.app/',
     checkInstalled: () => (window as any).backpack
   },
   { 
     name: 'Coinbase', 
     key: 'coinbase',
-    icon: '🔵',
+    logo: coinbaseLogo,
     downloadUrl: 'https://www.coinbase.com/wallet',
     checkInstalled: () => (window as any).coinbaseSolana
   }
@@ -79,7 +83,16 @@ export default function WalletConnect() {
                   borderColor: 'var(--pp-line)'
                 }}
               >
-                <span style={{ fontSize: '24px', marginRight: '12px' }}>{wallet.icon}</span>
+                <img 
+                  src={wallet.logo} 
+                  alt={`${wallet.name} logo`}
+                  style={{ 
+                    width: '32px', 
+                    height: '32px', 
+                    marginRight: '12px',
+                    objectFit: 'contain'
+                  }} 
+                />
                 <span style={{ flex: 1, textAlign: 'left' }}>
                   {isInstalled ? wallet.name : `Install ${wallet.name}`}
                 </span>
