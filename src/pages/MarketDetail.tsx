@@ -23,72 +23,74 @@ export default function MarketDetail(){
   
   return (
     <div className="container" style={{paddingTop:24,paddingBottom:48}}>
-      <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:20}}>
-        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:4}}>
-          <span style={{
-            background:"var(--pp-chip)",
-            padding:"4px 10px",
-            borderRadius:"6px",
-            fontSize:"13px",
-            fontWeight:500,
-            color:"var(--pp-text-secondary)"
-          }}>{m.category}</span>
-        </div>
-        <h1 style={{
-          margin:0,
-          fontSize:"clamp(20px, 5vw, 28px)",
-          fontWeight:600,
-          lineHeight:"1.3",
-          color:"var(--pp-text)"
-        }}>{m.title}</h1>
-        <div style={{display:"flex",gap:16,alignItems:"center",marginTop:8,flexWrap:"wrap"}}>
-          <div style={{fontSize:"13px",color:"var(--pp-text-secondary)",display:"flex",alignItems:"center",gap:4}}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{opacity:0.5}}>
-              <path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z" stroke="currentColor" strokeWidth="1.5"/>
-            </svg>
-            ${m.volume.toLocaleString()} Vol.
+      <div style={{display:"flex",gap:16,marginBottom:20,alignItems:"flex-start"}}>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{display:"flex",flexDirection:"column",gap:4}}>
+            <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:4}}>
+              <span style={{
+                background:"var(--pp-chip)",
+                padding:"4px 10px",
+                borderRadius:"6px",
+                fontSize:"13px",
+                fontWeight:500,
+                color:"var(--pp-text-secondary)"
+              }}>{m.category}</span>
+            </div>
+            <h1 style={{
+              margin:0,
+              fontSize:"clamp(20px, 5vw, 28px)",
+              fontWeight:600,
+              lineHeight:"1.3",
+              color:"var(--pp-text)"
+            }}>{m.title}</h1>
+            <div style={{display:"flex",gap:16,alignItems:"center",marginTop:8,flexWrap:"wrap"}}>
+              <div style={{fontSize:"13px",color:"var(--pp-text-secondary)",display:"flex",alignItems:"center",gap:4}}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{opacity:0.5}}>
+                  <path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z" stroke="currentColor" strokeWidth="1.5"/>
+                </svg>
+                ${m.volume.toLocaleString()} Vol.
+              </div>
+              <div style={{fontSize:"13px",color:"var(--pp-text-secondary)"}}>
+                {new Date(m.endsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              </div>
+            </div>
           </div>
-          <div style={{fontSize:"13px",color:"var(--pp-text-secondary)"}}>
-            {new Date(m.endsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-          </div>
         </div>
+        {(() => {
+          const fallbackImage = m.slug ? getMarketImageMeta(m.slug, m.title) : null;
+          const displayImage = (!imageError && m.thumbnailUrl) 
+            ? getOptimizedThumbnailLarge(m.thumbnailUrl) 
+            : fallbackImage;
+          const srcSet = (!imageError && m.thumbnailUrl) 
+            ? getResponsiveThumbnailLargeSrcSet(m.thumbnailUrl) 
+            : '';
+          
+          return displayImage && (
+            <div style={{width:120,flexShrink:0}}>
+              <img 
+                src={displayImage}
+                srcSet={srcSet || undefined}
+                sizes="120px"
+                alt={`${m.title} thumbnail`}
+                loading="eager"
+                decoding="async"
+                onError={() => setImageError(true)}
+                style={{
+                  width:"100%",
+                  height:"auto",
+                  borderRadius:"8px",
+                  objectFit:"cover"
+                }}
+              />
+            </div>
+          );
+        })()}
       </div>
       
       <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
-          <div className="card" style={{padding:20,display:"flex",gap:16,alignItems:"flex-start"}}>
-            <div style={{flex:1,minWidth:0}}>
-              <PriceChart/>
-            </div>
-            {(() => {
-              const fallbackImage = m.slug ? getMarketImageMeta(m.slug, m.title) : null;
-              const displayImage = (!imageError && m.thumbnailUrl) 
-                ? getOptimizedThumbnailLarge(m.thumbnailUrl) 
-                : fallbackImage;
-              const srcSet = (!imageError && m.thumbnailUrl) 
-                ? getResponsiveThumbnailLargeSrcSet(m.thumbnailUrl) 
-                : '';
-              
-              return displayImage && (
-                <div style={{width:150,flexShrink:0}}>
-                  <img 
-                    src={displayImage}
-                    srcSet={srcSet || undefined}
-                    sizes="150px"
-                    alt={`${m.title} thumbnail`}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setImageError(true)}
-                    style={{
-                      width:"100%",
-                      height:"auto",
-                      borderRadius:"8px",
-                      objectFit:"cover"
-                    }}
-                  />
-                </div>
-              );
-            })()}
+          <div className="card" style={{padding:20}}>
+            <PriceChart/>
           </div>
           <div className="card" style={{padding:20}}>
             <h3 style={{margin:"0 0 12px 0",fontSize:"16px",fontWeight:600,color:"var(--pp-text)"}}>About this market</h3>
