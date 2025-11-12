@@ -56,9 +56,14 @@ export default function NavbarFooter(){
             <Link to="/admin" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Admin</Link>
             {user ? (
               <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-                <span className="user-balance" style={{fontSize:14,fontWeight:500,color:"var(--pp-text)"}}>
-                  {user.username} • ${Number(user.balanceUsd).toFixed(2)}
-                </span>
+                <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:2}}>
+                  <span className="user-balance" style={{fontSize:13,fontWeight:600,color:"var(--pp-text)",fontFamily:"monospace"}}>
+                    {user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}
+                  </span>
+                  <span style={{fontSize:12,fontWeight:500,color:"var(--pp-text-secondary)"}}>
+                    ${Number(user.balanceUsd).toFixed(2)}
+                  </span>
+                </div>
                 <Button 
                   variant="outline" 
                   size="sm" 
