@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Wallet } from "lucide-react";
+import { Wallet, Loader2 } from "lucide-react";
 
 const wallets = [
   { 
@@ -84,7 +84,7 @@ export default function WalletConnect() {
                   {isInstalled ? wallet.name : `Install ${wallet.name}`}
                 </span>
                 {isInstalled && isConnecting && (
-                  <span style={{ fontSize: '13px', opacity: 0.8 }}>Connecting...</span>
+                  <Loader2 className="animate-spin" size={16} />
                 )}
               </Button>
             );
