@@ -44,7 +44,9 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
         {image && (
           <img 
             src={image} 
-            alt={`${p.title} thumbnail`} 
+            alt={`${p.title} thumbnail`}
+            loading="lazy"
+            decoding="async"
             style={{
               width:"48px",
               height:"48px",

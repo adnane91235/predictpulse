@@ -92,13 +92,14 @@ Deno.serve(async (req) => {
         const base64Data = imageBase64.split(',')[1];
         const imageBytes = base64ToUint8Array(base64Data);
 
-        // Upload to Supabase Storage
-        const fileName = `${market.id}.png`;
+        // Upload to Supabase Storage - use WebP for better compression
+        const fileName = `${market.id}.webp`;
         const { error: uploadError } = await supabase.storage
           .from('thumbnails')
           .upload(fileName, imageBytes, {
-            contentType: 'image/png',
+            contentType: 'image/webp',
             upsert: true,
+            cacheControl: '31536000' // Cache for 1 year since thumbnails don't change
           });
 
         if (uploadError) {
@@ -182,8 +183,8 @@ function createImagePrompt(title: string, category: string, marketId?: string): 
   ];
   const colorScheme = colorSchemes[sum % colorSchemes.length];
   
-  // Build detailed, context-aware prompt
-  let prompt = `Professional prediction market thumbnail, 1:1 square format, modern design. `;
+  // Build detailed, context-aware prompt - optimized for small thumbnails
+  let prompt = `Professional prediction market thumbnail icon. CRITICAL: Square format 512x512px, optimized for small display sizes. High contrast, bold simple shapes, minimal details. Clean modern design. `;
   
   // Add category-specific styling
   switch (category) {
@@ -250,11 +251,11 @@ function createImagePrompt(title: string, category: string, marketId?: string): 
     prompt += `Highlight key metric: ${entities.numbers[0]}. `;
   }
   
-  // Add color scheme and style
+  // Add color scheme and style - optimized for web thumbnails
   prompt += `Color scheme: ${colorScheme}. `;
-  prompt += `Style: Clean, professional, high contrast, instantly recognizable at small sizes. `;
-  prompt += `The image must be visually distinct and immediately convey: "${title}". `;
-  prompt += `Ultra high resolution, perfect for thumbnails.`;
+  prompt += `Style: BOLD icon-style design, maximum contrast, simple geometric shapes, easily recognizable at 48x48px. No fine details or text. `;
+  prompt += `Subject: "${title}" - simplified symbolic representation. `;
+  prompt += `Format: 512x512px square, web-optimized thumbnail.`;
   
   return prompt;
 }

@@ -108,12 +108,17 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const fileExt = contentType.includes('jpeg') ? 'jpg' : contentType.includes('webp') ? 'webp' : 'png';
-    const path = `markets/${marketId}.${fileExt}`;
+    // Always use WebP for better compression and smaller file sizes
+    const path = `markets/${marketId}.webp`;
+    const optimizedContentType = 'image/webp';
 
     const { error: uploadError } = await supabase.storage
       .from('thumbnails')
-      .upload(path, bytes, { contentType, upsert: true });
+      .upload(path, bytes, { 
+        contentType: optimizedContentType, 
+        upsert: true,
+        cacheControl: '31536000' // Cache for 1 year since thumbnails don't change
+      });
 
     if (uploadError) {
       console.error('Storage upload error:', uploadError);
@@ -180,8 +185,8 @@ function createImagePrompt(title: string, category: string, marketId?: string): 
   ];
   const colorScheme = colorSchemes[sum % colorSchemes.length];
   
-  // Build detailed, context-aware prompt
-  let prompt = `Professional prediction market thumbnail, 1:1 square format, modern design. `;
+  // Build detailed, context-aware prompt - optimized for small thumbnails
+  let prompt = `Professional prediction market thumbnail icon. CRITICAL: Square format 512x512px, optimized for small display sizes. High contrast, bold simple shapes, minimal details. Clean modern design. `;
   
   // Add category-specific styling
   switch (category) {
@@ -248,11 +253,11 @@ function createImagePrompt(title: string, category: string, marketId?: string): 
     prompt += `Highlight key metric: ${entities.numbers[0]}. `;
   }
   
-  // Add color scheme and style
+  // Add color scheme and style - optimized for web thumbnails
   prompt += `Color scheme: ${colorScheme}. `;
-  prompt += `Style: Clean, professional, high contrast, instantly recognizable at small sizes. `;
-  prompt += `The image must be visually distinct and immediately convey: "${title}". `;
-  prompt += `Ultra high resolution, perfect for thumbnails.`;
+  prompt += `Style: BOLD icon-style design, maximum contrast, simple geometric shapes, easily recognizable at 48x48px. No fine details or text. `;
+  prompt += `Subject: "${title}" - simplified symbolic representation. `;
+  prompt += `Format: 512x512px square, web-optimized thumbnail.`;
   
   return prompt;
 }
