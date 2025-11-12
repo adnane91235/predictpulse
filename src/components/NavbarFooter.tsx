@@ -53,7 +53,7 @@ export default function NavbarFooter(){
           <div className="nav-links" style={{display:"flex",gap:12,alignItems:"center",marginLeft:"auto",flex:"0 0 auto",flexShrink:0}}>
             <Link to="/portfolio" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Portfolio</Link>
             <Link to="/leaderboard" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Leaderboard</Link>
-            <Link to="/admin" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Admin</Link>
+            
             {user ? (
               <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:2}}>
