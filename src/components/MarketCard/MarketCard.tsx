@@ -95,7 +95,8 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
           background:"var(--pp-positive-light)",
           border:"1px solid var(--pp-positive-glow)",
           borderRadius:9999,
-          whiteSpace:"nowrap"
+          whiteSpace:"nowrap",
+          animation:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
         }}>
           {yesPct}% Yes
         </span>
@@ -110,7 +111,8 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
           background:"var(--pp-negative-light)",
           border:"1px solid var(--pp-negative-glow)",
           borderRadius:9999,
-          whiteSpace:"nowrap"
+          whiteSpace:"nowrap",
+          animation:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
         }}>
           {noPct}% No
         </span>
