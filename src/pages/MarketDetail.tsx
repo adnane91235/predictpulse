@@ -23,8 +23,8 @@ export default function MarketDetail(){
   
   return (
     <div className="container" style={{paddingTop:24,paddingBottom:48}}>
-      <div style={{display:"flex",gap:16,marginBottom:20,alignItems:"flex-start"}}>
-        <div style={{flex:1,minWidth:0}}>
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-16 mb-5 items-start">
+        <div className="flex-1 min-w-0 w-full">
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:4}}>
               <span style={{
@@ -66,11 +66,11 @@ export default function MarketDetail(){
             : '';
           
           return displayImage && (
-            <div style={{width:120,flexShrink:0}}>
+            <div className="w-full sm:w-[120px] sm:flex-shrink-0">
               <img 
                 src={displayImage}
                 srcSet={srcSet || undefined}
-                sizes="120px"
+                sizes="(max-width: 640px) 100vw, 120px"
                 alt={`${m.title} thumbnail`}
                 loading="eager"
                 decoding="async"
