@@ -4,8 +4,9 @@ import { Market } from "../../types/models";
 import { getMarketImageMeta } from "@/lib/marketImages";
 import { useFadeInOnScroll } from "@/hooks/useFadeInOnScroll";
 
-export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: string }){
+export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: string; index?: number }){
   const { elementRef, isVisible } = useFadeInOnScroll();
+  const delay = (p.index || 0) * 0.05; // 50ms delay between each card
   const yesPct = Math.round((p.yes || 0) * 100);
   const noPct = Math.max(0, 100 - yesPct);
   const image = p.thumbnailUrl || (p.slug ? getMarketImageMeta(p.slug, p.title) : p.image);
@@ -21,7 +22,7 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
         border:"1px solid var(--pp-line)",
         borderRadius:"12px",
         padding:"12px",
-        transition:"all 0.2s ease",
+        transition:`all 0.2s ease, opacity 0.5s ease ${delay}s, transform 0.5s ease ${delay}s`,
         cursor:"pointer",
         textDecoration:"none",
         opacity: isVisible ? 1 : 0,

@@ -41,8 +41,8 @@ export default function MarketGrid({
         gridTemplateColumns:"repeat(4, 1fr)",
         gap:"12px"
       }}>
-        {items.map((m) => (
-          <MarketCard key={m.id} {...m} />
+        {items.map((m, index) => (
+          <MarketCard key={m.id} {...m} index={index} />
         ))}
       </div>
       
