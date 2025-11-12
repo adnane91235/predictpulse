@@ -24,9 +24,12 @@ serve(async (req) => {
 
     if (error) {
       console.error('[markets-categories] Error fetching categories:', error);
+      // Fallback: return a safe default list so the UI doesn't break
+      const fallback = ['CRYPTO', 'POLITICS', 'ECONOMY', 'SPORTS', 'TECHNOLOGY']
+        .map((c) => ({ category: c, count: 0 }));
       return new Response(
-        JSON.stringify({ error: 'Failed to fetch categories' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify(fallback),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
