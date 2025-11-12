@@ -73,6 +73,35 @@ export function getOptimizedThumbnail(thumbnailUrl: string | null): string {
 }
 
 /**
+ * Generate responsive srcset for thumbnails
+ * Returns srcset string with multiple resolutions for different screen sizes
+ */
+export function getResponsiveThumbnailSrcSet(thumbnailUrl: string | null): string {
+  if (!thumbnailUrl) {
+    return '';
+  }
+
+  // Generate multiple sizes for responsive images
+  const sizes = [
+    { width: 200, descriptor: '200w' },  // Mobile small
+    { width: 300, descriptor: '300w' },  // Mobile large
+    { width: 400, descriptor: '400w' },  // Tablet
+    { width: 600, descriptor: '600w' },  // Desktop
+  ];
+
+  return sizes
+    .map(({ width, descriptor }) => {
+      const url = optimizeImageUrl(thumbnailUrl, {
+        width,
+        quality: 85,
+        format: 'webp'
+      });
+      return `${url} ${descriptor}`;
+    })
+    .join(', ');
+}
+
+/**
  * Get optimized thumbnail URL for detail pages (larger)
  */
 export function getOptimizedThumbnailLarge(thumbnailUrl: string | null): string {
@@ -85,4 +114,31 @@ export function getOptimizedThumbnailLarge(thumbnailUrl: string | null): string 
     quality: 90,
     format: 'webp'
   });
+}
+
+/**
+ * Generate responsive srcset for large thumbnails (detail pages)
+ */
+export function getResponsiveThumbnailLargeSrcSet(thumbnailUrl: string | null): string {
+  if (!thumbnailUrl) {
+    return '';
+  }
+
+  const sizes = [
+    { width: 400, descriptor: '400w' },   // Mobile
+    { width: 600, descriptor: '600w' },   // Tablet
+    { width: 800, descriptor: '800w' },   // Desktop
+    { width: 1200, descriptor: '1200w' }, // Large desktop/retina
+  ];
+
+  return sizes
+    .map(({ width, descriptor }) => {
+      const url = optimizeImageUrl(thumbnailUrl, {
+        width,
+        quality: 90,
+        format: 'webp'
+      });
+      return `${url} ${descriptor}`;
+    })
+    .join(', ');
 }

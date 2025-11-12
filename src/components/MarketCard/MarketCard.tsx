@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Market } from "../../types/models";
 import { getMarketImageMeta } from "@/lib/marketImages";
 import { useFadeInOnScroll } from "@/hooks/useFadeInOnScroll";
-import { getOptimizedThumbnail } from "@/lib/imageOptimization";
+import { getOptimizedThumbnail, getResponsiveThumbnailSrcSet } from "@/lib/imageOptimization";
 
 export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: string; index?: number }){
   const { elementRef, isVisible } = useFadeInOnScroll();
@@ -12,6 +12,7 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
   const noPct = Math.max(0, 100 - yesPct);
   const fallbackImage = p.slug ? getMarketImageMeta(p.slug, p.title) : p.image;
   const image = p.thumbnailUrl ? getOptimizedThumbnail(p.thumbnailUrl) : fallbackImage;
+  const srcSet = p.thumbnailUrl ? getResponsiveThumbnailSrcSet(p.thumbnailUrl) : '';
 
   return (
     <Link 
@@ -46,6 +47,8 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
         {image && (
           <img 
             src={image} 
+            srcSet={srcSet || undefined}
+            sizes="(max-width: 640px) 48px, (max-width: 1024px) 48px, 48px"
             alt={`${p.title} thumbnail`}
             loading="lazy"
             decoding="async"
