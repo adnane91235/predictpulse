@@ -2,6 +2,7 @@ import React from "react";
 import {Link, useNavigate, useSearchParams, Outlet} from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Wallet, TrendingUp, Zap, Clock, Star } from "lucide-react";
 import logo from "@/assets/logo.png";
 import PageTransition from "./PageTransition";
@@ -57,9 +58,18 @@ export default function NavbarFooter(){
             {user ? (
               <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:2}}>
-                  <span className="user-balance" style={{fontSize:13,fontWeight:600,color:"var(--pp-text)",fontFamily:"monospace"}}>
-                    {user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}
-                  </span>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="user-balance" style={{fontSize:13,fontWeight:600,color:"var(--pp-text)",fontFamily:"monospace",cursor:"help"}}>
+                          {user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p style={{fontFamily:"monospace",fontSize:12}}>{user.walletAddress}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                   <span style={{fontSize:12,fontWeight:500,color:"var(--pp-text-secondary)"}}>
                     ${Number(user.balanceUsd).toFixed(2)}
                   </span>
