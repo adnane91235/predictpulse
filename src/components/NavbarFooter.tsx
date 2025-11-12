@@ -2,12 +2,13 @@ import React from "react";
 import {Link, useNavigate, useSearchParams, Outlet} from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Wallet, TrendingUp, Zap, Clock, Star } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Wallet, TrendingUp, Zap, Clock, Star, User, LogOut, Copy, Check } from "lucide-react";
 import logo from "@/assets/logo.png";
 import PageTransition from "./PageTransition";
 import MobileNav from "./MobileNav";
 import BackToTop from "./BackToTop";
+import { toast } from "sonner";
 
 interface CategoryCount {
   category: string;
@@ -22,6 +23,16 @@ export default function NavbarFooter(){
   const activeSort = searchParams.get("sort") || "trending";
   const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
   const [categories, setCategories] = React.useState<CategoryCount[]>([]);
+  const [copied, setCopied] = React.useState(false);
+  
+  const copyAddress = () => {
+    if (user?.walletAddress) {
+      navigator.clipboard.writeText(user.walletAddress);
+      setCopied(true);
+      toast.success("Address copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
   
   React.useEffect(() => {
     // Fetch categories with counts
@@ -56,36 +67,131 @@ export default function NavbarFooter(){
             <Link to="/leaderboard" className="desktop-link" style={{padding:"8px 14px",fontSize:"14px",fontWeight:500,color:"var(--pp-text-secondary)",transition:"color 0.2s ease"}}>Leaderboard</Link>
             
             {user ? (
-              <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-                <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:2}}>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="user-balance" style={{fontSize:13,fontWeight:600,color:"var(--pp-text)",fontFamily:"monospace",cursor:"help"}}>
-                          {user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p style={{fontFamily:"monospace",fontSize:12}}>{user.walletAddress}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <span style={{fontSize:12,fontWeight:500,color:"var(--pp-text-secondary)"}}>
-                    ${Number(user.balanceUsd).toFixed(2)}
-                  </span>
-                </div>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={disconnectWallet}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    style={{
+                      borderColor:"var(--pp-line)",
+                      color:"var(--pp-text)",
+                      display:"flex",
+                      alignItems:"center",
+                      gap:8,
+                      fontFamily:"monospace",
+                      fontWeight:600
+                    }}
+                  >
+                    <User size={16} />
+                    <span>{user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent 
+                  align="end"
                   style={{
-                    borderColor:"var(--pp-line)",
-                    color:"var(--pp-text-secondary)",
+                    background:"var(--pp-surface)",
+                    border:"1px solid var(--pp-line)",
+                    borderRadius:"12px",
+                    padding:"8px",
+                    minWidth:"240px",
+                    zIndex:9999
                   }}
                 >
-                  Disconnect
-                </Button>
-              </div>
+                  <DropdownMenuLabel style={{color:"var(--pp-text-secondary)",fontSize:12,fontWeight:500}}>
+                    My Account
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator style={{background:"var(--pp-line)",margin:"8px 0"}} />
+                  
+                  <div style={{padding:"8px 12px",marginBottom:8}}>
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,marginBottom:4}}>
+                      <span style={{fontSize:11,color:"var(--pp-text-secondary)",fontWeight:500}}>Wallet Address</span>
+                      <button 
+                        onClick={copyAddress}
+                        style={{
+                          background:"transparent",
+                          border:"none",
+                          cursor:"pointer",
+                          padding:4,
+                          display:"flex",
+                          alignItems:"center",
+                          color:"var(--pp-text-secondary)"
+                        }}
+                      >
+                        {copied ? <Check size={14} /> : <Copy size={14} />}
+                      </button>
+                    </div>
+                    <div style={{fontFamily:"monospace",fontSize:12,color:"var(--pp-text)",wordBreak:"break-all"}}>
+                      {user.walletAddress}
+                    </div>
+                  </div>
+
+                  <div style={{padding:"8px 12px",background:"var(--pp-chip)",borderRadius:"8px",marginBottom:8}}>
+                    <div style={{fontSize:11,color:"var(--pp-text-secondary)",fontWeight:500,marginBottom:2}}>Balance</div>
+                    <div style={{fontSize:18,fontWeight:700,color:"var(--pp-text)",fontFamily:"monospace"}}>
+                      ${Number(user.balanceUsd).toFixed(2)}
+                    </div>
+                  </div>
+
+                  <DropdownMenuSeparator style={{background:"var(--pp-line)",margin:"8px 0"}} />
+                  
+                  <DropdownMenuItem asChild>
+                    <Link 
+                      to="/portfolio"
+                      style={{
+                        display:"flex",
+                        alignItems:"center",
+                        gap:8,
+                        padding:"8px 12px",
+                        borderRadius:"8px",
+                        cursor:"pointer",
+                        color:"var(--pp-text)",
+                        fontSize:14
+                      }}
+                    >
+                      <Wallet size={16} />
+                      Portfolio
+                    </Link>
+                  </DropdownMenuItem>
+                  
+                  <DropdownMenuItem asChild>
+                    <Link 
+                      to="/profile"
+                      style={{
+                        display:"flex",
+                        alignItems:"center",
+                        gap:8,
+                        padding:"8px 12px",
+                        borderRadius:"8px",
+                        cursor:"pointer",
+                        color:"var(--pp-text)",
+                        fontSize:14
+                      }}
+                    >
+                      <User size={16} />
+                      Profile
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator style={{background:"var(--pp-line)",margin:"8px 0"}} />
+                  
+                  <DropdownMenuItem 
+                    onClick={disconnectWallet}
+                    style={{
+                      display:"flex",
+                      alignItems:"center",
+                      gap:8,
+                      padding:"8px 12px",
+                      borderRadius:"8px",
+                      cursor:"pointer",
+                      color:"var(--pp-text-secondary)",
+                      fontSize:14
+                    }}
+                  >
+                    <LogOut size={16} />
+                    Disconnect
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <Button 
                 onClick={() => connectWallet()} 
