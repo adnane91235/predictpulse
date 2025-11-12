@@ -35,6 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const connectWallet = async (walletName?: string) => {
     setIsConnecting(true);
     try {
+      console.log('Starting wallet connection...', walletName);
       const windowAny = window as any;
       let walletAdapter: any;
       let walletAddress: string;
@@ -42,25 +43,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Detect and connect to different wallets
       if (walletName === 'phantom' || (!walletName && windowAny.solana?.isPhantom)) {
         if (!windowAny.solana?.isPhantom) {
+          console.error('Phantom wallet not found');
           alert('Please install Phantom wallet: https://phantom.app/');
+          setIsConnecting(false);
           return;
         }
         walletAdapter = windowAny.solana;
       } else if (walletName === 'solflare' || (!walletName && windowAny.solflare?.isSolflare)) {
         if (!windowAny.solflare) {
+          console.error('Solflare wallet not found');
           alert('Please install Solflare wallet: https://solflare.com/');
+          setIsConnecting(false);
           return;
         }
         walletAdapter = windowAny.solflare;
       } else if (walletName === 'backpack' || (!walletName && windowAny.backpack)) {
         if (!windowAny.backpack) {
+          console.error('Backpack wallet not found');
           alert('Please install Backpack wallet: https://backpack.app/');
+          setIsConnecting(false);
           return;
         }
         walletAdapter = windowAny.backpack;
       } else if (walletName === 'coinbase' || (!walletName && windowAny.coinbaseSolana)) {
         if (!windowAny.coinbaseSolana) {
+          console.error('Coinbase wallet not found');
           alert('Please install Coinbase Wallet: https://www.coinbase.com/wallet');
+          setIsConnecting(false);
           return;
         }
         walletAdapter = windowAny.coinbaseSolana;
@@ -68,15 +77,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Default: try any available wallet
         walletAdapter = windowAny.solana || windowAny.solflare || windowAny.backpack || windowAny.coinbaseSolana;
         if (!walletAdapter) {
+          console.error('No Solana wallet found');
           alert('Please install a Solana wallet (Phantom, Solflare, Backpack, or Coinbase Wallet)');
+          setIsConnecting(false);
           return;
         }
       }
 
+      console.log('Connecting to wallet adapter...');
       // Connect to wallet
       const response = await walletAdapter.connect();
       walletAddress = response.publicKey.toString();
+      console.log('Wallet connected:', walletAddress);
 
+      console.log('Requesting nonce...');
       // Step 1: Get nonce
       const nonceRes = await fetch(
         'https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/auth-nonce',
@@ -86,13 +100,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           body: JSON.stringify({ walletChain: 'solana', walletAddress }),
         }
       );
-      const { nonce, messageToSign } = await nonceRes.json();
+      
+      if (!nonceRes.ok) {
+        const errorText = await nonceRes.text();
+        console.error('Nonce request failed:', errorText);
+        throw new Error(`Failed to get nonce: ${errorText}`);
+      }
+      
+      const nonceData = await nonceRes.json();
+      console.log('Nonce received:', nonceData.nonce);
+      const { nonce, messageToSign } = nonceData;
 
+      console.log('Requesting signature...');
       // Step 2: Sign message
       const encodedMessage = new TextEncoder().encode(messageToSign);
       const signedMessage = await walletAdapter.signMessage(encodedMessage, 'utf8');
       const signature = btoa(String.fromCharCode(...signedMessage.signature));
+      console.log('Message signed');
 
+      console.log('Verifying signature...');
       // Step 3: Verify signature
       const verifyRes = await fetch(
         'https://avialhfeuczvcxmeoqqv.supabase.co/functions/v1/auth-verify',
@@ -108,16 +134,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       );
 
-      const { accessToken: token, user: userData } = await verifyRes.json();
+      if (!verifyRes.ok) {
+        const errorText = await verifyRes.text();
+        console.error('Verification failed:', errorText);
+        throw new Error(`Failed to verify signature: ${errorText}`);
+      }
+
+      const verifyData = await verifyRes.json();
+      console.log('Signature verified');
+      const { accessToken: token, user: userData } = verifyData;
 
       // Save to state and localStorage
       setAccessToken(token);
       setUser(userData);
       localStorage.setItem('predictplus_token', token);
       localStorage.setItem('predictplus_user', JSON.stringify(userData));
-    } catch (error) {
+      console.log('Authentication complete');
+    } catch (error: any) {
       console.error('Wallet connection failed:', error);
-      alert('Failed to connect wallet. Please try again.');
+      const errorMessage = error?.message || 'Unknown error occurred';
+      alert(`Failed to connect wallet: ${errorMessage}`);
     } finally {
       setIsConnecting(false);
     }
