@@ -8,6 +8,8 @@ import Comments from "../components/Comments";
 import {fetchMarketDetail} from "../lib/apiClient";
 import { useAuth } from "@/contexts/AuthContext";
 import MarketDetailSkeleton from "../components/MarketDetailSkeleton";
+import { getOptimizedThumbnailLarge, getResponsiveThumbnailLargeSrcSet } from "@/lib/imageOptimization";
+import { getMarketImageMeta } from "@/lib/marketImages";
 
 export default function MarketDetail(){
   const {id}=useParams();
@@ -53,7 +55,27 @@ export default function MarketDetail(){
       
       <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
-          <PriceChart/>
+          <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
+            {m.thumbnailUrl && (
+              <div style={{width:"100%",maxWidth:800,margin:"0 auto"}}>
+                <img 
+                  src={getOptimizedThumbnailLarge(m.thumbnailUrl)}
+                  srcSet={getResponsiveThumbnailLargeSrcSet(m.thumbnailUrl)}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 800px, 800px"
+                  alt={`${m.title} chart thumbnail`}
+                  loading="eager"
+                  decoding="async"
+                  style={{
+                    width:"100%",
+                    height:"auto",
+                    borderRadius:"12px",
+                    objectFit:"cover"
+                  }}
+                />
+              </div>
+            )}
+            <PriceChart/>
+          </div>
           <div className="card" style={{padding:20}}>
             <h3 style={{margin:"0 0 12px 0",fontSize:"16px",fontWeight:600,color:"var(--pp-text)"}}>About this market</h3>
             <p style={{margin:0,fontSize:"14px",lineHeight:"1.6",color:"var(--pp-text-secondary)"}}>{m.description}</p>
