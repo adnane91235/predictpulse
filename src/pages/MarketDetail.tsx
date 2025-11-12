@@ -56,8 +56,10 @@ export default function MarketDetail(){
       
       <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
-          <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
-            <PriceChart/>
+          <div className="card" style={{padding:20,display:"flex",gap:16,alignItems:"flex-start"}}>
+            <div style={{flex:1,minWidth:0}}>
+              <PriceChart/>
+            </div>
             {(() => {
               const fallbackImage = m.slug ? getMarketImageMeta(m.slug, m.title) : null;
               const displayImage = (!imageError && m.thumbnailUrl) 
@@ -68,7 +70,7 @@ export default function MarketDetail(){
                 : '';
               
               return displayImage && (
-                <div style={{width:"100%",maxWidth:150}}>
+                <div style={{width:150,flexShrink:0}}>
                   <img 
                     src={displayImage}
                     srcSet={srcSet || undefined}
