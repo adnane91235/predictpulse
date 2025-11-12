@@ -2,14 +2,17 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Market } from "../../types/models";
 import { getMarketImageMeta } from "@/lib/marketImages";
+import { useFadeInOnScroll } from "@/hooks/useFadeInOnScroll";
 
 export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: string }){
+  const { elementRef, isVisible } = useFadeInOnScroll();
   const yesPct = Math.round((p.yes || 0) * 100);
   const noPct = Math.max(0, 100 - yesPct);
   const image = p.thumbnailUrl || (p.slug ? getMarketImageMeta(p.slug, p.title) : p.image);
 
   return (
     <Link 
+      ref={elementRef as any}
       to={`/market/${p.id}`} 
       aria-label={p.title}
       style={{
@@ -20,7 +23,9 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
         padding:"12px",
         transition:"all 0.2s ease",
         cursor:"pointer",
-        textDecoration:"none"
+        textDecoration:"none",
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? "translateY(0)" : "translateY(20px)",
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = "translateY(-2px) scale(1.02)";
