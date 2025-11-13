@@ -265,26 +265,7 @@ export default function NavbarFooter(){
             <TrendingUp size={16} />
             Trending
           </Link>
-          <Link 
-            to={`/?sort=new${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
-            style={{
-              fontSize:"14px",
-              fontWeight:activeSort==="new"?600:500,
-              color:activeSort==="new"?"var(--pp-text)":"var(--pp-text-secondary)",
-              padding:"4px 0",
-              borderBottom:activeSort==="new"?"2px solid var(--pp-primary)":"2px solid transparent",
-              display:"inline-flex",
-              alignItems:"center",
-              lineHeight:"20px",
-              gap:"6px",
-              whiteSpace:"nowrap",
-              transition:"all 0.2s ease-out"
-            }}
-          >
-            <Zap size={16} />
-            New
-          </Link>
-          <Link 
+          <Link
             to={`/?sort=ending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
             style={{
               fontSize:"14px",
@@ -302,25 +283,6 @@ export default function NavbarFooter(){
           >
             <Clock size={16} />
             Ending Soon
-          </Link>
-          <Link 
-            to={`/?sort=popular${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
-            style={{
-              fontSize:"14px",
-              fontWeight:activeSort==="popular"?600:500,
-              color:activeSort==="popular"?"var(--pp-text)":"var(--pp-text-secondary)",
-              padding:"4px 0",
-              borderBottom:activeSort==="popular"?"2px solid var(--pp-primary)":"2px solid transparent",
-              display:"inline-flex",
-              alignItems:"center",
-              lineHeight:"20px",
-              gap:"6px",
-              whiteSpace:"nowrap",
-              transition:"all 0.2s ease-out"
-            }}
-          >
-            <Star size={16} />
-            Popular
           </Link>
           <div style={{width:"1px",height:"20px",background:"var(--pp-line)",margin:"0 4px"}}></div>
           <Link
