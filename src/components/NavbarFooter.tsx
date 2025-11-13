@@ -21,7 +21,7 @@ export default function NavbarFooter(){
   const [searchParams] = useSearchParams();
   const activeFilter = searchParams.get("category") || "All";
   const activeSort = searchParams.get("sort") || "trending";
-  const { user, isConnecting, connectWallet, disconnectWallet, startDemoMode } = useAuth();
+  const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
   const [categories, setCategories] = React.useState<CategoryCount[]>([]);
   const [copied, setCopied] = React.useState(false);
   
@@ -68,18 +68,6 @@ export default function NavbarFooter(){
   
   return (
     <div>
-      {user?.isDemoMode && (
-        <div style={{
-          background:'linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)',
-          color:'#fff',
-          padding:'8px 0',
-          textAlign:'center',
-          fontSize:'13px',
-          fontWeight:600
-        }}>
-          🎮 Demo Mode - Trading with virtual funds ($1,000 starting balance)
-        </div>
-      )}
       <nav style={{position:"sticky",top:0,zIndex:100,borderBottom:"1px solid var(--pp-line)",background:"var(--pp-surface)"}}>
         <div className="container" style={{display:"flex",gap:12,alignItems:"center",height:64,flexWrap:"nowrap",justifyContent:"space-between"}}>
           <Link to="/" aria-label="PredictPlus Home" className="nav-brand" style={{fontFamily:"Inter Tight",fontWeight:800,fontSize:"20px",letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:8}}>
@@ -112,9 +100,6 @@ export default function NavbarFooter(){
                   >
                     <User size={16} />
                     <span>{user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}</span>
-                    {user.isDemoMode && (
-                      <span style={{fontSize:9,color:"var(--pp-primary)",fontWeight:700,background:"var(--pp-chip)",padding:"2px 4px",borderRadius:"3px",marginLeft:4}}>DEMO</span>
-                    )}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent 
@@ -224,45 +209,28 @@ export default function NavbarFooter(){
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div style={{display:'flex',gap:8,alignItems:'center'}}>
-                <Button 
-                  onClick={() => startDemoMode()} 
-                  size="sm"
-                  variant="outline"
-                  style={{
-                    borderColor:"var(--pp-line)",
-                    color:"var(--pp-text)",
-                    fontWeight:600,
-                    padding:"6px 12px",
-                    fontSize:"13px",
-                    borderRadius:"12px",
-                    whiteSpace:"nowrap"
-                  }}
-                >
-                  Try Demo
-                </Button>
-                <Button 
-                  onClick={() => connectWallet()} 
-                  disabled={isConnecting} 
-                  size="sm"
-                  className="connect-wallet-btn"
-                  style={{
-                    background:"linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)",
-                    border:"none",
-                    color:"#fff",
-                    fontWeight:600,
-                    padding:"6px 12px",
-                    fontSize:"13px",
-                    borderRadius:"12px",
-                    boxShadow:"0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)",
-                    transition:"all 0.2s ease",
-                    display:"flex",
-                    alignItems:"center",
-                    justifyContent:"center",
-                    gap:"6px",
-                    whiteSpace:"nowrap"
-                  }}
-                  onMouseEnter={(e) => {
+              <Button 
+                onClick={() => connectWallet()} 
+                disabled={isConnecting} 
+                size="sm"
+                className="connect-wallet-btn"
+                style={{
+                  background:"linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)",
+                  border:"none",
+                  color:"#fff",
+                  fontWeight:600,
+                  padding:"6px 12px",
+                  fontSize:"13px",
+                  borderRadius:"12px",
+                  boxShadow:"0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)",
+                  transition:"all 0.2s ease",
+                  display:"flex",
+                  alignItems:"center",
+                  justifyContent:"center",
+                  gap:"6px",
+                  whiteSpace:"nowrap"
+                }}
+                onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "translateY(-1px)";
                     e.currentTarget.style.boxShadow = "0 4px 12px hsla(var(--pp-primary-hsl) / 0.35)";
                   }}
@@ -274,7 +242,6 @@ export default function NavbarFooter(){
                   <Wallet className="h-4 w-4 wallet-icon" />
                   <span className="wallet-text">{isConnecting ? 'Connecting...' : 'Connect'}</span>
                 </Button>
-              </div>
             )}
             <MobileNav />
           </div>

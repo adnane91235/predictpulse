@@ -5,7 +5,6 @@ interface User {
   walletAddress: string;
   username: string;
   balanceUsd: number;
-  isDemoMode?: boolean;
 }
 
 interface AuthContextType {
@@ -14,7 +13,6 @@ interface AuthContextType {
   isConnecting: boolean;
   connectWallet: (walletName?: string) => Promise<void>;
   disconnectWallet: () => void;
-  startDemoMode: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -166,27 +164,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccessToken(null);
     localStorage.removeItem('predictplus_token');
     localStorage.removeItem('predictplus_user');
-    localStorage.removeItem('predictplus_demo_positions');
-  };
-
-  const startDemoMode = () => {
-    const demoUser: User = {
-      id: 'demo-user-' + Date.now(),
-      walletAddress: 'DEMO-' + Math.random().toString(36).substring(2, 10).toUpperCase(),
-      username: 'Demo Trader',
-      balanceUsd: 1000,
-      isDemoMode: true,
-    };
-    
-    setUser(demoUser);
-    setAccessToken('demo-token');
-    localStorage.setItem('predictplus_user', JSON.stringify(demoUser));
-    localStorage.setItem('predictplus_token', 'demo-token');
-    localStorage.setItem('predictplus_demo_positions', JSON.stringify([]));
   };
 
   return (
-    <AuthContext.Provider value={{ user, accessToken, isConnecting, connectWallet, disconnectWallet, startDemoMode }}>
+    <AuthContext.Provider value={{ user, accessToken, isConnecting, connectWallet, disconnectWallet }}>
       {children}
     </AuthContext.Provider>
   );
