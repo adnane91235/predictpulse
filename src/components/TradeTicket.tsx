@@ -10,7 +10,7 @@ interface TradeTicketProps {
 }
 
 export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Market' }: TradeTicketProps){
-  const { user, accessToken, connectWallet, startDemoMode } = useAuth();
+  const { user, accessToken, connectWallet } = useAuth();
   const [side,setSide]=React.useState<"YES"|"NO">("YES");
   const [amt,setAmt]=React.useState("");
   const [quote, setQuote] = React.useState<any>(null);
@@ -39,67 +39,6 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
     return () => clearTimeout(timer);
   }, [amt, side, marketId]);
 
-  const executeDemoTrade = () => {
-    if (!user || !quote) return;
-    
-    const costUsd = quote.costUsd || parseFloat(amt);
-    const shares = parseFloat(amt);
-    const price = costUsd / shares;
-    const newBalance = user.balanceUsd - costUsd;
-    
-    if (newBalance < 0) {
-      toast.error('Insufficient balance');
-      return;
-    }
-    
-    // Update user balance
-    const updatedUser = { ...user, balanceUsd: newBalance };
-    localStorage.setItem('predictplus_user', JSON.stringify(updatedUser));
-    
-    // Save demo trade history
-    const demoTrades = JSON.parse(localStorage.getItem('predictplus_demo_trades') || '[]');
-    demoTrades.push({
-      id: `demo-${Date.now()}-${Math.random()}`,
-      marketId,
-      marketTitle,
-      side: side.toLowerCase(),
-      shares,
-      price,
-      costUsd,
-      createdAt: new Date().toISOString(),
-    });
-    localStorage.setItem('predictplus_demo_trades', JSON.stringify(demoTrades));
-    
-    // Store position in localStorage
-    const positions = JSON.parse(localStorage.getItem('predictplus_demo_positions') || '[]');
-    const existingPos = positions.find((p: any) => p.marketId === marketId);
-    
-    if (existingPos) {
-      if (side === 'YES') {
-        existingPos.yesShares += shares;
-      } else {
-        existingPos.noShares += shares;
-      }
-      existingPos.marketTitle = marketTitle; // Update title
-    } else {
-      positions.push({
-        marketId,
-        marketTitle,
-        yesShares: side === 'YES' ? shares : 0,
-        noShares: side === 'NO' ? shares : 0,
-      });
-    }
-    
-    localStorage.setItem('predictplus_demo_positions', JSON.stringify(positions));
-    
-    toast.success(`Demo trade executed! New balance: $${newBalance.toFixed(2)}`);
-    setAmt('');
-    setQuote(null);
-    
-    // Update user in context
-    window.location.reload();
-  };
-
   const buy = async () => {
     if (!user || !accessToken) {
       return;
@@ -109,14 +48,6 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
       toast.error('Please enter a valid amount');
       return;
     }
-
-    // Demo mode execution
-    if (user.isDemoMode) {
-      executeDemoTrade();
-      return;
-    }
-
-    // Real trade execution
     try {
       setExecuting(true);
       const result = await executeTrade(
@@ -208,48 +139,25 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
         </div>
       )}
       {user && (
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-          <div style={{fontSize:12,color:"var(--pp-text-secondary)"}}>Balance: ${Number(user.balanceUsd).toFixed(2)}</div>
-          {user.isDemoMode && (
-            <div style={{fontSize:11,color:"var(--pp-primary)",fontWeight:600,background:"var(--pp-chip)",padding:"4px 8px",borderRadius:"4px"}}>DEMO</div>
-          )}
-        </div>
+        <div style={{fontSize:12,color:"var(--pp-text-secondary)"}}>Balance: ${Number(user.balanceUsd).toFixed(2)}</div>
       )}
       {!user && (
-        <div style={{display:'flex',flexDirection:'column',gap:8}}>
-          <button 
-            onClick={() => connectWallet()} 
-            style={{
-              padding:"14px",
-              background:'linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)',
-              color:"#fff",
-              fontWeight:600,
-              fontSize:"14px",
-              border:"none",
-              borderRadius:"8px",
-              cursor:'pointer',
-              transition:"all 0.2s"
-            }}
-          >
-            Connect Wallet
-          </button>
-          <button 
-            onClick={startDemoMode} 
-            style={{
-              padding:"14px",
-              background:'var(--pp-surface-elevated)',
-              color:"var(--pp-text)",
-              fontWeight:600,
-              fontSize:"14px",
-              border:"1px solid var(--pp-line)",
-              borderRadius:"8px",
-              cursor:'pointer',
-              transition:"all 0.2s"
-            }}
-          >
-            Try Demo Mode
-          </button>
-        </div>
+        <button 
+          onClick={() => connectWallet()} 
+          style={{
+            padding:"14px",
+            background:'linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)',
+            color:"#fff",
+            fontWeight:600,
+            fontSize:"14px",
+            border:"none",
+            borderRadius:"8px",
+            cursor:'pointer',
+            transition:"all 0.2s"
+          }}
+        >
+          Connect Wallet
+        </button>
       )}
       {user && (
         <button 
@@ -267,7 +175,7 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
             transition:"all 0.2s"
           }}
         >
-          {executing ? 'Executing...' : user.isDemoMode ? 'Place Demo Trade' : 'Place Trade'}
+          {executing ? 'Executing...' : 'Place Trade'}
         </button>
       )}
     </div>
