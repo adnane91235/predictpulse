@@ -10,6 +10,7 @@ import About from "./pages/About";
 import Faq from "./pages/Faq";
 import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
+import Admin from "./pages/Admin";
 
 const router = createBrowserRouter([
   {
@@ -51,6 +52,10 @@ const router = createBrowserRouter([
       {
         path: "legal/:doc",
         element: <Legal />,
+      },
+      {
+        path: "admin",
+        element: <Admin />,
       },
     ],
   },

@@ -188,6 +188,25 @@ export default function NavbarFooter(){
                     </Link>
                   </DropdownMenuItem>
 
+                  <DropdownMenuItem asChild>
+                    <Link 
+                      to="/admin"
+                      style={{
+                        display:"flex",
+                        alignItems:"center",
+                        gap:8,
+                        padding:"8px 12px",
+                        borderRadius:"8px",
+                        cursor:"pointer",
+                        color:"var(--pp-text)",
+                        fontSize:14
+                      }}
+                    >
+                      <Star size={16} />
+                      Admin
+                    </Link>
+                  </DropdownMenuItem>
+
                   <DropdownMenuSeparator style={{background:"var(--pp-line)",margin:"8px 0"}} />
                   
                   <DropdownMenuItem 

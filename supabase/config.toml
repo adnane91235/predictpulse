@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.thumbnail-worker]
 verify_jwt = false
+
+[functions.market-resolve]
+verify_jwt = false
