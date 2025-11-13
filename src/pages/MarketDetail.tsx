@@ -100,7 +100,7 @@ export default function MarketDetail(){
           <Comments marketId={m.id} />
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:16}}>
-          <TradeTicket marketId={m.id} currentPrice={m.yes} />
+          <TradeTicket marketId={m.id} currentPrice={m.yes} marketTitle={m.title} />
           <div className="card" style={{padding:16}}>
             <h4 style={{margin:"0 0 12px 0",fontSize:"14px",fontWeight:600,color:"var(--pp-text)"}}>Your position</h4>
             {user ? (

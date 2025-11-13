@@ -6,9 +6,10 @@ import { toast } from "sonner";
 interface TradeTicketProps {
   marketId: string;
   currentPrice: number;
+  marketTitle?: string;
 }
 
-export default function TradeTicket({ marketId, currentPrice }: TradeTicketProps){
+export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Market' }: TradeTicketProps){
   const { user, accessToken, connectWallet, startDemoMode } = useAuth();
   const [side,setSide]=React.useState<"YES"|"NO">("YES");
   const [amt,setAmt]=React.useState("");
@@ -42,6 +43,8 @@ export default function TradeTicket({ marketId, currentPrice }: TradeTicketProps
     if (!user || !quote) return;
     
     const costUsd = quote.costUsd || parseFloat(amt);
+    const shares = parseFloat(amt);
+    const price = costUsd / shares;
     const newBalance = user.balanceUsd - costUsd;
     
     if (newBalance < 0) {
@@ -53,21 +56,37 @@ export default function TradeTicket({ marketId, currentPrice }: TradeTicketProps
     const updatedUser = { ...user, balanceUsd: newBalance };
     localStorage.setItem('predictplus_user', JSON.stringify(updatedUser));
     
+    // Save demo trade history
+    const demoTrades = JSON.parse(localStorage.getItem('predictplus_demo_trades') || '[]');
+    demoTrades.push({
+      id: `demo-${Date.now()}-${Math.random()}`,
+      marketId,
+      marketTitle,
+      side: side.toLowerCase(),
+      shares,
+      price,
+      costUsd,
+      createdAt: new Date().toISOString(),
+    });
+    localStorage.setItem('predictplus_demo_trades', JSON.stringify(demoTrades));
+    
     // Store position in localStorage
     const positions = JSON.parse(localStorage.getItem('predictplus_demo_positions') || '[]');
     const existingPos = positions.find((p: any) => p.marketId === marketId);
     
     if (existingPos) {
       if (side === 'YES') {
-        existingPos.yesShares += parseFloat(amt);
+        existingPos.yesShares += shares;
       } else {
-        existingPos.noShares += parseFloat(amt);
+        existingPos.noShares += shares;
       }
+      existingPos.marketTitle = marketTitle; // Update title
     } else {
       positions.push({
         marketId,
-        yesShares: side === 'YES' ? parseFloat(amt) : 0,
-        noShares: side === 'NO' ? parseFloat(amt) : 0,
+        marketTitle,
+        yesShares: side === 'YES' ? shares : 0,
+        noShares: side === 'NO' ? shares : 0,
       });
     }
     
