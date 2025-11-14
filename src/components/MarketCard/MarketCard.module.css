@@ -10,18 +10,17 @@
 }
 
 @media (max-width: 768px) {
-  .market-card-thumbnail {
-    width: 56px !important;
-    height: 56px !important;
+  .card {
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   }
   
-  .market-card-title {
-    font-size: 13px !important;
-    line-height: 1.35 !important;
-  }
-  
-  .market-card-header {
-    margin-bottom: 12px !important;
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 }
 
