@@ -23,7 +23,7 @@ interface FinanceStats {
   }>;
 }
 
-export function FinanceDashboard() {
+export function FinanceDashboard({ accessToken }: { accessToken: string }) {
   const [stats, setStats] = React.useState<FinanceStats | null>(null);
   const [loading, setLoading] = React.useState(true);
 
@@ -33,7 +33,11 @@ export function FinanceDashboard() {
 
   const fetchStats = async () => {
     try {
-      const { data, error } = await supabase.functions.invoke('admin-finance-stats');
+      const { data, error } = await supabase.functions.invoke('admin-finance-stats', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
+      });
       
       if (error) throw error;
       
