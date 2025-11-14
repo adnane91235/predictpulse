@@ -162,10 +162,26 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
           fontWeight:500,
           display:"flex",
           alignItems:"center",
-          gap:"3px"
+          gap:"3px",
+          justifyContent:"space-between"
         }}>
-          <span style={{fontSize:"8px"}}>📊</span>
-          {formatVolume(p.volume)}
+          <div style={{display:"flex",alignItems:"center",gap:"3px"}}>
+            <span style={{fontSize:"8px"}}>📊</span>
+            {formatVolume(p.volume)}
+          </div>
+          {p.volumeChange24h !== undefined && p.volumeChange24h !== 0 && (
+            <span style={{
+              fontSize:"9px",
+              fontWeight:600,
+              color: p.volumeChange24h > 0 ? "#10b981" : "#ef4444",
+              display:"flex",
+              alignItems:"center",
+              gap:"1px"
+            }}>
+              {p.volumeChange24h > 0 ? "↑" : "↓"}
+              {Math.abs(p.volumeChange24h).toFixed(0)}%
+            </span>
+          )}
         </div>
         <div style={{
           background: isEndingSoon ? "rgba(239, 68, 68, 0.1)" : "var(--pp-chip)",

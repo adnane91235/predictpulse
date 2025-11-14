@@ -74,15 +74,18 @@ serve(async (req) => {
       outcomesMap.get(o.market_id)[o.key] = o.shares;
     });
 
-    // Calculate volume and trending score per market
+    // Calculate volume, trending score, and 24h change per market
     const volumeMap = new Map();
+    const volume24hMap = new Map();
+    const volumePrev24hMap = new Map();
     const trendingScoreMap = new Map();
     const now = Date.now();
     const ONE_DAY = 24 * 60 * 60 * 1000;
     
     tradesRes.data?.forEach(t => {
+      const tradeValue = parseFloat(t.cost_usd);
       const current = volumeMap.get(t.market_id) || 0;
-      volumeMap.set(t.market_id, current + parseFloat(t.cost_usd));
+      volumeMap.set(t.market_id, current + tradeValue);
       
       // Calculate trending score with time decay
       const tradeTime = new Date(t.created_at).getTime();
@@ -93,8 +96,18 @@ serve(async (req) => {
       const timeDecayFactor = Math.exp(-hoursSinceTrace / 48);
       
       const currentScore = trendingScoreMap.get(t.market_id) || 0;
-      const tradeScore = parseFloat(t.cost_usd) * timeDecayFactor;
+      const tradeScore = tradeValue * timeDecayFactor;
       trendingScoreMap.set(t.market_id, currentScore + tradeScore);
+      
+      // Calculate 24h volume for comparison
+      const timeDiff = now - tradeTime;
+      if (timeDiff <= ONE_DAY) {
+        const vol24h = volume24hMap.get(t.market_id) || 0;
+        volume24hMap.set(t.market_id, vol24h + tradeValue);
+      } else if (timeDiff > ONE_DAY && timeDiff <= 2 * ONE_DAY) {
+        const volPrev24h = volumePrev24hMap.get(t.market_id) || 0;
+        volumePrev24hMap.set(t.market_id, volPrev24h + tradeValue);
+      }
     });
 
     // Calculate open interest per market
@@ -119,6 +132,16 @@ serve(async (req) => {
       const volume = volumeMap.get(market.id) || 0;
       const oi = oiMap.get(market.id) || 0;
       const trendingScore = trendingScoreMap.get(market.id) || 0;
+      
+      // Calculate 24h volume change percentage
+      const vol24h = volume24hMap.get(market.id) || 0;
+      const volPrev24h = volumePrev24hMap.get(market.id) || 0;
+      let volumeChange24h = 0;
+      if (volPrev24h > 0) {
+        volumeChange24h = ((vol24h - volPrev24h) / volPrev24h) * 100;
+      } else if (vol24h > 0) {
+        volumeChange24h = 100; // New volume in last 24h
+      }
 
       return {
         id: market.id,
@@ -132,6 +155,7 @@ serve(async (req) => {
         volume,
         oi,
         trendingScore,
+        volumeChange24h,
         thumbnailUrl: market.thumbnail_url,
         createdAt: market.created_at
       } as any;
