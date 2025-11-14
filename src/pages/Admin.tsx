@@ -106,8 +106,8 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-muted/30 font-sans">
-      {/* Admin Tabs Header - Full Width */}
-      <div className="w-full bg-background border-b-2 mb-8">
+      {/* Admin Tabs Header - Full Width, Sticky */}
+      <div className="sticky top-0 z-50 w-full bg-background border-b-2 mb-8">
         <Tabs defaultValue="markets" className="w-full">
           <TabsList className="w-full h-24 grid grid-cols-5 bg-background rounded-none p-3 gap-3">
             <TabsTrigger value="overview" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
