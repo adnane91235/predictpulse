@@ -20,6 +20,7 @@ import {
 import { UsersTable } from "@/components/admin/UsersTable";
 import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
 import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
+import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
 
 export default function Admin() {
   const [markets, setMarkets] = React.useState<any[]>([]);
@@ -216,6 +217,9 @@ export default function Admin() {
 
           {/* Markets Tab */}
           <TabsContent value="markets" className="space-y-6">
+            {/* Market Creation Section */}
+            <MarketCreationForm onSuccess={fetchOpenMarkets} />
+
             {/* Merge Duplicates Section */}
             <Card className="p-6">
               <div className="flex items-center gap-3 mb-4">
