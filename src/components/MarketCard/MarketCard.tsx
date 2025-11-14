@@ -16,6 +16,28 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
   const [imgSrc, setImgSrc] = React.useState(image);
   const [imgSrcSet, setImgSrcSet] = React.useState(srcSet);
 
+  // Determine momentum badge
+  const getMomentumBadge = () => {
+    const volChange = p.volumeChange24h || 0;
+    const trending = p.trendingScore || 0;
+    
+    // High momentum: strong trending score + positive volume
+    if (trending > 1000 && volChange > 20) {
+      return { label: 'Hot', color: '#f59e0b', icon: '🔥' };
+    }
+    // Surging: big volume increase
+    if (volChange > 50) {
+      return { label: 'Surging', color: '#10b981', icon: '📈' };
+    }
+    // Cooling: volume decrease
+    if (volChange < -20) {
+      return { label: 'Cooling', color: '#6366f1', icon: '❄️' };
+    }
+    return null;
+  };
+  
+  const momentumBadge = getMomentumBadge();
+
   const handleImageError = () => {
     // Fall back to static image if thumbnail fails to load
     setImgSrc(fallbackImage);
@@ -82,20 +104,41 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
           />
         )}
         <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:"4px"}}>
-          <span style={{
-            display:"inline-block",
-            fontSize:"9px",
-            fontWeight:700,
-            color:"var(--pp-text-secondary)",
-            background:"var(--pp-chip)",
-            padding:"2px 6px",
-            borderRadius:"4px",
-            textTransform:"uppercase",
-            letterSpacing:"0.5px",
-            width:"fit-content"
-          }}>
-            {p.category}
-          </span>
+          <div style={{display:"flex",gap:"4px",alignItems:"center",flexWrap:"wrap"}}>
+            <span style={{
+              display:"inline-block",
+              fontSize:"9px",
+              fontWeight:700,
+              color:"var(--pp-text-secondary)",
+              background:"var(--pp-chip)",
+              padding:"2px 6px",
+              borderRadius:"4px",
+              textTransform:"uppercase",
+              letterSpacing:"0.5px",
+              width:"fit-content"
+            }}>
+              {p.category}
+            </span>
+            {momentumBadge && (
+              <span style={{
+                display:"inline-flex",
+                alignItems:"center",
+                gap:"2px",
+                fontSize:"9px",
+                fontWeight:700,
+                color:"#fff",
+                background:momentumBadge.color,
+                padding:"2px 6px",
+                borderRadius:"4px",
+                textTransform:"uppercase",
+                letterSpacing:"0.5px",
+                boxShadow:`0 0 8px ${momentumBadge.color}40`
+              }}>
+                <span style={{fontSize:"8px"}}>{momentumBadge.icon}</span>
+                {momentumBadge.label}
+              </span>
+            )}
+          </div>
           <h3 style={{
             margin:0,
             fontSize:"13px",
