@@ -5,6 +5,7 @@ import BottomNav from "./components/BottomNav";
 import BackToTop from "./components/BackToTop";
 import PageTransition from "./components/PageTransition";
 import Home from "./pages/Home";
+import Trending from "./pages/Trending";
 import MarketDetail from "./pages/MarketDetail";
 import Portfolio from "./pages/Portfolio";
 import Profile from "./pages/Profile";
@@ -37,6 +38,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
+      },
+      {
+        path: "trending",
+        element: <Trending />,
       },
       {
         path: "market/:id",
