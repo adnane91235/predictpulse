@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { lmsrPrices } from "../_shared/lmsrMulti.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -34,7 +35,7 @@ serve(async (req) => {
 
     let query = supabase
       .from('markets')
-      .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url, polymarket_order, created_at')
+      .select('id, slug, title, category, description, ends_at, status, b, thumbnail_url, polymarket_order, created_at, dimension_key, canonical_topic, canonical_params, metadata')
       .eq('status', status)
       .order('polymarket_order', { ascending: true });
 
@@ -60,18 +61,18 @@ serve(async (req) => {
     const marketIds = markets.map(m => m.id);
     
     const [outcomesRes, tradesRes, positionsRes] = await Promise.all([
-      supabase.from('outcomes').select('market_id, key, shares').in('market_id', marketIds),
+      supabase.from('outcomes').select('market_id, key, label, shares, color').in('market_id', marketIds),
       supabase.from('trades').select('market_id, cost_usd, created_at').in('market_id', marketIds),
-      supabase.from('positions').select('market_id, yes_shares, no_shares').in('market_id', marketIds)
+      supabase.from('positions').select('market_id, outcome_key, shares').in('market_id', marketIds)
     ]);
 
     // Create maps for quick lookup
     const outcomesMap = new Map();
     outcomesRes.data?.forEach(o => {
       if (!outcomesMap.has(o.market_id)) {
-        outcomesMap.set(o.market_id, {});
+        outcomesMap.set(o.market_id, []);
       }
-      outcomesMap.get(o.market_id)[o.key] = o.shares;
+      outcomesMap.get(o.market_id).push(o);
     });
 
     // Calculate volume, trending score, and 24h change per market
@@ -114,20 +115,27 @@ serve(async (req) => {
     const oiMap = new Map();
     positionsRes.data?.forEach(p => {
       const current = oiMap.get(p.market_id) || 0;
-      const positionSize = Math.abs(parseFloat(p.yes_shares)) + Math.abs(parseFloat(p.no_shares));
+      const positionSize = Math.abs(parseFloat(p.shares));
       oiMap.set(p.market_id, current + positionSize);
     });
 
     // Calculate prices and derive sortable metrics
     const marketsWithPrices = markets.map(market => {
-      const marketOutcomes = outcomesMap.get(market.id) || {};
-      const yesShares = marketOutcomes['YES'] || 0;
-      const noShares = marketOutcomes['NO'] || 0;
+      const outcomes = outcomesMap.get(market.id) || [];
       const b = parseFloat(market.b);
 
-      const eY = Math.exp(yesShares / b);
-      const eN = Math.exp(noShares / b);
-      const pYes = eY / (eY + eN);
+      // Calculate LMSR prices for all outcomes
+      const sharesArray = outcomes.map((o: any) => parseFloat(o.shares));
+      const prices = sharesArray.length > 0 ? lmsrPrices(b, sharesArray) : [];
+
+      // Attach prices to outcomes
+      const outcomesWithPrices = outcomes.map((o: any, i: number) => ({
+        key: o.key,
+        label: o.label,
+        price: prices[i] || 0,
+        shares: parseFloat(o.shares),
+        color: o.color
+      }));
 
       const volume = volumeMap.get(market.id) || 0;
       const oi = oiMap.get(market.id) || 0;
@@ -151,13 +159,17 @@ serve(async (req) => {
         description: market.description,
         endsAt: market.ends_at,
         status: market.status,
-        yes: pYes,
+        outcomes: outcomesWithPrices,
         volume,
         oi,
         trendingScore,
         volumeChange24h,
         thumbnailUrl: market.thumbnail_url,
-        createdAt: market.created_at
+        createdAt: market.created_at,
+        dimensionKey: market.dimension_key,
+        canonicalTopic: market.canonical_topic,
+        canonicalParams: market.canonical_params,
+        metadata: market.metadata
       } as any;
     });
 
