@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
+import { Heart } from "lucide-react";
 
 interface Comment {
   id: string;
@@ -17,12 +18,19 @@ interface Comment {
   };
 }
 
+interface CommentReaction {
+  comment_id: string;
+  user_id: string;
+  reaction_type: string;
+}
+
 interface CommentsProps {
   marketId: string;
 }
 
 export default function Comments({ marketId }: CommentsProps) {
   const [comments, setComments] = useState<Comment[]>([]);
+  const [reactions, setReactions] = useState<Record<string, CommentReaction[]>>({});
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -31,9 +39,10 @@ export default function Comments({ marketId }: CommentsProps) {
 
   useEffect(() => {
     fetchComments();
+    fetchReactions();
     
     // Subscribe to new comments
-    const channel = supabase
+    const commentsChannel = supabase
       .channel(`comments:${marketId}`)
       .on(
         'postgres_changes',
@@ -49,12 +58,112 @@ export default function Comments({ marketId }: CommentsProps) {
       )
       .subscribe();
 
+    // Subscribe to reactions
+    const reactionsChannel = supabase
+      .channel(`reactions:${marketId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'comment_reactions'
+        },
+        () => {
+          fetchReactions();
+        }
+      )
+      .subscribe();
+
     return () => {
-      supabase.removeChannel(channel);
+      supabase.removeChannel(commentsChannel);
+      supabase.removeChannel(reactionsChannel);
     };
   }, [marketId]);
 
-  const fetchComments = async () => {
+  const fetchReactions = async () => {
+    const { data, error } = await supabase
+      .from('comment_reactions')
+      .select('comment_id, user_id, reaction_type');
+
+    if (error) {
+      console.error('Error fetching reactions:', error);
+    } else {
+      // Group reactions by comment_id
+      const grouped = (data || []).reduce((acc, reaction) => {
+        if (!acc[reaction.comment_id]) {
+          acc[reaction.comment_id] = [];
+        }
+        acc[reaction.comment_id].push(reaction);
+        return acc;
+      }, {} as Record<string, CommentReaction[]>);
+      setReactions(grouped);
+    }
+  };
+
+  const handleLike = async (commentId: string) => {
+    if (!user) {
+      toast({
+        title: "Authentication required",
+        description: "Please connect your wallet to like comments",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const userReaction = reactions[commentId]?.find(
+      r => r.user_id === user.id && r.reaction_type === 'like'
+    );
+
+    if (userReaction) {
+      // Unlike
+      const { error } = await supabase
+        .from('comment_reactions')
+        .delete()
+        .eq('comment_id', commentId)
+        .eq('user_id', user.id)
+        .eq('reaction_type', 'like');
+
+      if (error) {
+        console.error('Error removing like:', error);
+        toast({
+          title: "Error",
+          description: "Failed to unlike comment",
+          variant: "destructive",
+        });
+      }
+    } else {
+      // Like
+      const { error } = await supabase
+        .from('comment_reactions')
+        .insert({
+          comment_id: commentId,
+          user_id: user.id,
+          reaction_type: 'like'
+        });
+
+      if (error) {
+        console.error('Error adding like:', error);
+        toast({
+          title: "Error",
+          description: "Failed to like comment",
+          variant: "destructive",
+        });
+      }
+    }
+
+    fetchReactions();
+  };
+
+  const getLikeCount = (commentId: string) => {
+    return reactions[commentId]?.filter(r => r.reaction_type === 'like').length || 0;
+  };
+
+  const hasUserLiked = (commentId: string) => {
+    if (!user) return false;
+    return reactions[commentId]?.some(
+      r => r.user_id === user.id && r.reaction_type === 'like'
+    ) || false;
+  };
     setLoading(true);
     const { data, error } = await supabase
       .from('comments')
@@ -340,9 +449,52 @@ export default function Comments({ marketId }: CommentsProps) {
                   color: "var(--pp-text)",
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
+                  marginBottom: "8px"
                 }}>
                   {comment.content}
                 </p>
+                
+                {/* Like button */}
+                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                  <button
+                    onClick={() => handleLike(comment.id)}
+                    disabled={!user}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      padding: "4px 8px",
+                      background: hasUserLiked(comment.id) ? "var(--pp-positive-light)" : "transparent",
+                      color: hasUserLiked(comment.id) ? "var(--pp-positive)" : "var(--pp-text-secondary)",
+                      border: "1px solid",
+                      borderColor: hasUserLiked(comment.id) ? "var(--pp-positive)" : "var(--pp-line)",
+                      borderRadius: "6px",
+                      fontSize: "12px",
+                      fontWeight: 500,
+                      cursor: user ? "pointer" : "not-allowed",
+                      transition: "all 0.2s"
+                    }}
+                    onMouseEnter={(e) => {
+                      if (user) {
+                        e.currentTarget.style.background = hasUserLiked(comment.id) ? "var(--pp-positive-light)" : "var(--pp-chip)";
+                        e.currentTarget.style.borderColor = "var(--pp-positive)";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (user) {
+                        e.currentTarget.style.background = hasUserLiked(comment.id) ? "var(--pp-positive-light)" : "transparent";
+                        e.currentTarget.style.borderColor = hasUserLiked(comment.id) ? "var(--pp-positive)" : "var(--pp-line)";
+                      }
+                    }}
+                  >
+                    <Heart 
+                      size={14} 
+                      fill={hasUserLiked(comment.id) ? "currentColor" : "none"}
+                      style={{ transition: "all 0.2s" }}
+                    />
+                    <span>{getLikeCount(comment.id)}</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))}
