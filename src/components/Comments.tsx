@@ -13,6 +13,7 @@ interface Comment {
   users: {
     username: string;
     wallet_address: string;
+    avatar_url?: string;
   };
 }
 
@@ -64,7 +65,8 @@ export default function Comments({ marketId }: CommentsProps) {
         user_id,
         users (
           username,
-          wallet_address
+          wallet_address,
+          avatar_url
         )
       `)
       .eq('market_id', marketId)
@@ -241,70 +243,107 @@ export default function Comments({ marketId }: CommentsProps) {
                 background: "var(--pp-surface-elevated)",
                 borderRadius: 6,
                 display: "flex",
-                flexDirection: "column",
-                gap: 8
+                gap: 12
               }}
             >
-              <div style={{ 
-                display: "flex", 
-                justifyContent: "space-between", 
-                alignItems: "flex-start"
+              {/* Avatar */}
+              <div style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "50%",
+                border: "2px solid var(--pp-line)",
+                background: comment.users.avatar_url ? "transparent" : "var(--pp-chip)",
+                overflow: "hidden",
+                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
               }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <span style={{ 
-                    fontWeight: 500, 
-                    fontSize: "13px",
-                    color: "var(--pp-text)",
-                  }}>
-                    {comment.users.username}
-                  </span>
-                  <span style={{ 
-                    fontSize: "11px", 
-                    color: "var(--pp-muted)",
-                    fontFamily: "monospace",
-                  }}>
-                    {comment.users.wallet_address.slice(0, 6)}...{comment.users.wallet_address.slice(-4)}
-                  </span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: "11px", color: "var(--pp-text-secondary)" }}>
-                    {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
-                  </span>
-                  {user?.id === comment.user_id && (
-                    <button
-                      onClick={() => handleDelete(comment.id)}
-                      style={{
-                        padding: "4px 8px",
-                        background: "transparent",
-                        color: "var(--pp-negative)",
-                        border: "none",
-                        borderRadius: "4px",
-                        fontSize: "11px",
-                        cursor: "pointer",
-                        transition: "all 0.2s"
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = "var(--pp-negative-light)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = "transparent";
-                      }}
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
+                {comment.users.avatar_url ? (
+                  <img 
+                    src={comment.users.avatar_url} 
+                    alt={`${comment.users.username} avatar`}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover"
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                      e.currentTarget.parentElement!.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--pp-text-secondary)"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+                    }}
+                  />
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--pp-text-secondary)" }}>
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                )}
               </div>
-              <p style={{ 
-                margin: 0, 
-                fontSize: "14px", 
-                lineHeight: "1.5",
-                color: "var(--pp-text)",
-                whiteSpace: "pre-wrap",
-                wordBreak: "break-word",
-              }}>
-                {comment.content}
-              </p>
+
+              {/* Comment content */}
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ 
+                  display: "flex", 
+                  justifyContent: "space-between", 
+                  alignItems: "flex-start"
+                }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <span style={{ 
+                      fontWeight: 600, 
+                      fontSize: "14px",
+                      color: "var(--pp-text)",
+                    }}>
+                      {comment.users.username}
+                    </span>
+                    <span style={{ 
+                      fontSize: "11px", 
+                      color: "var(--pp-muted)",
+                      fontFamily: "monospace",
+                    }}>
+                      {comment.users.wallet_address.slice(0, 6)}...{comment.users.wallet_address.slice(-4)}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontSize: "11px", color: "var(--pp-text-secondary)" }}>
+                      {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
+                    </span>
+                    {user?.id === comment.user_id && (
+                      <button
+                        onClick={() => handleDelete(comment.id)}
+                        style={{
+                          padding: "4px 8px",
+                          background: "transparent",
+                          color: "var(--pp-negative)",
+                          border: "none",
+                          borderRadius: "4px",
+                          fontSize: "11px",
+                          cursor: "pointer",
+                          transition: "all 0.2s"
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = "var(--pp-negative-light)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = "transparent";
+                        }}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <p style={{ 
+                  margin: 0, 
+                  fontSize: "14px", 
+                  lineHeight: "1.5",
+                  color: "var(--pp-text)",
+                  whiteSpace: "pre-wrap",
+                  wordBreak: "break-word",
+                }}>
+                  {comment.content}
+                </p>
+              </div>
             </div>
           ))}
         </div>
