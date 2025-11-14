@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.market-resolve]
 verify_jwt = false
+
+[functions.portfolio]
+verify_jwt = true
