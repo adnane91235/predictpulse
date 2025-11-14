@@ -32,12 +32,30 @@ export default function Admin() {
   const [resolving, setResolving] = React.useState<string | null>(null);
   const [merging, setMerging] = React.useState(false);
 
-  // Check authentication
+  // Check authentication and admin role
   React.useEffect(() => {
-    if (!user || !accessToken) {
-      toast.error("Please connect your wallet to access the admin panel");
-      navigate("/");
-    }
+    const checkAdminAccess = async () => {
+      if (!user || !accessToken) {
+        toast.error("Please connect your wallet to access the admin panel");
+        navigate("/");
+        return;
+      }
+
+      // Verify user has admin or owner role
+      const { data: userData, error } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+      if (error || !userData || !['ADMIN', 'OWNER'].includes(userData.role)) {
+        toast.error("You don't have admin privileges");
+        navigate("/");
+        return;
+      }
+    };
+
+    checkAdminAccess();
   }, [user, accessToken, navigate]);
 
   React.useEffect(() => {
