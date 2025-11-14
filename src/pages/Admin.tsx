@@ -105,24 +105,9 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      {/* Header */}
-      <div className="border-b bg-background">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold">Admin Panel</h1>
-              <p className="text-sm text-muted-foreground">System administration and management</p>
-            </div>
-            <Badge variant="outline" className="text-xs">
-              Authenticated
-            </Badge>
-          </div>
-        </div>
-      </div>
-
+    <div className="min-h-screen bg-muted/30 font-sans">
       {/* Main Content */}
-      <div className="container mx-auto px-6 py-6">
+      <div className="container mx-auto px-6 py-8">
         <Tabs defaultValue="markets" className="space-y-6">
           <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
             <TabsTrigger value="overview" className="gap-2">
