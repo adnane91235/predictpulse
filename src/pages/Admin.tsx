@@ -3,8 +3,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Merge, RefreshCw, Loader2, AlertCircle } from "lucide-react";
+import { 
+  Merge, 
+  RefreshCw, 
+  Loader2, 
+  AlertCircle,
+  TrendingUp,
+  Users,
+  DollarSign,
+  Settings,
+  BarChart3
+} from "lucide-react";
 
 export default function Admin() {
   const [markets, setMarkets] = React.useState<any[]>([]);
@@ -82,142 +94,296 @@ export default function Admin() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-muted-foreground">Loading markets...</div>
-        </div>
+      <div className="min-h-screen bg-muted/30 flex items-center justify-center">
+        <div className="text-muted-foreground">Loading admin panel...</div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
-        <p className="text-muted-foreground">
-          Manage markets and perform administrative tasks
-        </p>
+    <div className="min-h-screen bg-muted/30">
+      {/* Header */}
+      <div className="border-b bg-background">
+        <div className="container mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold">Admin Panel</h1>
+              <p className="text-sm text-muted-foreground">System administration and management</p>
+            </div>
+            <Badge variant="outline" className="text-xs">
+              Authenticated
+            </Badge>
+          </div>
+        </div>
       </div>
 
-      {/* Merge Duplicates Section */}
-      <Card className="p-6 mb-8">
-        <div className="flex items-center gap-3 mb-4">
-          <Merge className="text-primary" size={24} />
-          <h2 className="text-2xl font-bold">Merge Duplicate Markets</h2>
-        </div>
-        
-        <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-          This operation will detect duplicate markets (e.g., "Bitcoin Up or Down" with different time slots) 
-          and merge them into parameterized markets with multiple outcomes. All positions and trades will be 
-          preserved and migrated to the new structure.
-        </p>
+      {/* Main Content */}
+      <div className="container mx-auto px-6 py-6">
+        <Tabs defaultValue="markets" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+            <TabsTrigger value="overview" className="gap-2">
+              <BarChart3 size={16} />
+              <span className="hidden sm:inline">Overview</span>
+            </TabsTrigger>
+            <TabsTrigger value="markets" className="gap-2">
+              <TrendingUp size={16} />
+              <span className="hidden sm:inline">Markets</span>
+            </TabsTrigger>
+            <TabsTrigger value="users" className="gap-2">
+              <Users size={16} />
+              <span className="hidden sm:inline">Users</span>
+            </TabsTrigger>
+            <TabsTrigger value="finance" className="gap-2">
+              <DollarSign size={16} />
+              <span className="hidden sm:inline">Finance</span>
+            </TabsTrigger>
+            <TabsTrigger value="system" className="gap-2">
+              <Settings size={16} />
+              <span className="hidden sm:inline">System</span>
+            </TabsTrigger>
+          </TabsList>
 
-        <div className="bg-muted/50 p-4 rounded-lg mb-4 border border-border">
-          <div className="flex gap-2">
-            <AlertCircle size={16} className="text-yellow-600 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-muted-foreground">
-              <strong className="text-yellow-600">Warning:</strong> This is a one-time migration 
-              operation. The process will create new parameterized markets and delete old duplicate entries.
-              Make sure you understand the impact before proceeding.
-            </div>
-          </div>
-        </div>
-
-        <Button 
-          onClick={mergeDuplicates}
-          disabled={merging}
-          className="flex items-center gap-2"
-        >
-          {merging ? (
-            <>
-              <Loader2 className="animate-spin" size={16} />
-              Merging Markets...
-            </>
-          ) : (
-            <>
-              <Merge size={16} />
-              Start Merge Process
-            </>
-          )}
-        </Button>
-      </Card>
-
-      {/* Market Resolution Section */}
-      <Card className="p-6">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h2 className="text-2xl font-bold mb-1">Market Resolution</h2>
-            <p className="text-sm text-muted-foreground">
-              Resolve markets and distribute winnings. Platform earns 18% commission on all payouts.
-            </p>
-          </div>
-          <Button 
-            onClick={fetchOpenMarkets} 
-            variant="outline"
-            size="sm"
-            className="flex items-center gap-2"
-          >
-            <RefreshCw size={14} />
-            Refresh
-          </Button>
-        </div>
-
-      {markets.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">No open markets to resolve</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {markets.map((market) => {
-            const hasEnded = new Date(market.ends_at) < new Date();
-            
-            return (
-              <div
-                key={market.id}
-                className="border rounded-lg p-6 bg-card"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Badge variant="outline">{market.category}</Badge>
-                      {hasEnded && <Badge variant="destructive">Ended</Badge>}
-                      {market.dimension_key && (
-                        <Badge className="bg-primary text-primary-foreground">
-                          {market.dimension_key}
-                        </Badge>
-                      )}
-                    </div>
-                    <h3 className="text-lg font-semibold mb-2">{market.title}</h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Ends: {new Date(market.ends_at).toLocaleDateString()} at{' '}
-                      {new Date(market.ends_at).toLocaleTimeString()}
-                    </p>
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Card className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <TrendingUp className="text-primary" size={20} />
                   </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Open Markets</p>
+                    <p className="text-2xl font-bold">{markets.length}</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-green-500/10 rounded-lg">
+                    <Users className="text-green-600" size={20} />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Users</p>
+                    <p className="text-2xl font-bold">-</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-blue-500/10 rounded-lg">
+                    <DollarSign className="text-blue-600" size={20} />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Volume</p>
+                    <p className="text-2xl font-bold">-</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-purple-500/10 rounded-lg">
+                    <BarChart3 className="text-purple-600" size={20} />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Active Trades</p>
+                    <p className="text-2xl font-bold">-</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
 
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => resolveMarket(market.id, 'YES')}
-                      disabled={resolving === market.id}
-                      variant="default"
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      {resolving === market.id ? 'Resolving...' : 'Resolve YES'}
-                    </Button>
-                    <Button
-                      onClick={() => resolveMarket(market.id, 'NO')}
-                      disabled={resolving === market.id}
-                      variant="destructive"
-                    >
-                      {resolving === market.id ? 'Resolving...' : 'Resolve NO'}
-                    </Button>
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Button variant="outline" className="justify-start gap-2">
+                  <RefreshCw size={16} />
+                  Sync Markets
+                </Button>
+                <Button variant="outline" className="justify-start gap-2" onClick={mergeDuplicates} disabled={merging}>
+                  {merging ? <Loader2 className="animate-spin" size={16} /> : <Merge size={16} />}
+                  Merge Duplicates
+                </Button>
+                <Button variant="outline" className="justify-start gap-2">
+                  <Settings size={16} />
+                  System Settings
+                </Button>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* Markets Tab */}
+          <TabsContent value="markets" className="space-y-6">
+            {/* Merge Duplicates Section */}
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Merge className="text-primary" size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">Merge Duplicate Markets</h2>
+                  <p className="text-sm text-muted-foreground">Consolidate similar markets into parameterized structures</p>
+                </div>
+              </div>
+              
+              <div className="bg-muted/50 p-4 rounded-lg mb-4 border border-border">
+                <div className="flex gap-2">
+                  <AlertCircle size={16} className="text-yellow-600 mt-0.5 flex-shrink-0" />
+                  <div className="text-sm text-muted-foreground">
+                    <strong className="text-yellow-600">Warning:</strong> This operation merges duplicate markets 
+                    and creates parameterized outcomes. All positions and trades will be preserved.
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      )}
-      </Card>
+
+              <Button 
+                onClick={mergeDuplicates}
+                disabled={merging}
+                className="gap-2"
+              >
+                {merging ? (
+                  <>
+                    <Loader2 className="animate-spin" size={16} />
+                    Merging Markets...
+                  </>
+                ) : (
+                  <>
+                    <Merge size={16} />
+                    Start Merge Process
+                  </>
+                )}
+              </Button>
+            </Card>
+
+            {/* Market Resolution Section */}
+            <Card className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <div>
+                  <h2 className="text-xl font-semibold mb-1">Market Resolution</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Resolve markets and distribute winnings (18% platform commission)
+                  </p>
+                </div>
+                <Button 
+                  onClick={fetchOpenMarkets} 
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                >
+                  <RefreshCw size={14} />
+                  Refresh
+                </Button>
+              </div>
+
+              <ScrollArea className="h-[500px] pr-4">
+                {markets.length === 0 ? (
+                  <div className="text-center py-12">
+                    <p className="text-muted-foreground">No open markets to resolve</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {markets.map((market) => {
+                      const hasEnded = new Date(market.ends_at) < new Date();
+                      
+                      return (
+                        <div
+                          key={market.id}
+                          className="border rounded-lg p-5 bg-card hover:bg-accent/5 transition-colors"
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Badge variant="outline" className="text-xs">{market.category}</Badge>
+                                {hasEnded && <Badge variant="destructive" className="text-xs">Ended</Badge>}
+                                {market.dimension_key && (
+                                  <Badge className="bg-primary text-primary-foreground text-xs">
+                                    {market.dimension_key}
+                                  </Badge>
+                                )}
+                              </div>
+                              <h3 className="text-base font-semibold mb-2">{market.title}</h3>
+                              <p className="text-sm text-muted-foreground">
+                                Ends: {new Date(market.ends_at).toLocaleDateString()} at{' '}
+                                {new Date(market.ends_at).toLocaleTimeString()}
+                              </p>
+                            </div>
+
+                            <div className="flex gap-2">
+                              <Button
+                                onClick={() => resolveMarket(market.id, 'YES')}
+                                disabled={resolving === market.id}
+                                size="sm"
+                                className="bg-green-600 hover:bg-green-700"
+                              >
+                                {resolving === market.id ? 'Resolving...' : 'YES'}
+                              </Button>
+                              <Button
+                                onClick={() => resolveMarket(market.id, 'NO')}
+                                disabled={resolving === market.id}
+                                size="sm"
+                                variant="destructive"
+                              >
+                                {resolving === market.id ? 'Resolving...' : 'NO'}
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </ScrollArea>
+            </Card>
+          </TabsContent>
+
+          {/* Users Tab */}
+          <TabsContent value="users" className="space-y-6">
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="p-2 bg-green-500/10 rounded-lg">
+                  <Users className="text-green-600" size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">User Management</h2>
+                  <p className="text-sm text-muted-foreground">Manage users, roles, and permissions</p>
+                </div>
+              </div>
+              <p className="text-muted-foreground">User management features coming soon...</p>
+            </Card>
+          </TabsContent>
+
+          {/* Finance Tab */}
+          <TabsContent value="finance" className="space-y-6">
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="p-2 bg-blue-500/10 rounded-lg">
+                  <DollarSign className="text-blue-600" size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">Financial Overview</h2>
+                  <p className="text-sm text-muted-foreground">Track revenue, payouts, and platform earnings</p>
+                </div>
+              </div>
+              <p className="text-muted-foreground">Financial analytics and audit logs coming soon...</p>
+            </Card>
+          </TabsContent>
+
+          {/* System Tab */}
+          <TabsContent value="system" className="space-y-6">
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="p-2 bg-purple-500/10 rounded-lg">
+                  <Settings className="text-purple-600" size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">System Configuration</h2>
+                  <p className="text-sm text-muted-foreground">Manage feature flags, settings, and integrations</p>
+                </div>
+              </div>
+              <p className="text-muted-foreground">System settings and feature flags coming soon...</p>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
