@@ -17,6 +17,7 @@ import {
   Settings,
   BarChart3
 } from "lucide-react";
+import { UsersTable } from "@/components/admin/UsersTable";
 
 export default function Admin() {
   const [markets, setMarkets] = React.useState<any[]>([]);
@@ -338,16 +339,16 @@ export default function Admin() {
           {/* Users Tab */}
           <TabsContent value="users" className="space-y-6">
             <Card className="p-6">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-green-500/10 rounded-lg">
                   <Users className="text-green-600" size={20} />
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold">User Management</h2>
-                  <p className="text-sm text-muted-foreground">Manage users, roles, and permissions</p>
+                  <p className="text-sm text-muted-foreground">Manage users, roles, bans, and balances</p>
                 </div>
               </div>
-              <p className="text-muted-foreground">User management features coming soon...</p>
+              <UsersTable />
             </Card>
           </TabsContent>
 
