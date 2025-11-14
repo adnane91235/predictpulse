@@ -14,6 +14,130 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_notes: {
+        Row: {
+          created_at: string
+          created_by: string
+          entity_id: string
+          entity_type: string
+          id: string
+          note: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          note: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          admin_user_id: string
+          after_json: Json | null
+          before_json: Json | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          ip: string | null
+        }
+        Insert: {
+          action: string
+          admin_user_id: string
+          after_json?: Json | null
+          before_json?: Json | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          ip?: string | null
+        }
+        Update: {
+          action?: string
+          admin_user_id?: string
+          after_json?: Json | null
+          before_json?: Json | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          ip?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_admin_user_id_fkey"
+            columns: ["admin_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bans: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       candles: {
         Row: {
           id: string
@@ -145,6 +269,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      feature_flags: {
+        Row: {
+          config: Json | null
+          created_at: string
+          enabled: boolean
+          key: string
+          updated_at: string
+        }
+        Insert: {
+          config?: Json | null
+          created_at?: string
+          enabled?: boolean
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          config?: Json | null
+          created_at?: string
+          enabled?: boolean
+          key?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       leaderboard_snapshots: {
         Row: {
@@ -326,6 +474,7 @@ export type Database = {
           id: string
           ip: string | null
           jwt_id: string
+          scope: string | null
           user_agent: string | null
           user_id: string
         }
@@ -335,6 +484,7 @@ export type Database = {
           id?: string
           ip?: string | null
           jwt_id: string
+          scope?: string | null
           user_agent?: string | null
           user_id: string
         }
@@ -344,6 +494,7 @@ export type Database = {
           id?: string
           ip?: string | null
           jwt_id?: string
+          scope?: string | null
           user_agent?: string | null
           user_id?: string
         }
@@ -415,6 +566,7 @@ export type Database = {
           created_at: string
           id: string
           last_login_at: string
+          role: Database["public"]["Enums"]["app_role"]
           username: string
           wallet_address: string
           wallet_chain: string
@@ -425,6 +577,7 @@ export type Database = {
           created_at?: string
           id?: string
           last_login_at?: string
+          role?: Database["public"]["Enums"]["app_role"]
           username: string
           wallet_address: string
           wallet_chain?: string
@@ -435,6 +588,7 @@ export type Database = {
           created_at?: string
           id?: string
           last_login_at?: string
+          role?: Database["public"]["Enums"]["app_role"]
           username?: string
           wallet_address?: string
           wallet_chain?: string
@@ -454,13 +608,18 @@ export type Database = {
         }
         Returns: string
       }
+      has_role: {
+        Args: { required_role: string; user_id: string }
+        Returns: boolean
+      }
       increment_user_balance: {
         Args: { amount: number; user_id_param: string }
         Returns: undefined
       }
+      is_user_banned: { Args: { user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "USER" | "MOD" | "ADMIN" | "OWNER"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -587,6 +746,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["USER", "MOD", "ADMIN", "OWNER"],
+    },
   },
 } as const
