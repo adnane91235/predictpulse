@@ -164,6 +164,8 @@ export default function Comments({ marketId }: CommentsProps) {
       r => r.user_id === user.id && r.reaction_type === 'like'
     ) || false;
   };
+
+  const fetchComments = async () => {
     setLoading(true);
     const { data, error } = await supabase
       .from('comments')
