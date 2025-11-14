@@ -8,6 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowUpRight, ArrowDownRight, TrendingUp, DollarSign, Percent, Activity } from "lucide-react";
+import PortfolioPnLChart from "@/components/PortfolioPnLChart";
+import PositionPerformanceChart from "@/components/PositionPerformanceChart";
 
 interface EnrichedPosition {
   marketId: string;
@@ -183,6 +185,18 @@ export default function Portfolio() {
           </div>
         </Card>
       </div>
+
+      {/* Charts */}
+      {!loading && (trades.length > 0 || positions.length > 0) && (
+        <div style={{ 
+          display: "grid", 
+          gridTemplateColumns: "repeat(auto-fit, minmax(500px, 1fr))", 
+          gap: 16 
+        }}>
+          {trades.length > 0 && <PortfolioPnLChart trades={trades} />}
+          {positions.length > 0 && <PositionPerformanceChart positions={positions} />}
+        </div>
+      )}
 
       {/* Open Positions */}
       <Card style={{ padding: 24, background: "var(--pp-card)", border: "1px solid var(--pp-line)" }}>
