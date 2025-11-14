@@ -5,14 +5,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import WalletConnect from "@/components/WalletConnect";
 
 export default function Portfolio(){
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
   const [pos,setPos]=React.useState<any[]>([]);
   
   React.useEffect(()=>{ 
-    if (user) {
-      fetchPortfolio(user.id).then(setPos);
+    if (user && accessToken) {
+      fetchPortfolio(user.id, accessToken).then(setPos);
     }
-  },[user]);
+  },[user, accessToken]);
   
   if (!user) {
     return <WalletConnect />;

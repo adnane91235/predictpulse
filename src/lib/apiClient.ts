@@ -58,23 +58,9 @@ export async function fetchMarkets(params?: {
 }
 
 export async function fetchMarketDetail(id: string): Promise<Market & { outcomes: any[]; bids: any[]; asks: any[] }> {
-  // For now, fetch from markets list and add mock orderbook
   const markets = await fetchMarkets();
   const market = markets.find(m => m.id === id);
   if (!market) throw new Error('Market not found');
-  
-  // Generate mock order book data based on current price
-  const midPrice = market.yes;
-  const bids = [
-    { price: midPrice - 0.02, size: 1000 },
-    { price: midPrice - 0.04, size: 2500 },
-    { price: midPrice - 0.06, size: 5000 },
-  ];
-  const asks = [
-    { price: midPrice + 0.02, size: 800 },
-    { price: midPrice + 0.04, size: 1500 },
-    { price: midPrice + 0.06, size: 3000 },
-  ];
   
   return {
     ...market,
@@ -82,8 +68,8 @@ export async function fetchMarketDetail(id: string): Promise<Market & { outcomes
       { key: 'YES', shares: 0 },
       { key: 'NO', shares: 0 }
     ],
-    bids,
-    asks,
+    bids: [],
+    asks: [],
   };
 }
 
@@ -123,9 +109,17 @@ export async function executeTrade(
   return res.json();
 }
 
-export async function fetchPortfolio(userId: string): Promise<Position[]> {
-  // For now, return empty array - will implement with proper JWT parsing
-  return [];
+export async function fetchPortfolio(userId: string, accessToken: string): Promise<Position[]> {
+  const res = await fetch(`${BASE_URL}/portfolio?userId=${userId}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+    },
+  });
+  if (!res.ok) throw new Error('Failed to fetch portfolio');
+  const positions = await res.json();
+  return positions;
 }
 
 export async function fetchCategories(): Promise<{ category: string; count: number }[]> {
