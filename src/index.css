@@ -225,8 +225,13 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
   
   .market-grid {
     grid-template-columns: 1fr !important;
-    gap: 10px !important;
+    gap: 12px !important;
     padding-bottom: 16px !important;
+  }
+  
+  .market-card {
+    padding: 14px !important;
+    border-radius: 10px !important;
   }
   
   /* Category filter buttons - mobile */
