@@ -1,7 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -23,10 +22,12 @@ import { UsersTable } from "@/components/admin/UsersTable";
 import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
 import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
 import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
+import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
 
 export default function Admin() {
-  const { user, accessToken } = useAuth();
   const navigate = useNavigate();
+  const [adminSession, setAdminSession] = React.useState<any>(null);
+  const [adminUser, setAdminUser] = React.useState<any>(null);
   const [markets, setMarkets] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [resolving, setResolving] = React.useState<string | null>(null);
@@ -35,28 +36,35 @@ export default function Admin() {
   // Check authentication and admin role
   React.useEffect(() => {
     const checkAdminAccess = async () => {
-      if (!user || !accessToken) {
-        toast.error("Please connect your wallet to access the admin panel");
-        navigate("/");
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session) {
+        toast.error("Please sign in to access the admin panel");
+        navigate("/admin-login");
         return;
       }
+
+      setAdminSession(session);
 
       // Verify user has admin or owner role
       const { data: userData, error } = await supabase
         .from('users')
-        .select('role')
-        .eq('id', user.id)
+        .select('*')
+        .eq('id', session.user.id)
         .single();
 
-      if (error || !userData || !['ADMIN', 'OWNER'].includes(userData.role)) {
+      if (error || !userData || !['ADMIN', 'OWNER', 'MOD'].includes(userData.role)) {
         toast.error("You don't have admin privileges");
-        navigate("/");
+        await supabase.auth.signOut();
+        navigate("/admin-login");
         return;
       }
+
+      setAdminUser(userData);
     };
 
     checkAdminAccess();
-  }, [user, accessToken, navigate]);
+  }, [navigate]);
 
   React.useEffect(() => {
     fetchOpenMarkets();
@@ -81,8 +89,8 @@ export default function Admin() {
   };
 
   const resolveMarket = async (marketId: string, resolution: 'YES' | 'NO') => {
-    if (!accessToken) {
-      toast.error("Please connect your wallet");
+    if (!adminSession) {
+      toast.error("Please sign in");
       return;
     }
 
@@ -91,7 +99,7 @@ export default function Admin() {
       const { data, error } = await supabase.functions.invoke('market-resolve', {
         body: { marketId, resolution },
         headers: {
-          Authorization: `Bearer ${accessToken}`
+          Authorization: `Bearer ${adminSession.access_token}`
         }
       });
 
@@ -112,8 +120,8 @@ export default function Admin() {
   };
 
   const mergeDuplicates = async () => {
-    if (!accessToken) {
-      toast.error("Please connect your wallet");
+    if (!adminSession) {
+      toast.error("Please sign in");
       return;
     }
 
@@ -121,7 +129,7 @@ export default function Admin() {
     try {
       const { data, error } = await supabase.functions.invoke('merge-duplicates', {
         headers: {
-          Authorization: `Bearer ${accessToken}`
+          Authorization: `Bearer ${adminSession.access_token}`
         }
       });
 
@@ -151,7 +159,7 @@ export default function Admin() {
     );
   }
 
-  if (!user || !accessToken) {
+  if (!adminSession || !adminUser) {
     return (
       <div className="min-h-screen bg-muted/30 flex items-center justify-center">
         <Card className="p-8 max-w-md text-center">
@@ -401,7 +409,7 @@ export default function Admin() {
                   <p className="text-sm text-muted-foreground">Manage users, roles, bans, and balances</p>
                 </div>
               </div>
-              <UsersTable accessToken={accessToken} />
+              <UsersTable accessToken={adminSession.access_token} />
             </Card>
           </TabsContent>
 
@@ -417,7 +425,7 @@ export default function Admin() {
                   <p className="text-sm text-muted-foreground">Track revenue, payouts, and platform earnings</p>
                 </div>
               </div>
-              <FinanceDashboard accessToken={accessToken} />
+              <FinanceDashboard accessToken={adminSession.access_token} />
             </Card>
             
             <Card className="p-6">
@@ -430,12 +438,16 @@ export default function Admin() {
                   <p className="text-sm text-muted-foreground">View detailed system activity and admin actions</p>
                 </div>
               </div>
-              <AuditLogsViewer accessToken={accessToken} />
+              <AuditLogsViewer accessToken={adminSession.access_token} />
             </Card>
           </TabsContent>
 
           {/* System Tab */}
           <TabsContent value="system" className="space-y-6">
+            {adminUser?.role === 'OWNER' && (
+              <CreateAdminUser />
+            )}
+            
             <Card className="p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 bg-purple-500/10 rounded-lg">
