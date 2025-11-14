@@ -106,37 +106,34 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-muted/30 font-sans">
-      {/* Main Content */}
-      <div className="container mx-auto px-6 py-8">
-        {/* Admin Header */}
-        <div className="mb-10">
-          <h1 className="text-4xl font-bold mb-3">Admin Panel</h1>
-          <p className="text-lg text-muted-foreground">System administration and management</p>
-        </div>
-
-        <Tabs defaultValue="markets" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-5 h-20 bg-background border-2 p-2 gap-2">
-            <TabsTrigger value="overview" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <BarChart3 size={24} />
-              <span className="hidden sm:inline">Overview</span>
+      {/* Admin Tabs Header - Full Width */}
+      <div className="w-full bg-background border-b-2 mb-8">
+        <Tabs defaultValue="markets" className="w-full">
+          <TabsList className="w-full h-24 grid grid-cols-5 bg-background rounded-none p-3 gap-3">
+            <TabsTrigger value="overview" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <BarChart3 size={28} />
+              <span>Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="markets" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <TrendingUp size={24} />
-              <span className="hidden sm:inline">Markets</span>
+            <TabsTrigger value="markets" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <TrendingUp size={28} />
+              <span>Markets</span>
             </TabsTrigger>
-            <TabsTrigger value="users" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Users size={24} />
-              <span className="hidden sm:inline">Users</span>
+            <TabsTrigger value="users" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <Users size={28} />
+              <span>Users</span>
             </TabsTrigger>
-            <TabsTrigger value="finance" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <DollarSign size={24} />
-              <span className="hidden sm:inline">Finance</span>
+            <TabsTrigger value="finance" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <DollarSign size={28} />
+              <span>Finance</span>
             </TabsTrigger>
-            <TabsTrigger value="system" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Settings size={24} />
-              <span className="hidden sm:inline">System</span>
+            <TabsTrigger value="system" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <Settings size={28} />
+              <span>System</span>
             </TabsTrigger>
           </TabsList>
+
+          {/* Main Content */}
+          <div className="container mx-auto px-6 py-8">
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
@@ -393,6 +390,7 @@ export default function Admin() {
               <p className="text-muted-foreground">System settings and feature flags coming soon...</p>
             </Card>
           </TabsContent>
+          </div>
         </Tabs>
       </div>
     </div>
