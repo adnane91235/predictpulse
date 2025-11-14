@@ -1,5 +1,7 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -23,10 +25,20 @@ import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
 import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
 
 export default function Admin() {
+  const { user, accessToken } = useAuth();
+  const navigate = useNavigate();
   const [markets, setMarkets] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [resolving, setResolving] = React.useState<string | null>(null);
   const [merging, setMerging] = React.useState(false);
+
+  // Check authentication
+  React.useEffect(() => {
+    if (!user || !accessToken) {
+      toast.error("Please connect your wallet to access the admin panel");
+      navigate("/");
+    }
+  }, [user, accessToken, navigate]);
 
   React.useEffect(() => {
     fetchOpenMarkets();
@@ -51,10 +63,18 @@ export default function Admin() {
   };
 
   const resolveMarket = async (marketId: string, resolution: 'YES' | 'NO') => {
+    if (!accessToken) {
+      toast.error("Please connect your wallet");
+      return;
+    }
+
     setResolving(marketId);
     try {
       const { data, error } = await supabase.functions.invoke('market-resolve', {
-        body: { marketId, resolution }
+        body: { marketId, resolution },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
       });
 
       if (error) throw error;
@@ -74,9 +94,18 @@ export default function Admin() {
   };
 
   const mergeDuplicates = async () => {
+    if (!accessToken) {
+      toast.error("Please connect your wallet");
+      return;
+    }
+
     setMerging(true);
     try {
-      const { data, error } = await supabase.functions.invoke('merge-duplicates');
+      const { data, error } = await supabase.functions.invoke('merge-duplicates', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
+      });
 
       if (error) throw error;
 
@@ -100,6 +129,18 @@ export default function Admin() {
     return (
       <div className="min-h-screen bg-muted/30 flex items-center justify-center">
         <div className="text-muted-foreground">Loading admin panel...</div>
+      </div>
+    );
+  }
+
+  if (!user || !accessToken) {
+    return (
+      <div className="min-h-screen bg-muted/30 flex items-center justify-center">
+        <Card className="p-8 max-w-md text-center">
+          <h2 className="text-xl font-bold mb-4">Authentication Required</h2>
+          <p className="text-muted-foreground mb-6">Please connect your wallet to access the admin panel.</p>
+          <Button onClick={() => navigate("/")}>Go to Home</Button>
+        </Card>
       </div>
     );
   }
@@ -342,7 +383,7 @@ export default function Admin() {
                   <p className="text-sm text-muted-foreground">Manage users, roles, bans, and balances</p>
                 </div>
               </div>
-              <UsersTable />
+              <UsersTable accessToken={accessToken} />
             </Card>
           </TabsContent>
 
@@ -358,7 +399,7 @@ export default function Admin() {
                   <p className="text-sm text-muted-foreground">Track revenue, payouts, and platform earnings</p>
                 </div>
               </div>
-              <FinanceDashboard />
+              <FinanceDashboard accessToken={accessToken} />
             </Card>
             
             <Card className="p-6">
@@ -371,7 +412,7 @@ export default function Admin() {
                   <p className="text-sm text-muted-foreground">View detailed system activity and admin actions</p>
                 </div>
               </div>
-              <AuditLogsViewer />
+              <AuditLogsViewer accessToken={accessToken} />
             </Card>
           </TabsContent>
 

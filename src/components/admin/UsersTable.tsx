@@ -44,7 +44,7 @@ interface User {
   };
 }
 
-export function UsersTable() {
+export function UsersTable({ accessToken }: { accessToken: string }) {
   const [users, setUsers] = React.useState<User[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState("");
@@ -71,7 +71,10 @@ export function UsersTable() {
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('admin-users', {
-        body: { search, page, limit: 20 }
+        body: { search, page, limit: 20 },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
       });
 
       if (error) throw error;
@@ -106,6 +109,9 @@ export function UsersTable() {
           userId: selectedUser.id,
           reason: banReason,
           expiresAt: banExpiry || null
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
         }
       });
 
@@ -128,7 +134,10 @@ export function UsersTable() {
     setActionLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('admin-unban-user', {
-        body: { userId: user.id }
+        body: { userId: user.id },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
       });
 
       if (error) throw error;
@@ -153,6 +162,9 @@ export function UsersTable() {
           userId: selectedUser.id,
           amount: parseFloat(balanceAmount),
           reason: balanceReason
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
         }
       });
 
@@ -180,6 +192,9 @@ export function UsersTable() {
         body: {
           userId: selectedUser.id,
           role: newRole
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
         }
       });
 

@@ -22,7 +22,7 @@ interface AuditLog {
   };
 }
 
-export function AuditLogsViewer() {
+export function AuditLogsViewer({ accessToken }: { accessToken: string }) {
   const [logs, setLogs] = React.useState<AuditLog[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [page, setPage] = React.useState(1);
@@ -46,7 +46,10 @@ export function AuditLogsViewer() {
       if (entityTypeFilter) params.append('entityType', entityTypeFilter);
 
       const { data, error } = await supabase.functions.invoke('admin-audit-logs', {
-        body: { page, limit: 20, action: actionFilter || undefined, entityType: entityTypeFilter || undefined }
+        body: { page, limit: 20, action: actionFilter || undefined, entityType: entityTypeFilter || undefined },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
       });
 
       if (error) throw error;
