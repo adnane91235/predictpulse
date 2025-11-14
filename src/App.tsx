@@ -18,7 +18,7 @@ import Admin from "./pages/Admin";
 
 function Layout() {
   return (
-    <div style={{ paddingBottom: "80px" }}>
+    <div style={{ paddingBottom: "80px" }} className="layout-wrapper">
       <Navbar />
       <PageTransition>
         <Outlet />
