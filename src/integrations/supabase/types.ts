@@ -600,6 +600,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_admin_user: {
+        Args: {
+          p_email: string
+          p_password: string
+          p_role?: Database["public"]["Enums"]["app_role"]
+          p_username: string
+        }
+        Returns: Json
+      }
       format_outcome_label: {
         Args: {
           dimension_key: string
