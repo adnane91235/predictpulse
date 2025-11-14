@@ -2,24 +2,26 @@ import React from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getTradeQuote, executeTrade } from "@/lib/apiClient";
 import { toast } from "sonner";
+import { Market, Outcome } from "@/types/models";
 
 interface TradeTicketProps {
-  marketId: string;
-  currentPrice: number;
-  marketTitle?: string;
+  market: Market;
+  selectedOutcome?: Outcome | null;
 }
 
-export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Market' }: TradeTicketProps){
+export default function TradeTicket({ market, selectedOutcome }: TradeTicketProps){
   const { user, accessToken, connectWallet } = useAuth();
-  const [selectedOutcome, setSelectedOutcome] = React.useState<string>("YES");
   const [amt,setAmt]=React.useState("");
   const [quote, setQuote] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(false);
   const [executing, setExecuting] = React.useState(false);
+  
+  // Use selected outcome or fallback to first outcome
+  const activeOutcome = selectedOutcome || market.outcomes?.[0];
 
   // Get quote when amount changes
   React.useEffect(() => {
-    if (!amt || parseFloat(amt) <= 0) {
+    if (!amt || parseFloat(amt) <= 0 || !activeOutcome) {
       setQuote(null);
       return;
     }
@@ -27,7 +29,7 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
     const timer = setTimeout(async () => {
       try {
         setLoading(true);
-        const q = await getTradeQuote(marketId, selectedOutcome, 'BUY', parseFloat(amt));
+        const q = await getTradeQuote(market.id, activeOutcome.key, 'BUY', parseFloat(amt));
         setQuote(q);
       } catch (error) {
         console.error('Quote error:', error);
@@ -37,10 +39,15 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [amt, selectedOutcome, marketId]);
+  }, [amt, activeOutcome, market.id]);
 
   const buy = async () => {
     if (!user || !accessToken) {
+      return;
+    }
+    
+    if (!activeOutcome) {
+      toast.error('Please select an outcome');
       return;
     }
 
@@ -51,8 +58,8 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
     try {
       setExecuting(true);
       const result = await executeTrade(
-        marketId,
-        selectedOutcome,
+        market.id,
+        activeOutcome.key,
         'BUY',
         parseFloat(amt),
         user.id,
@@ -76,61 +83,54 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
 
   return (
     <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
-      <div style={{display:"flex",flexDirection:"column",gap:12}}>
-        <label style={{fontSize:13,fontWeight:500,color:"var(--pp-text)"}}>Outcome</label>
-        <div style={{display:"flex",gap:8}}>
-          <button 
-            onClick={()=>setSelectedOutcome("YES")} 
-            style={{
-              flex:1,
-              padding:"12px",
-              background:selectedOutcome==="YES"?"var(--pp-positive)":"var(--pp-surface)",
-              color:selectedOutcome==="YES"?"#fff":"var(--pp-text)",
-              border:selectedOutcome==="YES"?"none":"1px solid var(--pp-line)",
-              borderRadius:"6px",
-              fontWeight:600,
-              fontSize:"14px",
-              cursor:"pointer",
-              transition:"all 0.2s"
-            }}
-          >
-            Yes {(currentPrice * 100).toFixed(1)}¢
-          </button>
-          <button 
-            onClick={()=>setSelectedOutcome("NO")} 
-            style={{
-              flex:1,
-              padding:"12px",
-              background:selectedOutcome==="NO"?"var(--pp-negative)":"var(--pp-surface)",
-              color:selectedOutcome==="NO"?"#fff":"var(--pp-text)",
-              border:selectedOutcome==="NO"?"none":"1px solid var(--pp-line)",
-              borderRadius:"6px",
-              fontWeight:600,
-              fontSize:"14px",
-              cursor:"pointer",
-              transition:"all 0.2s"
-            }}
-          >
-            No {((1 - currentPrice) * 100).toFixed(1)}¢
-          </button>
-        </div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <h3 style={{margin:0,fontSize:"16px",fontWeight:600,color:"var(--pp-text)"}}>Trade</h3>
+        {activeOutcome && (
+          <span style={{
+            fontSize:"13px",
+            fontWeight:600,
+            color: activeOutcome.color || "var(--pp-primary)",
+            padding:"4px 8px",
+            borderRadius:"6px",
+            background: `${activeOutcome.color || "var(--pp-primary)"}20`
+          }}>
+            {activeOutcome.label}
+          </span>
+        )}
       </div>
       <div style={{display:"flex",flexDirection:"column",gap:12}}>
-        <label style={{fontSize:13,fontWeight:500,color:"var(--pp-text)"}}>Amount</label>
-        <input 
-          type="number" 
-          value={amt} 
-          onChange={e=>setAmt(e.target.value)} 
-          placeholder="0" 
-          style={{
+        {activeOutcome && (
+          <div style={{
             padding:"12px",
-            background:"var(--pp-surface)",
-            border:"1px solid var(--pp-line)",
-            borderRadius:"6px",
-            fontSize:"14px",
-            color:"var(--pp-text)"
-          }}
-        />
+            borderRadius:"8px",
+            background:"var(--pp-bg-secondary)",
+            border:"1px solid var(--pp-border)"
+          }}>
+            <div style={{fontSize:"13px",fontWeight:500,color:"var(--pp-text-secondary)",marginBottom:4}}>
+              Current Price
+            </div>
+            <div style={{fontSize:"24px",fontWeight:700,color:activeOutcome.color || "var(--pp-primary)"}}>
+              {(activeOutcome.price * 100).toFixed(1)}¢
+            </div>
+          </div>
+        )}
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          <label style={{fontSize:"13px",fontWeight:500,color:"var(--pp-text-secondary)"}}>Shares</label>
+          <input 
+            type="number" 
+            value={amt} 
+            onChange={e=>setAmt(e.target.value)} 
+            placeholder="0" 
+            style={{
+              padding:"12px",
+              background:"var(--pp-surface)",
+              border:"1px solid var(--pp-line)",
+              borderRadius:"6px",
+              fontSize:"14px",
+              color:"var(--pp-text)"
+            }}
+          />
+        </div>
       </div>
       {loading && <div style={{fontSize:13,color:"var(--pp-text-secondary)"}}>Getting quote...</div>}
       {quote && !loading && (
@@ -163,20 +163,20 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
       {user && (
         <button 
           onClick={buy} 
-          disabled={executing || loading || !amt}
+          disabled={executing || loading || !amt || !activeOutcome}
           style={{
             padding:"14px",
-            background: executing || loading || !amt ? 'var(--pp-chip)' : selectedOutcome==="YES" ? 'var(--pp-positive)' : 'var(--pp-negative)',
+            background: executing || loading || !amt || !activeOutcome ? 'var(--pp-chip)' : activeOutcome.color || 'var(--pp-primary)',
             color:"#fff",
             fontWeight:600,
             fontSize:"14px",
             border:"none",
             borderRadius:"8px",
-            cursor: executing || loading || !amt ? 'not-allowed' : 'pointer',
+            cursor: executing || loading || !amt || !activeOutcome ? 'not-allowed' : 'pointer',
             transition:"all 0.2s"
           }}
         >
-          {executing ? 'Executing...' : 'Place Trade'}
+          {executing ? 'Executing...' : `Buy ${activeOutcome?.label || 'Shares'}`}
         </button>
       )}
     </div>

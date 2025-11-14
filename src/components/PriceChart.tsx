@@ -10,7 +10,7 @@ const data = Array.from({length:48}).map((_,i)=>({
 
 const timeRanges = ["1H", "6H", "1D", "1W", "1M", "ALL"];
 
-export default function PriceChart(){
+export default function PriceChart({ outcomeKey, marketId }: { outcomeKey?: string; marketId?: string }){
   const [activeRange, setActiveRange] = React.useState("ALL");
   
   return (
