@@ -109,31 +109,31 @@ export default function Admin() {
       {/* Main Content */}
       <div className="container mx-auto px-6 py-8">
         {/* Admin Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Admin Panel</h1>
-          <p className="text-muted-foreground">System administration and management</p>
+        <div className="mb-10">
+          <h1 className="text-4xl font-bold mb-3">Admin Panel</h1>
+          <p className="text-lg text-muted-foreground">System administration and management</p>
         </div>
 
-        <Tabs defaultValue="markets" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 h-14 lg:w-auto lg:inline-grid bg-background border">
-            <TabsTrigger value="overview" className="gap-2 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <BarChart3 size={20} />
+        <Tabs defaultValue="markets" className="space-y-8">
+          <TabsList className="grid w-full grid-cols-5 h-20 lg:w-auto lg:inline-grid bg-background border-2 p-2 gap-2">
+            <TabsTrigger value="overview" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <BarChart3 size={24} />
               <span className="hidden sm:inline">Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="markets" className="gap-2 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <TrendingUp size={20} />
+            <TabsTrigger value="markets" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <TrendingUp size={24} />
               <span className="hidden sm:inline">Markets</span>
             </TabsTrigger>
-            <TabsTrigger value="users" className="gap-2 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Users size={20} />
+            <TabsTrigger value="users" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Users size={24} />
               <span className="hidden sm:inline">Users</span>
             </TabsTrigger>
-            <TabsTrigger value="finance" className="gap-2 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <DollarSign size={20} />
+            <TabsTrigger value="finance" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <DollarSign size={24} />
               <span className="hidden sm:inline">Finance</span>
             </TabsTrigger>
-            <TabsTrigger value="system" className="gap-2 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Settings size={20} />
+            <TabsTrigger value="system" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Settings size={24} />
               <span className="hidden sm:inline">System</span>
             </TabsTrigger>
           </TabsList>
