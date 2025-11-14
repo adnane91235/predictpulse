@@ -3,6 +3,7 @@ import { TrendingUp } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { subDays, isAfter } from "date-fns";
 import DateRangeFilter, { DateRange } from "./DateRangeFilter";
+import PnLChartTooltip from "./PnLChartTooltip";
 import { useState } from "react";
 
 interface Trade {
@@ -29,11 +30,12 @@ export default function PortfolioPnLChart({ trades }: PortfolioPnLChartProps) {
 
   const filteredTrades = getFilteredTrades();
 
-  // Aggregate trades by date to show cumulative P&L
+  // Aggregate trades by date to show cumulative P&L with detailed info
   const chartData = filteredTrades
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
     .reduce((acc, trade) => {
-      const date = new Date(trade.created_at).toLocaleDateString('en-US', { 
+      const timestamp = trade.created_at;
+      const date = new Date(timestamp).toLocaleDateString('en-US', { 
         month: 'short', 
         day: 'numeric' 
       });
@@ -41,13 +43,23 @@ export default function PortfolioPnLChart({ trades }: PortfolioPnLChartProps) {
       const lastPnL = acc.length > 0 ? acc[acc.length - 1].pnl : 0;
       const tradeCost = trade.side.includes("SELL") ? Number(trade.cost_usd) : -Number(trade.cost_usd);
       
-      acc.push({
-        date,
-        pnl: lastPnL + tradeCost,
-      });
+      // Check if we already have an entry for this date
+      const existingEntry = acc.find(entry => entry.date === date);
+      if (existingEntry) {
+        existingEntry.pnl += tradeCost;
+        existingEntry.tradeCount += 1;
+        existingEntry.timestamp = timestamp; // Update to latest trade timestamp
+      } else {
+        acc.push({
+          date,
+          pnl: lastPnL + tradeCost,
+          timestamp,
+          tradeCount: 1,
+        });
+      }
       
       return acc;
-    }, [] as { date: string; pnl: number }[]);
+    }, [] as { date: string; pnl: number; timestamp: string; tradeCount: number }[]);
 
   if (chartData.length === 0) {
     return null;
@@ -91,15 +103,7 @@ export default function PortfolioPnLChart({ trades }: PortfolioPnLChartProps) {
             style={{ fontSize: 12 }}
             tickFormatter={(value) => `$${value.toFixed(0)}`}
           />
-          <Tooltip
-            contentStyle={{
-              background: "var(--pp-card)",
-              border: "1px solid var(--pp-line)",
-              borderRadius: 8,
-              color: "var(--pp-text)"
-            }}
-            formatter={(value: number) => [`$${value.toFixed(2)}`, "P&L"]}
-          />
+          <Tooltip content={<PnLChartTooltip />} />
           <Line 
             type="monotone" 
             dataKey="pnl" 

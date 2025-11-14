@@ -2,11 +2,15 @@ import { Card } from "@/components/ui/card";
 import { BarChart3 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import DateRangeFilter, { DateRange } from "./DateRangeFilter";
+import PositionChartTooltip from "./PositionChartTooltip";
 import { useState } from "react";
 
 interface Position {
   marketId: string;
   unrealizedPnlUsd: number;
+  yesShares: number;
+  noShares: number;
+  mtmUsd: number;
   market: {
     title: string;
   };
@@ -28,10 +32,16 @@ export default function PositionPerformanceChart({ positions }: PositionPerforma
   const chartData = positions
     .sort((a, b) => Math.abs(b.unrealizedPnlUsd) - Math.abs(a.unrealizedPnlUsd))
     .slice(0, getTopPositionsCount())
-    .map(p => ({
-      market: p.market?.title?.slice(0, 30) + (p.market?.title?.length > 30 ? '...' : '') || `Market #${p.marketId.slice(0, 8)}`,
-      pnl: p.unrealizedPnlUsd,
-    }));
+    .map(p => {
+      const shares = p.yesShares > 0 ? p.yesShares : p.noShares;
+      return {
+        market: p.market?.title?.slice(0, 30) + (p.market?.title?.length > 30 ? '...' : '') || `Market #${p.marketId.slice(0, 8)}`,
+        pnl: p.unrealizedPnlUsd,
+        fullMarketTitle: p.market?.title || `Market #${p.marketId.slice(0, 8)}`,
+        shares,
+        mtmValue: p.mtmUsd,
+      };
+    });
 
   if (chartData.length === 0) {
     return null;
@@ -78,15 +88,7 @@ export default function PositionPerformanceChart({ positions }: PositionPerforma
             style={{ fontSize: 11 }}
             width={120}
           />
-          <Tooltip
-            contentStyle={{
-              background: "var(--pp-card)",
-              border: "1px solid var(--pp-line)",
-              borderRadius: 8,
-              color: "var(--pp-text)"
-            }}
-            formatter={(value: number) => [`$${value.toFixed(2)}`, "P&L"]}
-          />
+          <Tooltip content={<PositionChartTooltip />} />
           <Bar dataKey="pnl" radius={[0, 4, 4, 0]}>
             {chartData.map((entry, index) => (
               <Cell 
