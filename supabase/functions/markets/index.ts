@@ -61,7 +61,7 @@ serve(async (req) => {
     
     const [outcomesRes, tradesRes, positionsRes] = await Promise.all([
       supabase.from('outcomes').select('market_id, key, shares').in('market_id', marketIds),
-      supabase.from('trades').select('market_id, cost_usd').in('market_id', marketIds),
+      supabase.from('trades').select('market_id, cost_usd, created_at').in('market_id', marketIds),
       supabase.from('positions').select('market_id, yes_shares, no_shares').in('market_id', marketIds)
     ]);
 
@@ -74,11 +74,27 @@ serve(async (req) => {
       outcomesMap.get(o.market_id)[o.key] = o.shares;
     });
 
-    // Calculate volume per market
+    // Calculate volume and trending score per market
     const volumeMap = new Map();
+    const trendingScoreMap = new Map();
+    const now = Date.now();
+    const ONE_DAY = 24 * 60 * 60 * 1000;
+    
     tradesRes.data?.forEach(t => {
       const current = volumeMap.get(t.market_id) || 0;
       volumeMap.set(t.market_id, current + parseFloat(t.cost_usd));
+      
+      // Calculate trending score with time decay
+      const tradeTime = new Date(t.created_at).getTime();
+      const hoursSinceTrace = (now - tradeTime) / (1000 * 60 * 60);
+      
+      // Time decay factor: recent trades weighted more heavily
+      // Last 24h: full weight, decays exponentially after
+      const timeDecayFactor = Math.exp(-hoursSinceTrace / 48);
+      
+      const currentScore = trendingScoreMap.get(t.market_id) || 0;
+      const tradeScore = parseFloat(t.cost_usd) * timeDecayFactor;
+      trendingScoreMap.set(t.market_id, currentScore + tradeScore);
     });
 
     // Calculate open interest per market
@@ -102,6 +118,7 @@ serve(async (req) => {
 
       const volume = volumeMap.get(market.id) || 0;
       const oi = oiMap.get(market.id) || 0;
+      const trendingScore = trendingScoreMap.get(market.id) || 0;
 
       return {
         id: market.id,
@@ -114,6 +131,7 @@ serve(async (req) => {
         yes: pYes,
         volume,
         oi,
+        trendingScore,
         thumbnailUrl: market.thumbnail_url,
         createdAt: market.created_at
       } as any;
@@ -122,11 +140,11 @@ serve(async (req) => {
     // Apply sorting
     let sorted = [...marketsWithPrices];
     switch (sort) {
-      case 'trending': // highest recent activity (proxy: volume)
-        sorted.sort((a, b) => (b.volume || 0) - (a.volume || 0));
+      case 'trending': // Polymarket-style: recent activity with time decay
+        sorted.sort((a, b) => (b.trendingScore || 0) - (a.trendingScore || 0));
         break;
-      case 'popular': // most open interest
-        sorted.sort((a, b) => (b.oi || 0) - (a.oi || 0));
+      case 'popular': // most volume overall
+        sorted.sort((a, b) => (b.volume || 0) - (a.volume || 0));
         break;
       case 'ending': // soonest to end
         sorted.sort((a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime());
