@@ -105,38 +105,40 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
       </h3>
 
       {/* Outcomes section */}
-      <div style={{display:"flex",gap:"8px",marginBottom:"8px",alignItems:"center"}}>
+      <div style={{display:"flex",gap:"8px",marginBottom:"8px",alignItems:"center",justifyContent:"center"}}>
         <span style={{
           display:"inline-flex",
           alignItems:"center",
+          justifyContent:"center",
           gap:"6px",
-          padding:"6px 10px",
-          fontSize:"12px",
-          fontWeight:600,
-          color:"var(--pp-positive)",
-          background:"var(--pp-positive-light)",
-          border:"1px solid var(--pp-positive-glow)",
-          borderRadius:9999,
+          padding:"10px 16px",
+          fontSize:"14px",
+          fontWeight:700,
+          color:"#fff",
+          background:"var(--pp-positive)",
+          border:"2px solid var(--pp-positive)",
+          borderRadius:6,
           whiteSpace:"nowrap",
           transition:"all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
-          animation:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
+          boxShadow:"0 2px 8px var(--pp-positive-glow)"
         }}>
           {yesPct}% Yes
         </span>
         <span style={{
           display:"inline-flex",
           alignItems:"center",
+          justifyContent:"center",
           gap:"6px",
-          padding:"6px 10px",
-          fontSize:"12px",
-          fontWeight:600,
-          color:"var(--pp-negative)",
-          background:"var(--pp-negative-light)",
-          border:"1px solid var(--pp-negative-glow)",
-          borderRadius:9999,
+          padding:"10px 16px",
+          fontSize:"14px",
+          fontWeight:700,
+          color:"#fff",
+          background:"var(--pp-negative)",
+          border:"2px solid var(--pp-negative)",
+          borderRadius:6,
           whiteSpace:"nowrap",
           transition:"all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
-          animation:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
+          boxShadow:"0 2px 8px var(--pp-negative-glow)"
         }}>
           {noPct}% No
         </span>
