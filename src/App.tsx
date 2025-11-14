@@ -1,5 +1,9 @@
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
-import NavbarFooter from "./components/NavbarFooter";
+import { Outlet } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import MobileNav from "./components/MobileNav";
+import BackToTop from "./components/BackToTop";
+import PageTransition from "./components/PageTransition";
 import Home from "./pages/Home";
 import MarketDetail from "./pages/MarketDetail";
 import Portfolio from "./pages/Portfolio";
@@ -12,10 +16,23 @@ import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 
+function Layout() {
+  return (
+    <>
+      <Navbar />
+      <PageTransition>
+        <Outlet />
+      </PageTransition>
+      <MobileNav />
+      <BackToTop />
+    </>
+  );
+}
+
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <NavbarFooter />,
+    element: <Layout />,
     children: [
       {
         index: true,
