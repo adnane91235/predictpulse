@@ -115,7 +115,7 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="markets" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-5 h-20 lg:w-auto lg:inline-grid bg-background border-2 p-2 gap-2">
+          <TabsList className="grid w-full grid-cols-5 h-20 bg-background border-2 p-2 gap-2">
             <TabsTrigger value="overview" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <BarChart3 size={24} />
               <span className="hidden sm:inline">Overview</span>
