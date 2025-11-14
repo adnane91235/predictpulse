@@ -1,15 +1,14 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Flame, Search, Trophy, User } from "lucide-react";
+import { Home, TrendingUp, Wallet, Trophy } from "lucide-react";
 
 export default function BottomNav() {
   const location = useLocation();
   
   const navItems = [
-    { to: "/", icon: Home, label: "Home" },
-    { to: "/trending", icon: Flame, label: "Trending" },
+    { to: "/", icon: Home, label: "Markets" },
+    { to: "/trending", icon: TrendingUp, label: "Trending" },
+    { to: "/portfolio", icon: Wallet, label: "Portfolio" },
     { to: "/leaderboard", icon: Trophy, label: "Leaderboard" },
-    { to: "/search", icon: Search, label: "Search" },
-    { to: "/profile/me", icon: User, label: "Profile" },
   ];
 
   const isActive = (path: string) => {
