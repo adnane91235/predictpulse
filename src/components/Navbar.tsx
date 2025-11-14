@@ -179,7 +179,7 @@ export default function Navbar() {
           <div style={{
             display: "flex",
             alignItems: "center",
-            gap: "8px"
+            gap: "12px"
           }}>
             {user ? (
               <>
@@ -190,13 +190,29 @@ export default function Navbar() {
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "6px",
-                      fontSize: "13px",
-                      fontWeight: 600
+                      gap: "8px",
+                      fontSize: "14px",
+                      fontWeight: 600,
+                      height: "40px",
+                      paddingLeft: "16px",
+                      paddingRight: "16px",
+                      borderRadius: "8px",
+                      border: "1px solid var(--pp-line)",
+                      background: "var(--pp-surface)",
+                      color: "var(--pp-text)",
+                      transition: "all 0.2s ease"
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = "var(--pp-primary)";
+                      e.currentTarget.style.background = "var(--pp-chip)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = "var(--pp-line)";
+                      e.currentTarget.style.background = "var(--pp-surface)";
                     }}
                   >
-                    <Wallet size={16} />
-                    <span className="hidden sm:inline">
+                    <Wallet size={18} />
+                    <span className="hidden sm:inline" style={{ fontWeight: 600 }}>
                       ${user.balanceUsd?.toFixed(2) || "0.00"}
                     </span>
                   </Button>
@@ -208,10 +224,22 @@ export default function Navbar() {
                       variant="ghost"
                       size="sm"
                       style={{
-                        width: "36px",
-                        height: "36px",
+                        width: "40px",
+                        height: "40px",
                         padding: 0,
-                        borderRadius: "50%"
+                        borderRadius: "50%",
+                        border: "2px solid var(--pp-line)",
+                        background: "var(--pp-chip)",
+                        color: "var(--pp-text)",
+                        transition: "all 0.2s ease"
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = "var(--pp-primary)";
+                        e.currentTarget.style.background = "var(--pp-primary-ink)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = "var(--pp-line)";
+                        e.currentTarget.style.background = "var(--pp-chip)";
                       }}
                     >
                       <User size={18} />
@@ -246,12 +274,35 @@ export default function Navbar() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "6px",
+                  gap: "8px",
                   fontSize: "14px",
-                  fontWeight: 600
+                  fontWeight: 600,
+                  height: "40px",
+                  paddingLeft: "20px",
+                  paddingRight: "20px",
+                  borderRadius: "8px",
+                  background: "var(--pp-primary)",
+                  color: "#fff",
+                  border: "none",
+                  boxShadow: "0 2px 8px var(--pp-primary-glow)",
+                  transition: "all 0.2s ease"
+                }}
+                onMouseEnter={(e) => {
+                  if (!isConnecting) {
+                    e.currentTarget.style.background = "var(--pp-primary-hover)";
+                    e.currentTarget.style.transform = "translateY(-1px)";
+                    e.currentTarget.style.boxShadow = "0 4px 12px var(--pp-primary-glow)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isConnecting) {
+                    e.currentTarget.style.background = "var(--pp-primary)";
+                    e.currentTarget.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "0 2px 8px var(--pp-primary-glow)";
+                  }
                 }}
               >
-                <Wallet size={16} />
+                <Wallet size={18} />
                 <span>{isConnecting ? "Connecting..." : "Connect Wallet"}</span>
               </Button>
             )}
@@ -264,9 +315,22 @@ export default function Navbar() {
                   size="sm"
                   className="lg:hidden"
                   style={{
-                    width: "36px",
-                    height: "36px",
-                    padding: 0
+                    width: "40px",
+                    height: "40px",
+                    padding: 0,
+                    borderRadius: "8px",
+                    border: "1px solid var(--pp-line)",
+                    background: "var(--pp-surface)",
+                    color: "var(--pp-text)",
+                    transition: "all 0.2s ease"
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = "var(--pp-primary)";
+                    e.currentTarget.style.background = "var(--pp-chip)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = "var(--pp-line)";
+                    e.currentTarget.style.background = "var(--pp-surface)";
                   }}
                 >
                   <Menu size={20} />
