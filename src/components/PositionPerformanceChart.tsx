@@ -1,6 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { BarChart3 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import DateRangeFilter, { DateRange } from "./DateRangeFilter";
+import { useState } from "react";
 
 interface Position {
   marketId: string;
@@ -15,10 +17,17 @@ interface PositionPerformanceChartProps {
 }
 
 export default function PositionPerformanceChart({ positions }: PositionPerformanceChartProps) {
-  // Get top 8 positions by absolute P&L value
+  const [dateRange, setDateRange] = useState<DateRange>("30d");
+
+  const getTopPositionsCount = () => {
+    const countMap = { "7d": 5, "30d": 8, "90d": 10, "all": 12 } as const;
+    return countMap[dateRange];
+  };
+
+  // Get top positions by absolute P&L value (count varies by date range)
   const chartData = positions
     .sort((a, b) => Math.abs(b.unrealizedPnlUsd) - Math.abs(a.unrealizedPnlUsd))
-    .slice(0, 8)
+    .slice(0, getTopPositionsCount())
     .map(p => ({
       market: p.market?.title?.slice(0, 30) + (p.market?.title?.length > 30 ? '...' : '') || `Market #${p.marketId.slice(0, 8)}`,
       pnl: p.unrealizedPnlUsd,
@@ -30,18 +39,28 @@ export default function PositionPerformanceChart({ positions }: PositionPerforma
 
   return (
     <Card style={{ padding: 24, background: "var(--pp-card)", border: "1px solid var(--pp-line)" }}>
-      <h2 style={{ 
-        margin: "0 0 20px 0", 
-        fontSize: 20, 
-        fontWeight: 700,
-        color: "var(--pp-text)",
-        display: "flex",
-        alignItems: "center",
-        gap: 8
+      <div style={{ 
+        display: "flex", 
+        justifyContent: "space-between", 
+        alignItems: "center", 
+        marginBottom: 20,
+        flexWrap: "wrap",
+        gap: 12
       }}>
-        <BarChart3 size={20} />
-        Top Positions by Performance
-      </h2>
+        <h2 style={{ 
+          margin: 0, 
+          fontSize: 20, 
+          fontWeight: 700,
+          color: "var(--pp-text)",
+          display: "flex",
+          alignItems: "center",
+          gap: 8
+        }}>
+          <BarChart3 size={20} />
+          Top Positions by Performance
+        </h2>
+        <DateRangeFilter selected={dateRange} onChange={setDateRange} />
+      </div>
       
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={chartData} layout="horizontal">

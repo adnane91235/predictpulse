@@ -1,6 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { TrendingUp } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { subDays, isAfter } from "date-fns";
+import DateRangeFilter, { DateRange } from "./DateRangeFilter";
+import { useState } from "react";
 
 interface Trade {
   created_at: string;
@@ -13,8 +16,21 @@ interface PortfolioPnLChartProps {
 }
 
 export default function PortfolioPnLChart({ trades }: PortfolioPnLChartProps) {
+  const [dateRange, setDateRange] = useState<DateRange>("30d");
+
+  const getFilteredTrades = () => {
+    if (dateRange === "all") return trades;
+    
+    const daysMap = { "7d": 7, "30d": 30, "90d": 90 } as const;
+    const cutoffDate = subDays(new Date(), daysMap[dateRange]);
+    
+    return trades.filter(trade => isAfter(new Date(trade.created_at), cutoffDate));
+  };
+
+  const filteredTrades = getFilteredTrades();
+
   // Aggregate trades by date to show cumulative P&L
-  const chartData = trades
+  const chartData = filteredTrades
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
     .reduce((acc, trade) => {
       const date = new Date(trade.created_at).toLocaleDateString('en-US', { 
@@ -39,18 +55,28 @@ export default function PortfolioPnLChart({ trades }: PortfolioPnLChartProps) {
 
   return (
     <Card style={{ padding: 24, background: "var(--pp-card)", border: "1px solid var(--pp-line)" }}>
-      <h2 style={{ 
-        margin: "0 0 20px 0", 
-        fontSize: 20, 
-        fontWeight: 700,
-        color: "var(--pp-text)",
-        display: "flex",
-        alignItems: "center",
-        gap: 8
+      <div style={{ 
+        display: "flex", 
+        justifyContent: "space-between", 
+        alignItems: "center", 
+        marginBottom: 20,
+        flexWrap: "wrap",
+        gap: 12
       }}>
-        <TrendingUp size={20} />
-        P&L Over Time
-      </h2>
+        <h2 style={{ 
+          margin: 0, 
+          fontSize: 20, 
+          fontWeight: 700,
+          color: "var(--pp-text)",
+          display: "flex",
+          alignItems: "center",
+          gap: 8
+        }}>
+          <TrendingUp size={20} />
+          P&L Over Time
+        </h2>
+        <DateRangeFilter selected={dateRange} onChange={setDateRange} />
+      </div>
       
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={chartData}>
