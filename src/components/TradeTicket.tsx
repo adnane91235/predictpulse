@@ -11,7 +11,7 @@ interface TradeTicketProps {
 
 export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Market' }: TradeTicketProps){
   const { user, accessToken, connectWallet } = useAuth();
-  const [side,setSide]=React.useState<"YES"|"NO">("YES");
+  const [selectedOutcome, setSelectedOutcome] = React.useState<string>("YES");
   const [amt,setAmt]=React.useState("");
   const [quote, setQuote] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(false);
@@ -27,7 +27,7 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
     const timer = setTimeout(async () => {
       try {
         setLoading(true);
-        const q = await getTradeQuote(marketId, `BUY_${side}` as any, parseFloat(amt));
+        const q = await getTradeQuote(marketId, selectedOutcome, 'BUY', parseFloat(amt));
         setQuote(q);
       } catch (error) {
         console.error('Quote error:', error);
@@ -37,7 +37,7 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [amt, side, marketId]);
+  }, [amt, selectedOutcome, marketId]);
 
   const buy = async () => {
     if (!user || !accessToken) {
@@ -52,7 +52,8 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
       setExecuting(true);
       const result = await executeTrade(
         marketId,
-        `BUY_${side}` as any,
+        selectedOutcome,
+        'BUY',
         parseFloat(amt),
         user.id,
         accessToken
