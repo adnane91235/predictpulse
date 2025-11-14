@@ -37,6 +37,7 @@ export default function Navbar() {
 
   const navLinks = [
     { to: "/", icon: Home, label: "Markets" },
+    { to: "/trending", icon: TrendingUp, label: "Trending" },
     { to: "/leaderboard", icon: Trophy, label: "Leaderboard" },
     { to: "/about", icon: Info, label: "About" },
   ];
