@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { TrendingUp } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Brush } from "recharts";
 import { subDays, isAfter } from "date-fns";
 import DateRangeFilter, { DateRange } from "./DateRangeFilter";
 import PnLChartTooltip from "./PnLChartTooltip";
@@ -90,7 +90,7 @@ export default function PortfolioPnLChart({ trades }: PortfolioPnLChartProps) {
         <DateRangeFilter selected={dateRange} onChange={setDateRange} />
       </div>
       
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={350}>
         <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--pp-line)" />
           <XAxis 
@@ -110,6 +110,14 @@ export default function PortfolioPnLChart({ trades }: PortfolioPnLChartProps) {
             stroke="var(--pp-primary)" 
             strokeWidth={2}
             dot={{ fill: "var(--pp-primary)", r: 4 }}
+          />
+          <Brush 
+            dataKey="date"
+            height={30}
+            stroke="var(--pp-primary)"
+            fill="var(--pp-surface-elevated)"
+            travellerWidth={10}
+            style={{ fontSize: 10 }}
           />
         </LineChart>
       </ResponsiveContainer>
