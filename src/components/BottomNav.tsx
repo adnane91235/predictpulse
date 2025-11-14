@@ -18,18 +18,21 @@ export default function BottomNav() {
   };
 
   return (
-    <nav style={{
-      position: "fixed",
-      bottom: 0,
-      left: 0,
-      right: 0,
-      zIndex: 100,
-      background: "var(--pp-surface)",
-      borderTop: "1px solid var(--pp-line)",
-      boxShadow: "0 -2px 12px rgba(0,0,0,0.08)",
-      padding: "8px 0",
-      paddingBottom: "max(8px, env(safe-area-inset-bottom))"
-    }}>
+    <nav 
+      className="mobile-only-nav"
+      style={{
+        position: "fixed",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 100,
+        background: "var(--pp-surface)",
+        borderTop: "1px solid var(--pp-line)",
+        boxShadow: "0 -2px 12px rgba(0,0,0,0.08)",
+        padding: "8px 0",
+        paddingBottom: "max(8px, env(safe-area-inset-bottom))"
+      }}
+    >
       <div style={{
         display: "flex",
         justifyContent: "space-around",

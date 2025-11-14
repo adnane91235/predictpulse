@@ -83,6 +83,21 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
   }
 }
 
+/* Mobile-only navigation */
+.mobile-only-nav {
+  display: block;
+}
+
+@media (min-width: 769px) {
+  .mobile-only-nav {
+    display: none !important;
+  }
+  
+  .layout-wrapper {
+    padding-bottom: 0 !important;
+  }
+}
+
 .section{padding:var(--pp-space-5) 0}
 
 @media (max-width: 768px) {
