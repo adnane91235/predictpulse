@@ -227,4 +227,35 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
     grid-template-columns: 1fr !important;
     gap: 12px !important;
   }
+  
+  /* Category filter buttons - mobile */
+  .category-scroll {
+    gap: 8px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  
+  .category-sort-link {
+    font-size: 10px !important;
+    padding: 2px 0 !important;
+    gap: 3px !important;
+    line-height: 14px !important;
+  }
+  
+  .category-sort-link .category-icon {
+    width: 12px !important;
+    height: 12px !important;
+  }
+  
+  .category-filter-btn {
+    font-size: 9px !important;
+    padding: 3px 6px !important;
+    gap: 3px !important;
+    line-height: 14px !important;
+  }
+  
+  .category-divider {
+    height: 14px !important;
+    margin: 0 2px !important;
+  }
 }

@@ -268,6 +268,7 @@ export default function NavbarFooter(){
         <div className="container category-scroll animate-fade-in" style={{display:"flex",gap:24,paddingTop:12,paddingBottom:12,overflowX:"auto",alignItems:"center",scrollBehavior:"smooth"}}>
           <Link
             to={`/?sort=trending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
+            className="category-sort-link"
             style={{
               fontSize:"14px",
               fontWeight:activeSort==="trending"?600:500,
@@ -282,11 +283,12 @@ export default function NavbarFooter(){
               transition:"all 0.2s ease-out"
             }}
           >
-            <TrendingUp size={16} />
+            <TrendingUp size={16} className="category-icon" />
             Trending
           </Link>
           <Link
             to={`/?sort=ending${activeFilter !== "All" ? `&category=${activeFilter}` : ""}`}
+            className="category-sort-link"
             style={{
               fontSize:"14px",
               fontWeight:activeSort==="ending"?600:500,
@@ -301,13 +303,13 @@ export default function NavbarFooter(){
               transition:"all 0.2s ease-out"
             }}
           >
-            <Clock size={16} />
+            <Clock size={16} className="category-icon" />
             Ending Soon
           </Link>
-          <div style={{width:"1px",height:"20px",background:"var(--pp-line)",margin:"0 4px"}}></div>
+          <div className="category-divider" style={{width:"1px",height:"20px",background:"var(--pp-line)",margin:"0 4px"}}></div>
           <Link
             to={`/?sort=${activeSort}`}
-            className="hover-scale"
+            className="hover-scale category-filter-btn"
             style={{
               fontSize:"14px",
               fontWeight:activeFilter==="All"?600:500,
@@ -330,7 +332,7 @@ export default function NavbarFooter(){
             <Link 
               key={cat.category}
               to={`/?category=${cat.category}&sort=${activeSort}`}
-              className="hover-scale"
+              className="hover-scale category-filter-btn"
               style={{
                 fontSize:"14px",
                 fontWeight:activeFilter===cat.category?600:500,
