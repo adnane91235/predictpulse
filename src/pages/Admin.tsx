@@ -18,6 +18,8 @@ import {
   BarChart3
 } from "lucide-react";
 import { UsersTable } from "@/components/admin/UsersTable";
+import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
+import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
 
 export default function Admin() {
   const [markets, setMarkets] = React.useState<any[]>([]);
@@ -355,7 +357,7 @@ export default function Admin() {
           {/* Finance Tab */}
           <TabsContent value="finance" className="space-y-6">
             <Card className="p-6">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-blue-500/10 rounded-lg">
                   <DollarSign className="text-blue-600" size={20} />
                 </div>
@@ -364,7 +366,20 @@ export default function Admin() {
                   <p className="text-sm text-muted-foreground">Track revenue, payouts, and platform earnings</p>
                 </div>
               </div>
-              <p className="text-muted-foreground">Financial analytics and audit logs coming soon...</p>
+              <FinanceDashboard />
+            </Card>
+            
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-2 bg-blue-500/10 rounded-lg">
+                  <DollarSign className="text-blue-600" size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">Audit Logs</h2>
+                  <p className="text-sm text-muted-foreground">View detailed system activity and admin actions</p>
+                </div>
+              </div>
+              <AuditLogsViewer />
             </Card>
           </TabsContent>
 
