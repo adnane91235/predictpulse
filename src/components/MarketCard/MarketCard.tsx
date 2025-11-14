@@ -13,6 +13,14 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
   const fallbackImage = p.slug ? getMarketImageMeta(p.slug, p.title) : p.image;
   const image = p.thumbnailUrl ? getOptimizedThumbnail(p.thumbnailUrl) : fallbackImage;
   const srcSet = p.thumbnailUrl ? getResponsiveThumbnailSrcSet(p.thumbnailUrl) : '';
+  const [imgSrc, setImgSrc] = React.useState(image);
+  const [imgSrcSet, setImgSrcSet] = React.useState(srcSet);
+
+  const handleImageError = () => {
+    // Fall back to static image if thumbnail fails to load
+    setImgSrc(fallbackImage);
+    setImgSrcSet('');
+  };
 
   return (
     <Link 
@@ -44,14 +52,15 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
     >
       {/* Header with image and category */}
       <div style={{display:"flex",gap:"12px",marginBottom:"12px"}}>
-        {image && (
+        {imgSrc && (
           <img 
-            src={image} 
-            srcSet={srcSet || undefined}
+            src={imgSrc} 
+            srcSet={imgSrcSet || undefined}
             sizes="(max-width: 640px) 48px, (max-width: 1024px) 48px, 48px"
             alt={`${p.title} thumbnail`}
             loading="lazy"
             decoding="async"
+            onError={handleImageError}
             style={{
               width:"48px",
               height:"48px",
