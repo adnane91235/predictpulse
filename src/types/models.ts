@@ -24,6 +24,8 @@ export type Market = {
   canonicalParams?: any;
   source?: string;
   sourceId?: string;
+  dimensionKey?: 'dateSlot' | 'team' | 'threshold' | null;
+  metadata?: any;
 };
 
 export type OrderRow = { price: number; size: number };

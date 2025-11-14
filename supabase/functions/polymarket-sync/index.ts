@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { canonicalizeMarket, areTitlesSimilar } from '../_shared/canonicalize.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -98,13 +99,22 @@ Deno.serve(async (req) => {
     
     console.log(`After filtering: ${polymarkets.length} active/future markets`);
 
-    // Get existing market slugs to avoid duplicates
+    // Get existing markets to check for parameterized markets
     const { data: existingMarkets } = await supabase
       .from('markets')
-      .select('slug, title');
+      .select('id, slug, title, canonical_topic, canonical_params, dimension_key');
     
     const existingSlugs = new Set(existingMarkets?.map(m => m.slug) || []);
     const existingTitles = new Set(existingMarkets?.map(m => m.title.toLowerCase()) || []);
+    
+    // Create a lookup for canonical markets
+    const canonicalMarketsMap = new Map<string, any>();
+    existingMarkets?.forEach(m => {
+      if (m.canonical_topic && m.canonical_params) {
+        const key = `${m.canonical_topic}::${JSON.stringify(m.canonical_params)}`;
+        canonicalMarketsMap.set(key, m);
+      }
+    });
 
     let imported = 0;
     let skipped = 0;
@@ -120,20 +130,10 @@ Deno.serve(async (req) => {
       }
       
       const slug = poly.slug || createSlug(title);
-      if (existingSlugs.has(slug)) {
-        // Update order for existing markets
-        await supabase
-          .from('markets')
-          .update({ polymarket_order: i })
-          .eq('slug', slug);
-        skipped++;
-        continue;
-      }
-      
       const endDateStr = poly.endDate || poly.end_date_iso || poly.endDateIso;
       const endsAt = new Date(endDateStr);
       
-      // Determine category: prefer title analysis, then tags/category
+      // Determine category
       const titleCategory = mapCategory(title);
       let metaCategory: string | undefined = undefined;
       if (poly.tags && Array.isArray(poly.tags) && poly.tags.length > 0) {
@@ -142,81 +142,163 @@ Deno.serve(async (req) => {
         metaCategory = mapCategory(poly.category);
       }
       const category = titleCategory !== 'ECONOMY' ? titleCategory : (metaCategory || 'ECONOMY');
-
-      try {
-        // Insert market with Polymarket order
-        const { data: market, error: marketError } = await supabase
-          .from('markets')
-          .insert({
-            slug,
-            title,
-            description: poly.description || `Imported from Polymarket: ${title}`,
-            category,
-            ends_at: endsAt.toISOString(),
-            status: 'open',
-            b: 500, // LMSR liquidity parameter
-            polymarket_order: i // Store Polymarket's order
-          })
-          .select()
+      
+      // Try to canonicalize the market
+      const canonicalized = canonicalizeMarket(title, slug);
+      
+      if (canonicalized) {
+        // This market can be parameterized
+        console.log(`Canonicalizing market: ${title} -> ${canonicalized.canonicalTopic}:${canonicalized.outcomeKey}`);
+        
+        const canonicalKey = `${canonicalized.canonicalTopic}::${JSON.stringify(canonicalized.canonicalParams)}`;
+        let market = canonicalMarketsMap.get(canonicalKey);
+        
+        if (!market) {
+          // Create new parameterized market
+          const { data: newMarket, error: marketError } = await supabase
+            .from('markets')
+            .insert({
+              slug: createSlug(canonicalized.displayTitle),
+              title: canonicalized.displayTitle,
+              description: `Parameterized market: ${canonicalized.displayTitle}`,
+              category,
+              ends_at: endsAt.toISOString(),
+              status: 'open',
+              b: 500,
+              canonical_topic: canonicalized.canonicalTopic,
+              canonical_params: canonicalized.canonicalParams,
+              dimension_key: canonicalized.dimensionKey,
+              metadata: { sourceTitle: title },
+              polymarket_order: i
+            })
+            .select()
+            .single();
+          
+          if (marketError) {
+            console.error(`Failed to create canonical market:`, marketError);
+            skipped++;
+            continue;
+          }
+          
+          market = newMarket;
+          canonicalMarketsMap.set(canonicalKey, market);
+          console.log(`✅ Created canonical market: ${market.title}`);
+        }
+        
+        // Check if outcome already exists
+        const { data: existingOutcome } = await supabase
+          .from('outcomes')
+          .select('id')
+          .eq('market_id', market.id)
+          .eq('key', canonicalized.outcomeKey)
           .single();
-
-        if (marketError) {
-          console.error(`Failed to insert market ${slug}:`, marketError);
+        
+        if (!existingOutcome) {
+          // Add this outcome to the market
+          const { error: outcomeError } = await supabase
+            .from('outcomes')
+            .insert({
+              market_id: market.id,
+              key: canonicalized.outcomeKey,
+              label: canonicalized.outcomeLabel,
+              shares: 0
+            });
+          
+          if (outcomeError) {
+            console.error(`Failed to add outcome ${canonicalized.outcomeKey}:`, outcomeError);
+          } else {
+            console.log(`✅ Added outcome: ${canonicalized.outcomeLabel} to ${market.title}`);
+            imported++;
+          }
+        } else {
+          skipped++;
+        }
+        
+      } else {
+        // Traditional binary market (no parameterization detected)
+        if (existingSlugs.has(slug)) {
+          // Update order for existing markets
+          await supabase
+            .from('markets')
+            .update({ polymarket_order: i })
+            .eq('slug', slug);
           skipped++;
           continue;
         }
 
-        // Insert outcomes (YES/NO)
-        const { error: outcomesError } = await supabase
-          .from('outcomes')
-          .insert([
-            { market_id: market.id, key: 'YES', shares: 0 },
-            { market_id: market.id, key: 'NO', shares: 0 }
-          ]);
-
-        if (outcomesError) {
-          console.error(`Failed to insert outcomes for ${slug}:`, outcomesError);
-        }
-
-        // Auto-generate thumbnail using AI
         try {
-          console.log(`Generating AI thumbnail for: ${title}`);
-          const thumbResponse = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/generate-thumbnail`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`
-            },
-            body: JSON.stringify({
-              marketId: market.id,
-              title: title,
-              category: category
+          // Insert traditional binary market
+          const { data: market, error: marketError } = await supabase
+            .from('markets')
+            .insert({
+              slug,
+              title,
+              description: poly.description || `Imported from Polymarket: ${title}`,
+              category,
+              ends_at: endsAt.toISOString(),
+              status: 'open',
+              b: 500,
+              polymarket_order: i
             })
-          });
-          
-          if (thumbResponse.ok) {
-            console.log(`✅ Generated thumbnail for: ${title}`);
-          } else {
-            const errorText = await thumbResponse.text();
-            console.warn(`⚠️ Thumbnail generation skipped for ${title}: ${errorText}`);
+            .select()
+            .single();
+
+          if (marketError) {
+            console.error(`Failed to insert market ${slug}:`, marketError);
+            skipped++;
+            continue;
           }
-        } catch (thumbError) {
-          console.warn(`⚠️ Thumbnail generation failed for ${title}:`, thumbError);
-          // Don't fail the market import if thumbnail fails
+
+          // Insert outcomes (YES/NO)
+          const { error: outcomesError } = await supabase
+            .from('outcomes')
+            .insert([
+              { market_id: market.id, key: 'YES', label: 'Yes', shares: 0 },
+              { market_id: market.id, key: 'NO', label: 'No', shares: 0 }
+            ]);
+
+          if (outcomesError) {
+            console.error(`Failed to insert outcomes for ${slug}:`, outcomesError);
+          }
+
+          // Auto-generate thumbnail using AI
+          try {
+            console.log(`Generating AI thumbnail for: ${title}`);
+            const thumbResponse = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/generate-thumbnail`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`
+              },
+              body: JSON.stringify({
+                marketId: market.id,
+                title: title,
+                category: category
+              })
+            });
+            
+            if (thumbResponse.ok) {
+              console.log(`✅ Generated thumbnail for: ${title}`);
+            } else {
+              const errorText = await thumbResponse.text();
+              console.warn(`⚠️ Thumbnail generation skipped for ${title}: ${errorText}`);
+            }
+          } catch (thumbError) {
+            console.warn(`⚠️ Thumbnail generation failed for ${title}:`, thumbError);
+            // Don't fail the market import if thumbnail fails
+          }
+
+          imported++;
+          existingSlugs.add(slug);
+          existingTitles.add(title.toLowerCase());
+
+          console.log(`✅ Imported: ${title}`);
+
+        } catch (err) {
+          console.error(`Error processing market ${title}:`, err);
+          skipped++;
         }
-
-        imported++;
-        existingSlugs.add(slug);
-        existingTitles.add(title.toLowerCase());
-
-        console.log(`✅ Imported: ${title}`);
-
-      } catch (err) {
-        console.error(`Error processing market ${title}:`, err);
-        skipped++;
       }
-
-      // No limit - import all markets
     }
 
     return new Response(
