@@ -5,6 +5,7 @@ interface User {
   walletAddress: string;
   username: string;
   balanceUsd: number;
+  avatarUrl?: string;
 }
 
 interface AuthContextType {
