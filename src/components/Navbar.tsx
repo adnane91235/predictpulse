@@ -1,0 +1,289 @@
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuLabel, 
+  DropdownMenuSeparator, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import { 
+  Home, 
+  TrendingUp, 
+  Search, 
+  Trophy, 
+  Wallet, 
+  User, 
+  LogOut,
+  Menu,
+  Info
+} from "lucide-react";
+import logo from "@/assets/logo.png";
+import { useState } from "react";
+
+export default function Navbar() {
+  const nav = useNavigate();
+  const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      nav(`/search?q=${encodeURIComponent(searchQuery)}`);
+    }
+  };
+
+  const navLinks = [
+    { to: "/", icon: Home, label: "Markets" },
+    { to: "/leaderboard", icon: Trophy, label: "Leaderboard" },
+    { to: "/about", icon: Info, label: "About" },
+  ];
+
+  return (
+    <nav style={{
+      position: "sticky",
+      top: 0,
+      zIndex: 100,
+      background: "var(--pp-surface)",
+      borderBottom: "1px solid var(--pp-line)",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
+    }}>
+      <div className="container mx-auto px-4">
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          height: "64px",
+          gap: "16px"
+        }}>
+          {/* Logo */}
+          <Link 
+            to="/" 
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontFamily: "Inter Tight",
+              fontWeight: 800,
+              fontSize: "20px",
+              letterSpacing: "-0.02em",
+              color: "var(--pp-text)",
+              textDecoration: "none"
+            }}
+          >
+            <img 
+              src={logo} 
+              alt="PredictPlus" 
+              style={{
+                width: "36px",
+                height: "36px",
+                objectFit: "contain"
+              }} 
+            />
+            <span className="hidden sm:inline">PredictPlus</span>
+          </Link>
+
+          {/* Search Bar */}
+          <form 
+            onSubmit={handleSearch}
+            style={{
+              flex: 1,
+              maxWidth: "500px",
+              display: "none"
+            }}
+            className="md:block"
+          >
+            <div style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center"
+            }}>
+              <Search 
+                size={18} 
+                style={{
+                  position: "absolute",
+                  left: "12px",
+                  color: "var(--pp-text-secondary)"
+                }} 
+              />
+              <input
+                type="text"
+                placeholder="Search markets..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{
+                  width: "100%",
+                  height: "40px",
+                  paddingLeft: "40px",
+                  paddingRight: "12px",
+                  fontSize: "14px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--pp-line)",
+                  background: "var(--pp-chip)",
+                  color: "var(--pp-text)",
+                  outline: "none",
+                  transition: "all 0.2s ease"
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = "var(--pp-primary)";
+                  e.currentTarget.style.background = "var(--pp-surface)";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "var(--pp-line)";
+                  e.currentTarget.style.background = "var(--pp-chip)";
+                }}
+              />
+            </div>
+          </form>
+
+          {/* Desktop Navigation Links */}
+          <div style={{
+            display: "none",
+            gap: "8px",
+            alignItems: "center"
+          }} className="lg:flex">
+            {navLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 12px",
+                  fontSize: "14px",
+                  fontWeight: 500,
+                  color: "var(--pp-text-secondary)",
+                  textDecoration: "none",
+                  borderRadius: "6px",
+                  transition: "all 0.2s ease"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "var(--pp-chip)";
+                  e.currentTarget.style.color = "var(--pp-text)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "transparent";
+                  e.currentTarget.style.color = "var(--pp-text-secondary)";
+                }}
+              >
+                <link.icon size={16} />
+                <span>{link.label}</span>
+              </Link>
+            ))}
+          </div>
+
+          {/* Wallet / User Menu */}
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px"
+          }}>
+            {user ? (
+              <>
+                <Link to="/portfolio">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      fontSize: "13px",
+                      fontWeight: 600
+                    }}
+                  >
+                    <Wallet size={16} />
+                    <span className="hidden sm:inline">
+                      ${user.balanceUsd?.toFixed(2) || "0.00"}
+                    </span>
+                  </Button>
+                </Link>
+                
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      style={{
+                        width: "36px",
+                        height: "36px",
+                        padding: 0,
+                        borderRadius: "50%"
+                      }}
+                    >
+                      <User size={18} />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>
+                      {user.username || "User"}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => nav("/portfolio")}>
+                      <TrendingUp size={16} style={{ marginRight: "8px" }} />
+                      Portfolio
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => nav(`/profile/${user.username}`)}>
+                      <User size={16} style={{ marginRight: "8px" }} />
+                      Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={disconnectWallet}>
+                      <LogOut size={16} style={{ marginRight: "8px" }} />
+                      Disconnect
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <Button
+                onClick={() => connectWallet()}
+                disabled={isConnecting}
+                size="sm"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "14px",
+                  fontWeight: 600
+                }}
+              >
+                <Wallet size={16} />
+                <span>{isConnecting ? "Connecting..." : "Connect Wallet"}</span>
+              </Button>
+            )}
+
+            {/* Mobile Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="lg:hidden"
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    padding: 0
+                  }}
+                >
+                  <Menu size={20} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {navLinks.map((link) => (
+                  <DropdownMenuItem key={link.to} onClick={() => nav(link.to)}>
+                    <link.icon size={16} style={{ marginRight: "8px" }} />
+                    {link.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}

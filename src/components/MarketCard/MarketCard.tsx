@@ -22,6 +22,17 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
     setImgSrcSet('');
   };
 
+  // Calculate days until expiration
+  const daysUntilEnd = Math.ceil((new Date(p.endsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  const isEndingSoon = daysUntilEnd <= 7;
+  
+  // Format volume
+  const formatVolume = (vol: number) => {
+    if (vol >= 1000000) return `$${(vol / 1000000).toFixed(1)}M`;
+    if (vol >= 1000) return `$${(vol / 1000).toFixed(1)}K`;
+    return `$${vol.toFixed(0)}`;
+  };
+
   return (
     <Link 
       ref={elementRef as any}
@@ -139,8 +150,8 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
       {/* Meta info grid */}
       <div style={{
         display:"grid",
-        gridTemplateColumns:"1fr 1fr",
-        gap:"6px",
+        gridTemplateColumns:"repeat(2, 1fr)",
+        gap:"4px",
         fontSize:"10px",
         color:"var(--pp-text-secondary)"
       }}>
@@ -148,18 +159,33 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
           background:"var(--pp-chip)",
           padding:"4px 6px",
           borderRadius:"4px",
-          fontWeight:500
+          fontWeight:500,
+          display:"flex",
+          alignItems:"center",
+          gap:"3px"
         }}>
-          Vol: ${(p.volume / 1000).toFixed(1)}K
+          <span style={{fontSize:"8px"}}>📊</span>
+          {formatVolume(p.volume)}
+        </div>
+        <div style={{
+          background: isEndingSoon ? "rgba(239, 68, 68, 0.1)" : "var(--pp-chip)",
+          padding:"4px 6px",
+          borderRadius:"4px",
+          fontWeight:500,
+          textAlign:"right",
+          color: isEndingSoon ? "#ef4444" : "var(--pp-text-secondary)"
+        }}>
+          <span style={{fontSize:"8px"}}>⏱️</span> {daysUntilEnd}d left
         </div>
         <div style={{
           background:"var(--pp-chip)",
           padding:"4px 6px",
           borderRadius:"4px",
           fontWeight:500,
-          textAlign:"right"
+          gridColumn:"1 / -1",
+          textAlign:"center"
         }}>
-          {new Date(p.endsAt).toLocaleDateString('en-US', {month:'short',day:'numeric'})}
+          Ends: {new Date(p.endsAt).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'})}
         </div>
       </div>
     </Link>
