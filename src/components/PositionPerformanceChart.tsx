@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { BarChart3 } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Brush } from "recharts";
 import DateRangeFilter, { DateRange } from "./DateRangeFilter";
 import PositionChartTooltip from "./PositionChartTooltip";
 import { useState } from "react";
@@ -72,7 +72,7 @@ export default function PositionPerformanceChart({ positions }: PositionPerforma
         <DateRangeFilter selected={dateRange} onChange={setDateRange} />
       </div>
       
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={350}>
         <BarChart data={chartData} layout="horizontal">
           <CartesianGrid strokeDasharray="3 3" stroke="var(--pp-line)" />
           <XAxis 
@@ -97,6 +97,15 @@ export default function PositionPerformanceChart({ positions }: PositionPerforma
               />
             ))}
           </Bar>
+          <Brush 
+            dataKey="market"
+            height={30}
+            stroke="var(--pp-primary)"
+            fill="var(--pp-surface-elevated)"
+            travellerWidth={10}
+            startIndex={0}
+            endIndex={Math.min(chartData.length - 1, 5)}
+          />
         </BarChart>
       </ResponsiveContainer>
     </Card>
