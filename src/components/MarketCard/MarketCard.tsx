@@ -33,15 +33,15 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
         border:"1px solid var(--pp-line)",
         borderRadius:"12px",
         padding:"12px",
-        transition:`all 0.2s ease, opacity 0.5s ease ${delay}s, transform 0.5s ease ${delay}s`,
+        transition:`all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1) ${delay}s, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s`,
         cursor:"pointer",
         textDecoration:"none",
         opacity: isVisible ? 1 : 0,
-        transform: isVisible ? "translateY(0)" : "translateY(20px)",
+        transform: isVisible ? "translateY(0) scale(1)" : "translateY(30px) scale(0.95)",
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "translateY(-2px) scale(1.02)";
-        e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
+        e.currentTarget.style.transform = "translateY(-4px) scale(1.02)";
+        e.currentTarget.style.boxShadow = "0 12px 28px rgba(0,0,0,0.12)";
         e.currentTarget.style.borderColor = "var(--pp-primary)";
       }}
       onMouseLeave={(e) => {
@@ -118,6 +118,7 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
           border:"1px solid var(--pp-positive-glow)",
           borderRadius:9999,
           whiteSpace:"nowrap",
+          transition:"all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
           animation:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
         }}>
           {yesPct}% Yes
@@ -134,6 +135,7 @@ export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: s
           border:"1px solid var(--pp-negative-glow)",
           borderRadius:9999,
           whiteSpace:"nowrap",
+          transition:"all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
           animation:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
         }}>
           {noPct}% No
