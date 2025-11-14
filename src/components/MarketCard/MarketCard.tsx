@@ -8,7 +8,10 @@ import { getOptimizedThumbnail, getResponsiveThumbnailSrcSet } from "@/lib/image
 export default function MarketCard(p: Market & { slug?: string; thumbnailUrl?: string; index?: number }){
   const { elementRef, isVisible } = useFadeInOnScroll();
   const delay = (p.index || 0) * 0.05; // 50ms delay between each card
-  const yesPct = Math.round((p.yes || 0) * 100);
+  
+  // Get primary outcome price (YES or first outcome)
+  const primaryOutcome = p.outcomes?.find(o => o.key === 'YES') || p.outcomes?.[0];
+  const yesPct = primaryOutcome ? Math.round(primaryOutcome.price * 100) : 50;
   const noPct = Math.max(0, 100 - yesPct);
   const fallbackImage = p.slug ? getMarketImageMeta(p.slug, p.title) : p.image;
   const image = p.thumbnailUrl ? getOptimizedThumbnail(p.thumbnailUrl) : fallbackImage;

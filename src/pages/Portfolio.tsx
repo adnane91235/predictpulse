@@ -13,8 +13,8 @@ import PositionPerformanceChart from "@/components/PositionPerformanceChart";
 
 interface EnrichedPosition {
   marketId: string;
-  yesShares: number;
-  noShares: number;
+  outcomeKey: string;
+  shares: number;
   mtmUsd: number;
   unrealizedPnlUsd: number;
   market: {
@@ -53,7 +53,7 @@ export default function Portfolio() {
           }
         }).then(r => r.json())
       ]).then(([posData, tradesData]) => {
-        setPositions(posData as EnrichedPosition[]);
+        setPositions(posData);
         setTrades(tradesData);
       }).finally(() => setLoading(false));
     }

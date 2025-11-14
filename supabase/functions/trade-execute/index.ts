@@ -1,21 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { lmsrCost, lmsrPrices, quoteBuy, quoteSell } from "../_shared/lmsrMulti.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-// LMSR pricing functions (duplicate from quote for now)
-function lmsrCost(b: number, qYes: number, qNo: number): number {
-  return b * Math.log(Math.exp(qYes / b) + Math.exp(qNo / b));
-}
-
-function lmsrPriceYes(b: number, qYes: number, qNo: number): number {
-  const eY = Math.exp(qYes / b);
-  const eN = Math.exp(qNo / b);
-  return eY / (eY + eN);
-}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -37,9 +27,9 @@ serve(async (req) => {
     }
 
     // For now, expect userId in body (in production, extract from JWT)
-    const { marketId, side, shares, userId } = await req.json();
+    const { marketId, outcomeKey, side, shares, userId } = await req.json();
 
-    if (!marketId || !side || !shares || shares <= 0 || !userId) {
+    if (!marketId || !outcomeKey || !side || !shares || shares <= 0 || !userId) {
       return new Response(
         JSON.stringify({ error: 'Invalid parameters' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -78,45 +68,62 @@ serve(async (req) => {
     const { data: outcomes } = await supabase
       .from('outcomes')
       .select('*')
-      .eq('market_id', marketId);
+      .eq('market_id', marketId)
+      .order('key');
 
-    const yesOutcome = outcomes?.find(o => o.key === 'YES');
-    const noOutcome = outcomes?.find(o => o.key === 'NO');
-
-    if (!yesOutcome || !noOutcome) {
+    if (!outcomes || outcomes.length === 0) {
       return new Response(
         JSON.stringify({ error: 'Invalid market' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    const qYes = parseFloat(yesOutcome.shares);
-    const qNo = parseFloat(noOutcome.shares);
+    const outcomeIndex = outcomes.findIndex(o => o.key === outcomeKey);
+    if (outcomeIndex === -1) {
+      return new Response(
+        JSON.stringify({ error: 'Outcome not found' }),
+        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const q = outcomes.map(o => parseFloat(o.shares));
     const b = parseFloat(market.b);
 
     // Calculate cost/refund
     let cost = 0;
-    let newQYes = qYes;
-    let newQNo = qNo;
-    let isBuy = side.startsWith('BUY_');
+    let pricesAfter: number[] = [];
+    let isBuy = side === 'BUY';
 
-    if (side === 'BUY_YES') {
-      newQYes += shares;
-    } else if (side === 'BUY_NO') {
-      newQNo += shares;
-    } else if (side === 'SELL_YES') {
-      newQYes -= shares;
-    } else if (side === 'SELL_NO') {
-      newQNo -= shares;
+    if (isBuy) {
+      const result = quoteBuy(b, q, outcomeIndex, shares);
+      cost = result.cost;
+      pricesAfter = result.pricesAfter;
+    } else {
+      // Check if user has enough shares to sell
+      const { data: position } = await supabase
+        .from('positions')
+        .select('shares')
+        .eq('user_id', userId)
+        .eq('market_id', marketId)
+        .eq('outcome_key', outcomeKey)
+        .single();
+
+      const userShares = position ? parseFloat(position.shares) : 0;
+      if (userShares < shares) {
+        return new Response(
+          JSON.stringify({ error: 'Insufficient shares' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const result = quoteSell(b, q, outcomeIndex, shares);
+      cost = -result.refund; // negative for refund
+      pricesAfter = result.pricesAfter;
     }
 
-    const before = lmsrCost(b, qYes, qNo);
-    const after = lmsrCost(b, newQYes, newQNo);
-    cost = isBuy ? (after - before) : (before - after);
+    const newPrice = pricesAfter[outcomeIndex];
 
-    const newPrice = lmsrPriceYes(b, newQYes, newQNo);
-
-    // Check balance for buys
+    // Check balance for buys or check shares for sells
     if (isBuy && parseFloat(user.balance_usd) < cost) {
       return new Response(
         JSON.stringify({ error: 'Insufficient balance' }),

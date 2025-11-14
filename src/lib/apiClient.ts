@@ -8,17 +8,18 @@ export interface Market {
   description: string;
   endsAt: string;
   status: string;
-  yes: number;
   volume: number;
   oi: number;
+  outcomes?: { key: string; label: string; price: number; shares: number; color?: string }[];
+  volumeChange24h?: number;
+  trendingScore?: number;
 }
 
 export interface TradeQuote {
   price: number;
   costUsd?: number;
   refundUsd?: number;
-  pYes: number;
-  pNo: number;
+  pricesAfter: number[];
 }
 
 export interface TradeResult {
@@ -30,10 +31,11 @@ export interface TradeResult {
 
 export interface Position {
   marketId: string;
-  yesShares: number;
-  noShares: number;
+  outcomeKey: string;
+  shares: number;
   mtmUsd: number;
   unrealizedPnlUsd: number;
+  market?: any;
 }
 
 export async function fetchMarkets(params?: {
@@ -62,12 +64,10 @@ export async function fetchMarketDetail(id: string): Promise<Market & { outcomes
   const market = markets.find(m => m.id === id);
   if (!market) throw new Error('Market not found');
   
+  // Market already has outcomes from the API
   return {
     ...market,
-    outcomes: [
-      { key: 'YES', shares: 0 },
-      { key: 'NO', shares: 0 }
-    ],
+    outcomes: market.outcomes || [],
     bids: [],
     asks: [],
   };
@@ -75,13 +75,14 @@ export async function fetchMarketDetail(id: string): Promise<Market & { outcomes
 
 export async function getTradeQuote(
   marketId: string,
-  side: 'BUY_YES' | 'BUY_NO' | 'SELL_YES' | 'SELL_NO',
+  outcomeKey: string,
+  side: 'BUY' | 'SELL',
   shares: number
 ): Promise<TradeQuote> {
   const res = await fetch(`${BASE_URL}/trade-quote`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ marketId, side, shares }),
+    body: JSON.stringify({ marketId, outcomeKey, side, shares }),
   });
   if (!res.ok) throw new Error('Failed to get quote');
   return res.json();
@@ -89,7 +90,8 @@ export async function getTradeQuote(
 
 export async function executeTrade(
   marketId: string,
-  side: 'BUY_YES' | 'BUY_NO' | 'SELL_YES' | 'SELL_NO',
+  outcomeKey: string,
+  side: 'BUY' | 'SELL',
   shares: number,
   userId: string,
   accessToken: string
@@ -100,7 +102,7 @@ export async function executeTrade(
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${accessToken}`,
     },
-    body: JSON.stringify({ marketId, side, shares, userId }),
+    body: JSON.stringify({ marketId, outcomeKey, side, shares, userId }),
   });
   if (!res.ok) {
     const error = await res.json();

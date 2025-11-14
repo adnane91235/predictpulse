@@ -22,6 +22,7 @@ export type Database = {
           p_high: number
           p_low: number
           p_open: number
+          ref_outcome_key: string | null
           t_open: string
         }
         Insert: {
@@ -31,6 +32,7 @@ export type Database = {
           p_high: number
           p_low: number
           p_open: number
+          ref_outcome_key?: string | null
           t_open: string
         }
         Update: {
@@ -40,6 +42,7 @@ export type Database = {
           p_high?: number
           p_low?: number
           p_open?: number
+          ref_outcome_key?: string | null
           t_open?: string
         }
         Relationships: [
@@ -164,6 +167,8 @@ export type Database = {
       markets: {
         Row: {
           b: number
+          canonical_params: Json | null
+          canonical_topic: string | null
           category: string
           created_at: string
           description: string
@@ -172,12 +177,16 @@ export type Database = {
           polymarket_order: number | null
           resolution: string | null
           slug: string
+          source: string | null
+          source_id: string | null
           status: string
           thumbnail_url: string | null
           title: string
         }
         Insert: {
           b?: number
+          canonical_params?: Json | null
+          canonical_topic?: string | null
           category: string
           created_at?: string
           description: string
@@ -186,12 +195,16 @@ export type Database = {
           polymarket_order?: number | null
           resolution?: string | null
           slug: string
+          source?: string | null
+          source_id?: string | null
           status?: string
           thumbnail_url?: string | null
           title: string
         }
         Update: {
           b?: number
+          canonical_params?: Json | null
+          canonical_topic?: string | null
           category?: string
           created_at?: string
           description?: string
@@ -200,6 +213,8 @@ export type Database = {
           polymarket_order?: number | null
           resolution?: string | null
           slug?: string
+          source?: string | null
+          source_id?: string | null
           status?: string
           thumbnail_url?: string | null
           title?: string
@@ -235,20 +250,26 @@ export type Database = {
       }
       outcomes: {
         Row: {
+          color: string | null
           id: string
           key: string
+          label: string
           market_id: string
           shares: number
         }
         Insert: {
+          color?: string | null
           id?: string
           key: string
+          label: string
           market_id: string
           shares?: number
         }
         Update: {
+          color?: string | null
           id?: string
           key?: string
+          label?: string
           market_id?: string
           shares?: number
         }
@@ -267,45 +288,30 @@ export type Database = {
           created_at: string
           id: string
           market_id: string
-          no_shares: number
+          outcome_key: string
+          shares: number
           updated_at: string
           user_id: string
-          yes_shares: number
         }
         Insert: {
           created_at?: string
           id?: string
           market_id: string
-          no_shares?: number
+          outcome_key: string
+          shares?: number
           updated_at?: string
           user_id: string
-          yes_shares?: number
         }
         Update: {
           created_at?: string
           id?: string
           market_id?: string
-          no_shares?: number
+          outcome_key?: string
+          shares?: number
           updated_at?: string
           user_id?: string
-          yes_shares?: number
         }
-        Relationships: [
-          {
-            foreignKeyName: "positions_market_id_fkey"
-            columns: ["market_id"]
-            isOneToOne: false
-            referencedRelation: "markets"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "positions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       sessions: {
         Row: {
@@ -351,6 +357,7 @@ export type Database = {
           created_at: string
           id: string
           market_id: string
+          outcome_key: string
           price: number
           shares: number
           side: string
@@ -361,6 +368,7 @@ export type Database = {
           created_at?: string
           id?: string
           market_id: string
+          outcome_key: string
           price: number
           shares: number
           side: string
@@ -371,6 +379,7 @@ export type Database = {
           created_at?: string
           id?: string
           market_id?: string
+          outcome_key?: string
           price?: number
           shares?: number
           side?: string
