@@ -7,9 +7,9 @@ import { useState } from "react";
 
 interface Position {
   marketId: string;
+  outcomeKey: string;
+  shares: number;
   unrealizedPnlUsd: number;
-  yesShares: number;
-  noShares: number;
   mtmUsd: number;
   market: {
     title: string;
@@ -33,7 +33,7 @@ export default function PositionPerformanceChart({ positions }: PositionPerforma
     .sort((a, b) => Math.abs(b.unrealizedPnlUsd) - Math.abs(a.unrealizedPnlUsd))
     .slice(0, getTopPositionsCount())
     .map(p => {
-      const shares = p.yesShares > 0 ? p.yesShares : p.noShares;
+      const shares = p.shares || 0;
       return {
         market: p.market?.title?.slice(0, 30) + (p.market?.title?.length > 30 ? '...' : '') || `Market #${p.marketId.slice(0, 8)}`,
         pnl: p.unrealizedPnlUsd,

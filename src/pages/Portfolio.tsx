@@ -53,7 +53,10 @@ export default function Portfolio() {
           }
         }).then(r => r.json())
       ]).then(([posData, tradesData]) => {
-        setPositions(posData);
+        setPositions(posData.map(p => ({
+          ...p,
+          market: p.market || { title: '', category: '', ends_at: '', status: '' }
+        })));
         setTrades(tradesData);
       }).finally(() => setLoading(false));
     }
@@ -248,8 +251,8 @@ export default function Portfolio() {
               </TableHeader>
               <TableBody>
                 {positions.map((p, i) => {
-                  const side = p.yesShares > 0 ? "YES" : "NO";
-                  const shares = p.yesShares > 0 ? p.yesShares : p.noShares;
+                  const outcomeDisplay = p.outcomeKey || "UNKNOWN";
+                  const shares = p.shares || 0;
                   const pnlPercent = ((p.unrealizedPnlUsd / (p.mtmUsd - p.unrealizedPnlUsd)) * 100).toFixed(1);
                   
                   return (
@@ -272,10 +275,10 @@ export default function Portfolio() {
                           borderRadius: 6,
                           fontSize: 12,
                           fontWeight: 600,
-                          background: side === "YES" ? "var(--pp-positive-light)" : "var(--pp-negative-light)",
-                          color: side === "YES" ? "var(--pp-positive)" : "var(--pp-negative)"
+                          background: outcomeDisplay === "YES" ? "var(--pp-positive-light)" : "var(--pp-negative-light)",
+                          color: outcomeDisplay === "YES" ? "var(--pp-positive)" : "var(--pp-negative)"
                         }}>
-                          {side}
+                          {outcomeDisplay}
                         </span>
                       </TableCell>
                       <TableCell className="text-right" style={{ fontWeight: 500 }}>
