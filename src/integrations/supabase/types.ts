@@ -346,6 +346,7 @@ export type Database = {
       }
       users: {
         Row: {
+          avatar_url: string | null
           balance_usd: number
           created_at: string
           id: string
@@ -355,6 +356,7 @@ export type Database = {
           wallet_chain: string
         }
         Insert: {
+          avatar_url?: string | null
           balance_usd?: number
           created_at?: string
           id?: string
@@ -364,6 +366,7 @@ export type Database = {
           wallet_chain?: string
         }
         Update: {
+          avatar_url?: string | null
           balance_usd?: number
           created_at?: string
           id?: string

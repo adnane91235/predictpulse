@@ -229,20 +229,42 @@ export default function Navbar() {
                         padding: 0,
                         borderRadius: "50%",
                         border: "2px solid var(--pp-line)",
-                        background: "var(--pp-chip)",
+                        background: user.avatarUrl ? "transparent" : "var(--pp-chip)",
                         color: "var(--pp-text)",
-                        transition: "all 0.2s ease"
+                        transition: "all 0.2s ease",
+                        overflow: "hidden"
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.borderColor = "var(--pp-primary)";
-                        e.currentTarget.style.background = "var(--pp-primary-ink)";
+                        if (!user.avatarUrl) {
+                          e.currentTarget.style.background = "var(--pp-primary-ink)";
+                        }
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.borderColor = "var(--pp-line)";
-                        e.currentTarget.style.background = "var(--pp-chip)";
+                        if (!user.avatarUrl) {
+                          e.currentTarget.style.background = "var(--pp-chip)";
+                        }
                       }}
                     >
-                      <User size={18} />
+                      {user.avatarUrl ? (
+                        <img 
+                          src={user.avatarUrl} 
+                          alt={user.username || "User avatar"}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover"
+                          }}
+                          onError={(e) => {
+                            // Fallback to icon if image fails to load
+                            e.currentTarget.style.display = "none";
+                            e.currentTarget.parentElement!.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+                          }}
+                        />
+                      ) : (
+                        <User size={18} />
+                      )}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
