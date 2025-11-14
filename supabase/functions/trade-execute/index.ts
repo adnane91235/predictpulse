@@ -163,16 +163,14 @@ serve(async (req) => {
       .update({ balance_usd: newBalance })
       .eq('id', userId);
 
-    // Update outcomes
+    // Update outcome shares
+    const newOutcomeShares = q.slice();
+    newOutcomeShares[outcomeIndex] += (isBuy ? shares : -shares);
+    
     await supabase
       .from('outcomes')
-      .update({ shares: newQYes })
-      .eq('id', yesOutcome.id);
-
-    await supabase
-      .from('outcomes')
-      .update({ shares: newQNo })
-      .eq('id', noOutcome.id);
+      .update({ shares: newOutcomeShares[outcomeIndex].toString() })
+      .eq('id', outcomes[outcomeIndex].id);
 
     // Create trade record
     const { data: trade } = await supabase
@@ -180,37 +178,33 @@ serve(async (req) => {
       .insert({
         user_id: userId,
         market_id: marketId,
+        outcome_key: outcomeKey,
         side,
-        price: newPrice,
-        shares,
-        cost_usd: cost,
+        price: newPrice.toString(),
+        shares: shares.toString(),
+        cost_usd: cost.toString(),
       })
       .select()
       .single();
 
-    // Update position
+    // Upsert position for this outcome
     const { data: existingPosition } = await supabase
       .from('positions')
       .select('*')
       .eq('user_id', userId)
       .eq('market_id', marketId)
-      .maybeSingle();
+      .eq('outcome_key', outcomeKey)
+      .single();
+
+    const sharesDelta = isBuy ? shares : -shares;
+    const newPositionShares = existingPosition 
+      ? (parseFloat(existingPosition.shares) + sharesDelta).toString()
+      : shares.toString();
 
     if (existingPosition) {
-      let newYesShares = parseFloat(existingPosition.yes_shares);
-      let newNoShares = parseFloat(existingPosition.no_shares);
-
-      if (side === 'BUY_YES') newYesShares += shares;
-      else if (side === 'BUY_NO') newNoShares += shares;
-      else if (side === 'SELL_YES') newYesShares -= shares;
-      else if (side === 'SELL_NO') newNoShares -= shares;
-
       await supabase
         .from('positions')
-        .update({
-          yes_shares: newYesShares,
-          no_shares: newNoShares,
-        })
+        .update({ shares: newPositionShares })
         .eq('id', existingPosition.id);
     } else {
       await supabase
@@ -218,8 +212,8 @@ serve(async (req) => {
         .insert({
           user_id: userId,
           market_id: marketId,
-          yes_shares: side === 'BUY_YES' ? shares : 0,
-          no_shares: side === 'BUY_NO' ? shares : 0,
+          outcome_key: outcomeKey,
+          shares: newPositionShares,
         });
     }
 

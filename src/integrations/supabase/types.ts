@@ -172,8 +172,10 @@ export type Database = {
           category: string
           created_at: string
           description: string
+          dimension_key: string | null
           ends_at: string
           id: string
+          metadata: Json | null
           polymarket_order: number | null
           resolution: string | null
           slug: string
@@ -190,8 +192,10 @@ export type Database = {
           category: string
           created_at?: string
           description: string
+          dimension_key?: string | null
           ends_at: string
           id?: string
+          metadata?: Json | null
           polymarket_order?: number | null
           resolution?: string | null
           slug: string
@@ -208,8 +212,10 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          dimension_key?: string | null
           ends_at?: string
           id?: string
+          metadata?: Json | null
           polymarket_order?: number | null
           resolution?: string | null
           slug?: string
@@ -440,6 +446,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      format_outcome_label: {
+        Args: {
+          dimension_key: string
+          market_metadata: Json
+          outcome_key: string
+        }
+        Returns: string
+      }
       increment_user_balance: {
         Args: { amount: number; user_id_param: string }
         Returns: undefined
