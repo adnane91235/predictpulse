@@ -5,21 +5,34 @@ import OrderBook from "../components/OrderBook";
 import TradeTicket from "../components/TradeTicket";
 import StatChip from "../components/StatChip";
 import Comments from "../components/Comments";
+import OutcomeSelector from "../components/OutcomeSelector";
 import {fetchMarketDetail} from "../lib/apiClient";
 import { useAuth } from "@/contexts/AuthContext";
 import MarketDetailSkeleton from "../components/MarketDetailSkeleton";
 import { getOptimizedThumbnailLarge, getResponsiveThumbnailLargeSrcSet } from "@/lib/imageOptimization";
 import { getMarketImageMeta } from "@/lib/marketImages";
+import { Outcome } from "@/types/models";
 
 export default function MarketDetail(){
   const {id}=useParams();
   const [m,setM]=React.useState<any>();
   const { user } = useAuth();
   const [imageError, setImageError] = React.useState(false);
+  const [selectedOutcomeKey, setSelectedOutcomeKey] = React.useState<string>("");
   
   React.useEffect(()=>{ if(id) fetchMarketDetail(id).then(setM); },[id]);
   
+  // Set default selected outcome when market loads
+  React.useEffect(() => {
+    if (m && m.outcomes && m.outcomes.length > 0 && !selectedOutcomeKey) {
+      setSelectedOutcomeKey(m.outcomes[0].key);
+    }
+  }, [m, selectedOutcomeKey]);
+  
   if(!m) return <MarketDetailSkeleton />;
+  
+  // Find the selected outcome object
+  const selectedOutcome = m.outcomes?.find((o: any) => o.key === selectedOutcomeKey);
   
   return (
     <div className="container" style={{paddingTop:24,paddingBottom:48}}>
@@ -87,20 +100,31 @@ export default function MarketDetail(){
         })()}
       </div>
       
-      <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20}}>
+      {m.dimensionKey && m.outcomes && m.outcomes.length > 0 && (
+        <div style={{marginTop:20}}>
+          <OutcomeSelector
+            outcomes={m.outcomes}
+            dimensionKey={m.dimensionKey}
+            selectedOutcome={selectedOutcomeKey}
+            onSelectOutcome={setSelectedOutcomeKey}
+          />
+        </div>
+      )}
+      
+      <div className="market-detail-grid" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20,marginTop:20}}>
         <div style={{display:"flex",flexDirection:"column",gap:20}}>
           <div className="card" style={{padding:20}}>
-            <PriceChart/>
+            <PriceChart outcomeKey={selectedOutcomeKey} marketId={m.id} />
           </div>
           <div className="card" style={{padding:20}}>
             <h3 style={{margin:"0 0 12px 0",fontSize:"16px",fontWeight:600,color:"var(--pp-text)"}}>About this market</h3>
             <p style={{margin:0,fontSize:"14px",lineHeight:"1.6",color:"var(--pp-text-secondary)"}}>{m.description}</p>
           </div>
-          <OrderBook bids={m.bids} asks={m.asks}/>
+          <OrderBook bids={m.bids} asks={m.asks} selectedOutcome={selectedOutcome}/>
           <Comments marketId={m.id} />
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:16}}>
-          <TradeTicket marketId={m.id} currentPrice={m.yes} marketTitle={m.title} />
+          <TradeTicket market={m} selectedOutcome={selectedOutcome} />
           <div className="card" style={{padding:16}}>
             <h4 style={{margin:"0 0 12px 0",fontSize:"14px",fontWeight:600,color:"var(--pp-text)"}}>Your position</h4>
             {user ? (
