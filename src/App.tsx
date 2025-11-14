@@ -1,7 +1,7 @@
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import { Outlet } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import MobileNav from "./components/MobileNav";
+import BottomNav from "./components/BottomNav";
 import BackToTop from "./components/BackToTop";
 import PageTransition from "./components/PageTransition";
 import Home from "./pages/Home";
@@ -18,14 +18,14 @@ import Admin from "./pages/Admin";
 
 function Layout() {
   return (
-    <>
+    <div style={{ paddingBottom: "80px" }}>
       <Navbar />
       <PageTransition>
         <Outlet />
       </PageTransition>
-      <MobileNav />
+      <BottomNav />
       <BackToTop />
-    </>
+    </div>
   );
 }
 
