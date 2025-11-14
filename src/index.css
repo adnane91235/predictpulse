@@ -225,37 +225,42 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
   
   .market-grid {
     grid-template-columns: 1fr !important;
-    gap: 12px !important;
+    gap: 10px !important;
+    padding-bottom: 16px !important;
   }
   
   /* Category filter buttons - mobile */
   .category-scroll {
     gap: 8px !important;
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    -webkit-overflow-scrolling: touch;
   }
   
   .category-sort-link {
-    font-size: 10px !important;
-    padding: 2px 0 !important;
-    gap: 3px !important;
-    line-height: 14px !important;
+    font-size: 11px !important;
+    padding: 3px 0 !important;
+    gap: 4px !important;
+    line-height: 16px !important;
+    font-weight: 600 !important;
   }
   
   .category-sort-link .category-icon {
-    width: 12px !important;
-    height: 12px !important;
+    width: 13px !important;
+    height: 13px !important;
   }
   
   .category-filter-btn {
-    font-size: 9px !important;
-    padding: 3px 6px !important;
-    gap: 3px !important;
-    line-height: 14px !important;
+    font-size: 10px !important;
+    padding: 5px 10px !important;
+    gap: 4px !important;
+    line-height: 16px !important;
+    font-weight: 600 !important;
+    border-width: 1.5px !important;
   }
   
   .category-divider {
-    height: 14px !important;
+    height: 16px !important;
     margin: 0 2px !important;
   }
 }
