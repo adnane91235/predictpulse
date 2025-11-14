@@ -75,11 +75,11 @@ const router = createBrowserRouter([
         path: "legal/:doc",
         element: <Legal />,
       },
-      {
-        path: "admin",
-        element: <Admin />,
-      },
     ],
+  },
+  {
+    path: "/admin",
+    element: <Admin />,
   },
   {
     path: "*",
