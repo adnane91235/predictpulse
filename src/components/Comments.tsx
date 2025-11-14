@@ -5,17 +5,20 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import { Heart } from "lucide-react";
+import CommentItem from "./CommentItem";
 
 interface Comment {
   id: string;
   content: string;
   created_at: string;
   user_id: string;
+  parent_comment_id?: string;
   users: {
     username: string;
     wallet_address: string;
     avatar_url?: string;
   };
+  replies?: Comment[];
 }
 
 interface CommentReaction {
@@ -32,6 +35,8 @@ export default function Comments({ marketId }: CommentsProps) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [reactions, setReactions] = useState<Record<string, CommentReaction[]>>({});
   const [newComment, setNewComment] = useState("");
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyContent, setReplyContent] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { user } = useAuth();
@@ -174,6 +179,7 @@ export default function Comments({ marketId }: CommentsProps) {
         content,
         created_at,
         user_id,
+        parent_comment_id,
         users (
           username,
           wallet_address,
@@ -186,7 +192,29 @@ export default function Comments({ marketId }: CommentsProps) {
     if (error) {
       console.error('Error fetching comments:', error);
     } else {
-      setComments(data || []);
+      // Organize comments into threads
+      const commentsMap = new Map<string, Comment>();
+      const rootComments: Comment[] = [];
+
+      // First pass: create map of all comments
+      (data || []).forEach(comment => {
+        commentsMap.set(comment.id, { ...comment, replies: [] });
+      });
+
+      // Second pass: organize into threads
+      commentsMap.forEach(comment => {
+        if (comment.parent_comment_id) {
+          const parent = commentsMap.get(comment.parent_comment_id);
+          if (parent) {
+            parent.replies = parent.replies || [];
+            parent.replies.push(comment);
+          }
+        } else {
+          rootComments.push(comment);
+        }
+      });
+
+      setComments(rootComments);
     }
     setLoading(false);
   };
@@ -243,6 +271,64 @@ export default function Comments({ marketId }: CommentsProps) {
         description: "Your comment has been added successfully",
       });
       setNewComment("");
+      fetchComments();
+    }
+    
+    setSubmitting(false);
+  };
+
+  const handleReply = async (parentId: string) => {
+    if (!user) {
+      toast({
+        title: "Authentication required",
+        description: "Please connect your wallet to reply",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!replyContent.trim()) {
+      toast({
+        title: "Reply is empty",
+        description: "Please enter a reply",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (replyContent.length > 1000) {
+      toast({
+        title: "Reply too long",
+        description: "Replies must be less than 1000 characters",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    
+    const { error } = await supabase
+      .from('comments')
+      .insert({
+        market_id: marketId,
+        user_id: user.id,
+        content: replyContent.trim(),
+        parent_comment_id: parentId,
+      });
+
+    if (error) {
+      toast({
+        title: "Error posting reply",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Reply posted",
+        description: "Your reply has been added successfully",
+      });
+      setReplyContent("");
+      setReplyingTo(null);
       fetchComments();
     }
     
@@ -345,160 +431,25 @@ export default function Comments({ marketId }: CommentsProps) {
           No comments yet. Be the first to share your thoughts!
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {comments.map((comment) => (
-            <div
+            <CommentItem
               key={comment.id}
-              style={{
-                padding: 16,
-                background: "var(--pp-surface-elevated)",
-                borderRadius: 6,
-                display: "flex",
-                gap: 12
-              }}
-            >
-              {/* Avatar */}
-              <div style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "50%",
-                border: "2px solid var(--pp-line)",
-                background: comment.users.avatar_url ? "transparent" : "var(--pp-chip)",
-                overflow: "hidden",
-                flexShrink: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center"
-              }}>
-                {comment.users.avatar_url ? (
-                  <img 
-                    src={comment.users.avatar_url} 
-                    alt={`${comment.users.username} avatar`}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover"
-                    }}
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                      e.currentTarget.parentElement!.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--pp-text-secondary)"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
-                    }}
-                  />
-                ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--pp-text-secondary)" }}>
-                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                )}
-              </div>
-
-              {/* Comment content */}
-              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-                <div style={{ 
-                  display: "flex", 
-                  justifyContent: "space-between", 
-                  alignItems: "flex-start"
-                }}>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                    <span style={{ 
-                      fontWeight: 600, 
-                      fontSize: "14px",
-                      color: "var(--pp-text)",
-                    }}>
-                      {comment.users.username}
-                    </span>
-                    <span style={{ 
-                      fontSize: "11px", 
-                      color: "var(--pp-muted)",
-                      fontFamily: "monospace",
-                    }}>
-                      {comment.users.wallet_address.slice(0, 6)}...{comment.users.wallet_address.slice(-4)}
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: "11px", color: "var(--pp-text-secondary)" }}>
-                      {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
-                    </span>
-                    {user?.id === comment.user_id && (
-                      <button
-                        onClick={() => handleDelete(comment.id)}
-                        style={{
-                          padding: "4px 8px",
-                          background: "transparent",
-                          color: "var(--pp-negative)",
-                          border: "none",
-                          borderRadius: "4px",
-                          fontSize: "11px",
-                          cursor: "pointer",
-                          transition: "all 0.2s"
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = "var(--pp-negative-light)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = "transparent";
-                        }}
-                      >
-                        Delete
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <p style={{ 
-                  margin: 0, 
-                  fontSize: "14px", 
-                  lineHeight: "1.5",
-                  color: "var(--pp-text)",
-                  whiteSpace: "pre-wrap",
-                  wordBreak: "break-word",
-                  marginBottom: "8px"
-                }}>
-                  {comment.content}
-                </p>
-                
-                {/* Like button */}
-                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                  <button
-                    onClick={() => handleLike(comment.id)}
-                    disabled={!user}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "4px",
-                      padding: "4px 8px",
-                      background: hasUserLiked(comment.id) ? "var(--pp-positive-light)" : "transparent",
-                      color: hasUserLiked(comment.id) ? "var(--pp-positive)" : "var(--pp-text-secondary)",
-                      border: "1px solid",
-                      borderColor: hasUserLiked(comment.id) ? "var(--pp-positive)" : "var(--pp-line)",
-                      borderRadius: "6px",
-                      fontSize: "12px",
-                      fontWeight: 500,
-                      cursor: user ? "pointer" : "not-allowed",
-                      transition: "all 0.2s"
-                    }}
-                    onMouseEnter={(e) => {
-                      if (user) {
-                        e.currentTarget.style.background = hasUserLiked(comment.id) ? "var(--pp-positive-light)" : "var(--pp-chip)";
-                        e.currentTarget.style.borderColor = "var(--pp-positive)";
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (user) {
-                        e.currentTarget.style.background = hasUserLiked(comment.id) ? "var(--pp-positive-light)" : "transparent";
-                        e.currentTarget.style.borderColor = hasUserLiked(comment.id) ? "var(--pp-positive)" : "var(--pp-line)";
-                      }
-                    }}
-                  >
-                    <Heart 
-                      size={14} 
-                      fill={hasUserLiked(comment.id) ? "currentColor" : "none"}
-                      style={{ transition: "all 0.2s" }}
-                    />
-                    <span>{getLikeCount(comment.id)}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+              comment={comment}
+              user={user}
+              depth={0}
+              onLike={handleLike}
+              onDelete={handleDelete}
+              onReply={(id) => setReplyingTo(id)}
+              getLikeCount={getLikeCount}
+              hasUserLiked={hasUserLiked}
+              replyingTo={replyingTo}
+              replyContent={replyContent}
+              setReplyContent={setReplyContent}
+              setReplyingTo={setReplyingTo}
+              handleReplySubmit={handleReply}
+              submitting={submitting}
+            />
           ))}
         </div>
       )}
