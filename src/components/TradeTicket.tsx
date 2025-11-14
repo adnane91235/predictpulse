@@ -80,13 +80,13 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
         <label style={{fontSize:13,fontWeight:500,color:"var(--pp-text)"}}>Outcome</label>
         <div style={{display:"flex",gap:8}}>
           <button 
-            onClick={()=>setSide("YES")} 
+            onClick={()=>setSelectedOutcome("YES")} 
             style={{
               flex:1,
               padding:"12px",
-              background:side==="YES"?"var(--pp-positive)":"var(--pp-surface)",
-              color:side==="YES"?"#fff":"var(--pp-text)",
-              border:side==="YES"?"none":"1px solid var(--pp-line)",
+              background:selectedOutcome==="YES"?"var(--pp-positive)":"var(--pp-surface)",
+              color:selectedOutcome==="YES"?"#fff":"var(--pp-text)",
+              border:selectedOutcome==="YES"?"none":"1px solid var(--pp-line)",
               borderRadius:"6px",
               fontWeight:600,
               fontSize:"14px",
@@ -97,13 +97,13 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
             Yes {(currentPrice * 100).toFixed(1)}¢
           </button>
           <button 
-            onClick={()=>setSide("NO")} 
+            onClick={()=>setSelectedOutcome("NO")} 
             style={{
               flex:1,
               padding:"12px",
-              background:side==="NO"?"var(--pp-negative)":"var(--pp-surface)",
-              color:side==="NO"?"#fff":"var(--pp-text)",
-              border:side==="NO"?"none":"1px solid var(--pp-line)",
+              background:selectedOutcome==="NO"?"var(--pp-negative)":"var(--pp-surface)",
+              color:selectedOutcome==="NO"?"#fff":"var(--pp-text)",
+              border:selectedOutcome==="NO"?"none":"1px solid var(--pp-line)",
               borderRadius:"6px",
               fontWeight:600,
               fontSize:"14px",
@@ -166,7 +166,7 @@ export default function TradeTicket({ marketId, currentPrice, marketTitle = 'Mar
           disabled={executing || loading || !amt}
           style={{
             padding:"14px",
-            background: executing || loading || !amt ? 'var(--pp-chip)' : side==="YES" ? 'var(--pp-positive)' : 'var(--pp-negative)',
+            background: executing || loading || !amt ? 'var(--pp-chip)' : selectedOutcome==="YES" ? 'var(--pp-positive)' : 'var(--pp-negative)',
             color:"#fff",
             fontWeight:600,
             fontSize:"14px",
