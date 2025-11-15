@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, ExternalLink } from "lucide-react";
+import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import phantomLogo from "@/assets/wallets/phantom.png";
 import solflareLogo from "@/assets/wallets/solflare.png";
@@ -127,7 +127,14 @@ export default function WalletSelectionModal({
                       size="sm"
                       className="shrink-0"
                     >
-                      Connect
+                      {isConnecting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Connecting...
+                        </>
+                      ) : (
+                        "Connect"
+                      )}
                     </Button>
                   ) : (
                     <Button
