@@ -1,15 +1,7 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Merge, Search, Loader2, ChevronRight } from "lucide-react";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { RefreshCw, Merge, Search, Loader2 } from "lucide-react";
 
 type AdminTab = "overview" | "markets" | "users" | "finance" | "system";
 
@@ -21,14 +13,6 @@ interface AdminHeaderProps {
   merging?: boolean;
   refreshing?: boolean;
 }
-
-const tabLabels: Record<AdminTab, string> = {
-  overview: "Overview",
-  markets: "Markets",
-  users: "Users",
-  finance: "Finance",
-  system: "System",
-};
 
 export function AdminHeader({
   currentTab,
@@ -48,30 +32,11 @@ export function AdminHeader({
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/80 backdrop-blur-xl shadow-sm">
       <div className="container flex h-20 items-center justify-between px-8">
-        {/* Left: Breadcrumbs & Title */}
+        {/* Left: Title */}
         <div className="flex items-center gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Admin Dashboard
-            </h1>
-            <Breadcrumb>
-              <BreadcrumbList className="text-sm">
-                <BreadcrumbItem>
-                  <BreadcrumbLink href="/" className="text-muted-foreground hover:text-foreground transition-colors">
-                    Home
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator>
-                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-                </BreadcrumbSeparator>
-                <BreadcrumbItem>
-                  <BreadcrumbPage className="text-foreground font-medium">
-                    {tabLabels[currentTab]}
-                  </BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Admin Dashboard
+          </h1>
         </div>
 
         {/* Right: Search & Actions */}
