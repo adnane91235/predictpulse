@@ -16,6 +16,25 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Get admin user from JWT
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+    
+    if (userError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { marketId, resolution } = await req.json();
 
     // Validate inputs
@@ -133,6 +152,23 @@ serve(async (req) => {
       );
     }
 
+    const platformCommission = totalPaidOut * (PLATFORM_COMMISSION / (1 - PLATFORM_COMMISSION));
+
+    // Log to audit_logs
+    await supabase.from('audit_logs').insert({
+      action: 'RESOLVE_MARKET',
+      entity_type: 'market',
+      entity_id: marketId,
+      admin_user_id: user.id,
+      after_json: {
+        resolution,
+        totalPaidOut,
+        winnersCount,
+        platformCommission,
+        marketTitle: market.title
+      }
+    });
+
     console.log(`Market resolved successfully. Paid out ${totalPaidOut} to ${winnersCount} winners`);
 
     return new Response(
@@ -142,7 +178,7 @@ serve(async (req) => {
         resolution,
         totalPaidOut,
         winnersCount,
-        platformCommission: totalPaidOut * (PLATFORM_COMMISSION / (1 - PLATFORM_COMMISSION))
+        platformCommission
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
