@@ -24,6 +24,7 @@ import logo from "@/assets/logo.png";
 import { useState, useEffect } from "react";
 import CategoryFilter from "@/components/CategoryFilter";
 import { fetchCategories } from "@/lib/apiClient";
+import WalletSelectionModal from "@/components/WalletSelectionModal";
 
 export default function Navbar() {
   const nav = useNavigate();
@@ -32,6 +33,7 @@ export default function Navbar() {
   const [categories, setCategories] = useState<{category: string; count: number}[]>([]);
   const [searchParams] = useSearchParams();
   const category = searchParams.get("category");
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
 
   useEffect(() => {
     fetchCategories().then(setCategories);
@@ -52,6 +54,11 @@ export default function Navbar() {
       params.delete("category");
     }
     nav(`/?${params.toString()}`);
+  };
+
+  const handleWalletSelect = async (walletName: string) => {
+    setWalletModalOpen(false);
+    await connectWallet(walletName);
   };
 
   const navLinks = [
@@ -311,7 +318,7 @@ export default function Navbar() {
               </>
             ) : (
               <Button
-                onClick={() => connectWallet()}
+                onClick={() => setWalletModalOpen(true)}
                 disabled={isConnecting}
                 size="sm"
                 style={{
@@ -404,6 +411,13 @@ export default function Navbar() {
           />
         </div>
       </div>
+      
+      <WalletSelectionModal
+        open={walletModalOpen}
+        onOpenChange={setWalletModalOpen}
+        onSelectWallet={handleWalletSelect}
+        isConnecting={isConnecting}
+      />
     </nav>
   );
 }
