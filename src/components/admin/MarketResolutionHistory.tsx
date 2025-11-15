@@ -1,9 +1,10 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Calendar, User } from "lucide-react";
+import { CheckCircle2, XCircle, Calendar, User, Download } from "lucide-react";
 import { toast } from "sonner";
 
 interface ResolutionLog {
@@ -61,16 +62,82 @@ export function MarketResolutionHistory({ accessToken }: { accessToken: string }
     }
   };
 
+  const exportToCSV = () => {
+    if (logs.length === 0) {
+      toast.error('No data to export');
+      return;
+    }
+
+    // Define CSV headers
+    const headers = [
+      'Date & Time',
+      'Market ID',
+      'Market Title',
+      'Resolution',
+      'Total Paid Out ($)',
+      'Winners Count',
+      'Platform Fee ($)',
+      'Resolved By'
+    ];
+
+    // Convert logs to CSV rows
+    const rows = logs.map(log => [
+      new Date(log.created_at).toLocaleString(),
+      log.entity_id,
+      log.after_json?.marketTitle || 'N/A',
+      log.after_json?.resolution || 'N/A',
+      log.after_json?.totalPaidOut?.toFixed(2) || '0.00',
+      log.after_json?.winnersCount || '0',
+      log.after_json?.platformCommission?.toFixed(2) || '0.00',
+      log.admin_user.username
+    ]);
+
+    // Combine headers and rows
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    // Create blob and download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `market-resolutions-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast.success('CSV exported successfully');
+  };
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Calendar className="h-5 w-5" />
-          Market Resolution History
-        </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Complete audit trail of all market resolutions
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Calendar className="h-5 w-5" />
+              Market Resolution History
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Complete audit trail of all market resolutions
+            </p>
+          </div>
+          <Button
+            onClick={exportToCSV}
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            disabled={logs.length === 0}
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
         {loading ? (
