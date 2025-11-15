@@ -35,3 +35,9 @@ verify_jwt = false
 
 [functions.portfolio]
 verify_jwt = true
+
+[functions.setup-super-admin]
+verify_jwt = false
+
+[functions.admin-create-user]
+verify_jwt = true
