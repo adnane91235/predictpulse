@@ -6,7 +6,6 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -36,27 +35,28 @@ export function AdminSidebar({ active, onSelect }: AdminSidebarProps) {
   void location;
 
   return (
-    <Sidebar className={collapsed ? "w-14" : "w-64"}>
-      <div className="px-2 py-2 flex items-center justify-end">
-        <SidebarTrigger className="m-1" />
+    <Sidebar className={collapsed ? "w-16" : "w-64"}>
+      <div className="p-4 flex items-center justify-between border-b border-border/50">
+        {!collapsed && <span className="font-semibold text-sm text-muted-foreground">NAVIGATION</span>}
+        <SidebarTrigger />
       </div>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Admin</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1 p-2">
               {items.map((item) => (
                 <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton asChild onClick={() => onSelect(item.key)}>
-                    <button
-                      className={
-                        "flex items-center gap-2 w-full rounded-md px-2 py-2 text-sm transition-colors " +
-                        (active === item.key
-                          ? "bg-muted text-primary font-medium"
-                          : "hover:bg-muted/50")
-                      }
-                    >
-                      <item.icon className="h-4 w-4" />
+                  <SidebarMenuButton 
+                    asChild 
+                    onClick={() => onSelect(item.key)}
+                    className={
+                      active === item.key
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                        : "hover:bg-muted"
+                    }
+                  >
+                    <button className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-all">
+                      <item.icon className="h-5 w-5 shrink-0" />
                       {!collapsed && <span>{item.title}</span>}
                     </button>
                   </SidebarMenuButton>
