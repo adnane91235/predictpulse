@@ -1,5 +1,5 @@
 import React from "react";
-import { Coins, TrendingUp, Landmark, Code, User } from "lucide-react";
+import { Coins, TrendingUp, Landmark, Code, User, Vote, DollarSign, Bot, Briefcase, Trophy } from "lucide-react";
 
 interface Category {
   category: string;
@@ -14,10 +14,14 @@ interface CategoryFilterProps {
 
 const categoryIcons: Record<string, any> = {
   CRYPTO: Coins,
-  SPORTS: TrendingUp,
+  SPORTS: Trophy,
   ECONOMY: Landmark,
   TECHNOLOGY: Code,
   POLITICS: User,
+  ELECTIONS: Vote,
+  FINANCE: DollarSign,
+  AI: Bot,
+  BUSINESS: Briefcase,
 };
 
 export default function CategoryFilter({ categories, selected, onSelect }: CategoryFilterProps) {
