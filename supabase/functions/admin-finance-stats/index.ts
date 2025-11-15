@@ -23,20 +23,16 @@ Deno.serve(async (req) => {
     
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: `Bearer ${token}` } } }
     );
 
-    // Verify the JWT token exists in sessions table
-    const { data: session, error: sessionError } = await supabase
-      .from('sessions')
-      .select('user_id')
-      .eq('jwt_id', token)
-      .gt('expires_at', new Date().toISOString())
-      .single();
+    // Get the authenticated user
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-    if (sessionError || !session) {
-      console.error('Session verification failed:', sessionError);
-      return new Response(JSON.stringify({ error: 'Invalid or expired session' }), {
+    if (authError || !user) {
+      console.error('Auth verification failed:', authError);
+      return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -46,7 +42,7 @@ Deno.serve(async (req) => {
     const { data: userData, error: userError } = await supabase
       .from('users')
       .select('role')
-      .eq('id', session.user_id)
+      .eq('id', user.id)
       .single();
 
     if (userError || !userData || !['ADMIN', 'OWNER'].includes(userData.role)) {
