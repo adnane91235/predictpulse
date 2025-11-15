@@ -212,6 +212,26 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
   overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0
 }
 
+/* Dialog and Popover overrides - ensure backgrounds are solid */
+[data-radix-popper-content-wrapper] {
+  z-index: 100 !important;
+}
+
+[role="dialog"] {
+  background: white !important;
+  background-color: hsl(0 0% 100%) !important;
+}
+
+[data-radix-dialog-overlay] {
+  background: rgba(0, 0, 0, 0.8) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.dark [role="dialog"] {
+  background: hsl(222.2 84% 4.9%) !important;
+  background-color: hsl(222.2 84% 4.9%) !important;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:var(--pp-surface)}
