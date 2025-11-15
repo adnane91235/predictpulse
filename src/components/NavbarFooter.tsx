@@ -237,7 +237,7 @@ export default function NavbarFooter(){
             ) : (
               <Button 
                 onClick={() => setWalletModalOpen(true)} 
-                disabled={isConnecting} 
+                 
                 size="sm"
                 className="connect-wallet-btn"
                 style={{
