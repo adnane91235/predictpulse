@@ -1,7 +1,7 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Merge, Search, Loader2 } from "lucide-react";
+import { RefreshCw, Merge, Loader2 } from "lucide-react";
 
 type AdminTab = "overview" | "markets" | "users" | "finance" | "system";
 
@@ -22,12 +22,6 @@ export function AdminHeader({
   merging = false,
   refreshing = false,
 }: AdminHeaderProps) {
-  const [searchQuery, setSearchQuery] = React.useState("");
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch?.(searchQuery);
-  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/80 backdrop-blur-xl shadow-sm">
@@ -39,21 +33,8 @@ export function AdminHeader({
           </h1>
         </div>
 
-        {/* Right: Search & Actions */}
+        {/* Right: Actions */}
         <div className="flex items-center gap-3">
-          {/* Search */}
-          <form onSubmit={handleSearchSubmit} className="relative hidden sm:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search markets, users..."
-              className="pl-9 w-[220px] lg:w-[320px] h-10 bg-background/50 border-border focus:border-primary transition-all"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </form>
-
-          {/* Global Actions */}
           {onRefresh && (
             <Button
               variant="outline"
