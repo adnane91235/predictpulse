@@ -1,5 +1,6 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { X, ChevronDown, ExternalLink } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, ChevronDown, ExternalLink, Loader2, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import phantomLogo from "@/assets/wallets/phantom.png";
 import solflareLogo from "@/assets/wallets/solflare.png";
@@ -75,54 +76,34 @@ export default function WalletSelectionModal({
   
   console.log('installedWalletsList:', installedWalletsList.map(w => w.name));
   console.log('uninstalledWalletsList:', uninstalledWalletsList.map(w => w.name));
-  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent 
-        className="sm:max-w-md p-0 gap-0 overflow-hidden"
-        style={{
-          background: 'rgba(17, 24, 39, 0.98)',
-          backdropFilter: 'blur(20px)',
-          borderRadius: '16px',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5)',
-          zIndex: 1000002,
-        }}
-      >
+      <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border border-border/50 p-0">
         {/* Header */}
-        <div className="relative px-6 pt-6 pb-4">
+        <div className="relative px-6 pt-6 pb-4 border-b border-border/30">
           <button
             onClick={() => onOpenChange(false)}
             className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
-            style={{ color: 'rgba(255, 255, 255, 0.7)' }}
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
           <DialogHeader>
-            <DialogTitle 
-              className="text-center text-xl font-semibold"
-              style={{ color: '#fff', lineHeight: '1.4' }}
-            >
+            <DialogTitle className="text-center text-xl font-semibold">
               Connect a wallet on<br />Solana to continue
             </DialogTitle>
+            <DialogDescription className="sr-only" id="wallet-dialog-desc">
+              Choose a detected wallet to connect or open more options to install another wallet.
+            </DialogDescription>
           </DialogHeader>
         </div>
 
         {/* Wallet List */}
-        <div className="px-6 py-4 space-y-3">
+        <div className="px-6 py-4 space-y-2">
           {installedWalletsList.length === 0 && (
-            <div 
-              className="text-sm px-3 py-2 rounded-lg"
-              style={{
-                color: 'rgba(255, 255, 255, 0.7)',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)'
-              }}
-            >
-              No wallets detected. Choose a wallet below to install.
+            <div className="text-sm text-muted-foreground bg-accent/40 border border-border/30 px-3 py-2 rounded">
+              No wallets detected. Choose a wallet below to install, then reopen this dialog to connect.
             </div>
           )}
-          
           {/* Installed Wallets */}
           {installedWalletsList.map((wallet) => (
             <button
@@ -132,41 +113,23 @@ export default function WalletSelectionModal({
                 onSelectWallet(wallet.name);
               }}
               disabled={isConnecting}
-              className="w-full flex items-center justify-between p-4 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
-              style={{
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-              }}
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-background/50 hover:bg-accent/50 border border-border/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
             >
               <div className="flex items-center gap-3">
-                <div 
-                  className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center"
-                  style={{ background: 'rgba(255, 255, 255, 0.1)' }}
-                >
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-background flex items-center justify-center">
                   <img src={wallet.logo} alt={wallet.displayName} className="w-8 h-8 object-contain" />
                 </div>
-                <span className="font-medium" style={{ color: '#fff' }}>
-                  {wallet.displayName}
-                </span>
+                <span className="font-medium text-foreground">{wallet.displayName}</span>
               </div>
-              <span 
-                className="text-xs px-2.5 py-1 rounded"
-                style={{
-                  background: 'rgba(34, 197, 94, 0.15)',
-                  color: 'rgb(34, 197, 94)',
-                  fontWeight: 500
-                }}
-              >
-                Detected
-              </span>
+              <div className="flex items-center gap-2">
+                {isConnecting ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                ) : (
+                  <span className="text-xs text-muted-foreground bg-accent/50 px-2 py-1 rounded">
+                    Detected
+                  </span>
+                )}
+              </div>
             </button>
           ))}
 
@@ -175,36 +138,15 @@ export default function WalletSelectionModal({
             <button
               key={wallet.name}
               onClick={() => window.open(wallet.website, '_blank')}
-              className="w-full flex items-center justify-between p-4 rounded-xl transition-all duration-200 group"
-              style={{
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.05)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
-              }}
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-background/30 hover:bg-accent/30 border border-border/20 transition-all duration-200 group"
             >
               <div className="flex items-center gap-3">
-                <div 
-                  className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center"
-                  style={{ background: 'rgba(255, 255, 255, 0.05)' }}
-                >
-                  <img 
-                    src={wallet.logo} 
-                    alt={wallet.displayName} 
-                    className="w-8 h-8 object-contain opacity-50" 
-                  />
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-background flex items-center justify-center opacity-60">
+                  <img src={wallet.logo} alt={wallet.displayName} className="w-8 h-8 object-contain" />
                 </div>
-                <span className="font-medium" style={{ color: 'rgba(255, 255, 255, 0.5)' }}>
-                  {wallet.displayName}
-                </span>
+                <span className="font-medium text-foreground/60">{wallet.displayName}</span>
               </div>
-              <ExternalLink className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'rgba(255, 255, 255, 0.5)' }} />
+              <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
             </button>
           ))}
 
@@ -212,19 +154,10 @@ export default function WalletSelectionModal({
           {uninstalledWalletsList.length > 0 && (
             <button
               onClick={() => setShowAllWallets(!showAllWallets)}
-              className="w-full flex items-center justify-center gap-2 p-3 text-sm transition-colors"
-              style={{ color: 'rgba(255, 255, 255, 0.6)' }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = 'rgba(255, 255, 255, 0.9)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'rgba(255, 255, 255, 0.6)';
-              }}
+              className="w-full flex items-center justify-center gap-2 p-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               <span>More options</span>
-              <ChevronDown 
-                className={`h-4 w-4 transition-transform duration-200 ${showAllWallets ? 'rotate-180' : ''}`}
-              />
+              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showAllWallets ? 'rotate-180' : ''}`} />
             </button>
           )}
         </div>
