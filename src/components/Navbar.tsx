@@ -319,7 +319,7 @@ export default function Navbar() {
             ) : (
               <Button
                 onClick={() => setWalletModalOpen(true)}
-                disabled={isConnecting}
+                
                 size="sm"
                 style={{
                   display: "flex",
