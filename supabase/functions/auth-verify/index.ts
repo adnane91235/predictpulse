@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import * as base58 from "https://esm.sh/base58@2.0.1";
+import bs58 from "https://esm.sh/bs58@5.0.0";
 import nacl from "https://esm.sh/tweetnacl@1.0.3";
 
 const corsHeaders = {
@@ -70,14 +70,14 @@ serve(async (req) => {
 
     // Verify Solana signature
     try {
-      const publicKeyBytes = base58.decode(walletAddress);
-      const signatureBytes = base58.decode(signature);
+      const publicKeyBytes = bs58.decode(walletAddress);
+      const signatureBytes = bs58.decode(signature);
       const messageBytes = new TextEncoder().encode(message);
 
       const verified = nacl.sign.detached.verify(
         messageBytes,
-        new Uint8Array(signatureBytes),
-        new Uint8Array(publicKeyBytes)
+        signatureBytes,
+        publicKeyBytes
       );
 
       if (!verified) {
