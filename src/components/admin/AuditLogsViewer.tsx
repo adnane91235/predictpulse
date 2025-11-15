@@ -27,8 +27,8 @@ export function AuditLogsViewer({ accessToken }: { accessToken: string }) {
   const [loading, setLoading] = React.useState(true);
   const [page, setPage] = React.useState(1);
   const [totalPages, setTotalPages] = React.useState(1);
-  const [actionFilter, setActionFilter] = React.useState<string>("");
-  const [entityTypeFilter, setEntityTypeFilter] = React.useState<string>("");
+  const [actionFilter, setActionFilter] = React.useState<string>("all");
+  const [entityTypeFilter, setEntityTypeFilter] = React.useState<string>("all");
 
   React.useEffect(() => {
     fetchLogs();
@@ -42,11 +42,16 @@ export function AuditLogsViewer({ accessToken }: { accessToken: string }) {
         limit: '20',
       });
 
-      if (actionFilter) params.append('action', actionFilter);
-      if (entityTypeFilter) params.append('entityType', entityTypeFilter);
+      if (actionFilter && actionFilter !== 'all') params.append('action', actionFilter);
+      if (entityTypeFilter && entityTypeFilter !== 'all') params.append('entityType', entityTypeFilter);
 
       const { data, error } = await supabase.functions.invoke('admin-audit-logs', {
-        body: { page, limit: 20, action: actionFilter || undefined, entityType: entityTypeFilter || undefined },
+        body: { 
+          page, 
+          limit: 20, 
+          action: actionFilter !== 'all' ? actionFilter : undefined, 
+          entityType: entityTypeFilter !== 'all' ? entityTypeFilter : undefined 
+        },
         headers: {
           Authorization: `Bearer ${accessToken}`
         }
@@ -85,7 +90,7 @@ export function AuditLogsViewer({ accessToken }: { accessToken: string }) {
                 <SelectValue placeholder="Filter by action" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Actions</SelectItem>
+                <SelectItem value="all">All Actions</SelectItem>
                 <SelectItem value="BAN_USER">Ban User</SelectItem>
                 <SelectItem value="UNBAN_USER">Unban User</SelectItem>
                 <SelectItem value="ADJUST_BALANCE">Adjust Balance</SelectItem>
@@ -99,18 +104,18 @@ export function AuditLogsViewer({ accessToken }: { accessToken: string }) {
                 <SelectValue placeholder="Filter by entity" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Entities</SelectItem>
+                <SelectItem value="all">All Entities</SelectItem>
                 <SelectItem value="user">User</SelectItem>
                 <SelectItem value="market">Market</SelectItem>
                 <SelectItem value="trade">Trade</SelectItem>
               </SelectContent>
             </Select>
 
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => {
-                setActionFilter("");
-                setEntityTypeFilter("");
+                setActionFilter("all");
+                setEntityTypeFilter("all");
                 setPage(1);
               }}
             >
