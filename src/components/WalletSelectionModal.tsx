@@ -1,6 +1,6 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ExternalLink, Loader2, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import phantomLogo from "@/assets/wallets/phantom.png";
 import solflareLogo from "@/assets/wallets/solflare.png";
@@ -52,6 +52,7 @@ export default function WalletSelectionModal({
   isConnecting,
 }: WalletSelectionModalProps) {
   const [installedWallets, setInstalledWallets] = useState<Set<string>>(new Set());
+  const [showAllWallets, setShowAllWallets] = useState(false);
 
   useEffect(() => {
     // Detect installed wallets when modal opens
@@ -65,103 +66,85 @@ export default function WalletSelectionModal({
       if (windowAny.coinbaseSolana) installed.add("coinbase");
 
       setInstalledWallets(installed);
+      setShowAllWallets(false);
     }
   }, [open]);
+
+  const installedWalletsList = wallets.filter(w => installedWallets.has(w.name));
+  const uninstalledWalletsList = wallets.filter(w => !installedWallets.has(w.name));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg border-0 bg-gradient-to-b from-background to-background/95 p-0 overflow-hidden">
-        <div className="relative p-6 pb-4">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
-          <DialogHeader className="relative">
-            <DialogTitle className="text-center text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-              Connect Wallet
+      <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border border-border/50 p-0">
+        {/* Header */}
+        <div className="relative px-6 pt-6 pb-4 border-b border-border/30">
+          <button
+            onClick={() => onOpenChange(false)}
+            className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <DialogHeader>
+            <DialogTitle className="text-center text-xl font-semibold">
+              Connect a wallet on<br />Solana to continue
             </DialogTitle>
-            <DialogDescription className="text-center text-base opacity-60 mt-3">
-              Select your Solana wallet to get started
-            </DialogDescription>
           </DialogHeader>
         </div>
-        
-        <div className="px-6 pb-6 space-y-3">
-          {wallets
-            .sort((a, b) => {
-              const aInstalled = installedWallets.has(a.name);
-              const bInstalled = installedWallets.has(b.name);
-              if (aInstalled && !bInstalled) return -1;
-              if (!aInstalled && bInstalled) return 1;
-              return 0;
-            })
-            .map((wallet) => {
-            const isInstalled = installedWallets.has(wallet.name);
-            
-            return (
-              <button
-                key={wallet.name}
-                onClick={() => isInstalled ? onSelectWallet(wallet.name) : window.open(wallet.website, '_blank')}
-                disabled={isConnecting && isInstalled}
-                className="group relative w-full p-4 rounded-xl border-2 border-border/50 bg-card hover:border-primary/50 hover:bg-accent/30 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="relative">
-                    <div className="w-14 h-14 rounded-xl overflow-hidden bg-background shadow-md ring-2 ring-border/50 group-hover:ring-primary/50 transition-all">
-                      <img
-                        src={wallet.logo}
-                        alt={wallet.displayName}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    {isInstalled && (
-                      <div className="absolute -top-1.5 -right-1.5 bg-green-500 rounded-full p-1 shadow-lg ring-2 ring-background">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="flex-1 text-left">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-lg">{wallet.displayName}</span>
-                      {isInstalled && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/15 text-green-600 font-semibold border border-green-500/20">
-                          Ready
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground">{wallet.description}</p>
-                  </div>
-                  
-                  <div className="shrink-0 flex items-center gap-2">
-                    {isInstalled ? (
-                      <>
-                        {isConnecting ? (
-                          <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary">
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span className="font-semibold text-sm">Connecting...</span>
-                          </div>
-                        ) : (
-                          <div className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm group-hover:bg-primary/90 transition-colors shadow-md">
-                            Connect
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <div className="flex items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-border/50 group-hover:border-primary/50 transition-colors">
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span className="font-semibold text-sm">Install</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
 
-        <div className="px-6 pb-6 pt-2">
-          <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
-            <p className="text-xs text-center text-muted-foreground leading-relaxed">
-              🔒 Your wallet credentials stay secure. We only request a signature to verify ownership.
-            </p>
-          </div>
+        {/* Wallet List */}
+        <div className="px-6 py-4 space-y-2">
+          {/* Installed Wallets */}
+          {installedWalletsList.map((wallet) => (
+            <button
+              key={wallet.name}
+              onClick={() => onSelectWallet(wallet.name)}
+              disabled={isConnecting}
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-background/50 hover:bg-accent/50 border border-border/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-background flex items-center justify-center">
+                  <img src={wallet.logo} alt={wallet.displayName} className="w-8 h-8 object-contain" />
+                </div>
+                <span className="font-medium text-foreground">{wallet.displayName}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {isConnecting ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                ) : (
+                  <span className="text-xs text-muted-foreground bg-accent/50 px-2 py-1 rounded">
+                    Detected
+                  </span>
+                )}
+              </div>
+            </button>
+          ))}
+
+          {/* Uninstalled Wallets (collapsed by default) */}
+          {showAllWallets && uninstalledWalletsList.map((wallet) => (
+            <button
+              key={wallet.name}
+              onClick={() => window.open(wallet.website, '_blank')}
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-background/30 hover:bg-accent/30 border border-border/20 transition-all duration-200 group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-background flex items-center justify-center opacity-60">
+                  <img src={wallet.logo} alt={wallet.displayName} className="w-8 h-8 object-contain" />
+                </div>
+                <span className="font-medium text-foreground/60">{wallet.displayName}</span>
+              </div>
+              <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
+          ))}
+
+          {/* More Options Button */}
+          {uninstalledWalletsList.length > 0 && (
+            <button
+              onClick={() => setShowAllWallets(!showAllWallets)}
+              className="w-full flex items-center justify-center gap-2 p-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <span>More options</span>
+              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showAllWallets ? 'rotate-180' : ''}`} />
+            </button>
+          )}
         </div>
       </DialogContent>
     </Dialog>
