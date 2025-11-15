@@ -7,6 +7,14 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { 
   Merge, 
   RefreshCw, 
@@ -32,6 +40,11 @@ export default function Admin() {
   const [loading, setLoading] = React.useState(true);
   const [resolving, setResolving] = React.useState<string | null>(null);
   const [merging, setMerging] = React.useState(false);
+  const [confirmResolve, setConfirmResolve] = React.useState<{
+    marketId: string;
+    resolution: 'YES' | 'NO';
+    marketTitle: string;
+  } | null>(null);
 
   // Check authentication and admin role
   React.useEffect(() => {
@@ -88,13 +101,16 @@ export default function Admin() {
     }
   };
 
-  const resolveMarket = async (marketId: string, resolution: 'YES' | 'NO') => {
-    if (!adminSession) {
+  const handleConfirmResolve = async () => {
+    if (!confirmResolve || !adminSession) {
       toast.error("Please sign in");
       return;
     }
 
+    const { marketId, resolution } = confirmResolve;
     setResolving(marketId);
+    setConfirmResolve(null);
+
     try {
       const { data, error } = await supabase.functions.invoke('market-resolve', {
         body: { marketId, resolution },
@@ -371,7 +387,7 @@ export default function Admin() {
 
                             <div className="flex gap-2">
                               <Button
-                                onClick={() => resolveMarket(market.id, 'YES')}
+                                onClick={() => setConfirmResolve({ marketId: market.id, resolution: 'YES', marketTitle: market.title })}
                                 disabled={resolving === market.id}
                                 size="sm"
                                 className="bg-green-600 hover:bg-green-700"
@@ -379,7 +395,7 @@ export default function Admin() {
                                 {resolving === market.id ? 'Resolving...' : 'YES'}
                               </Button>
                               <Button
-                                onClick={() => resolveMarket(market.id, 'NO')}
+                                onClick={() => setConfirmResolve({ marketId: market.id, resolution: 'NO', marketTitle: market.title })}
                                 disabled={resolving === market.id}
                                 size="sm"
                                 variant="destructive"
@@ -464,6 +480,39 @@ export default function Admin() {
           </div>
         </Tabs>
       </div>
+
+      {/* Confirmation Dialog */}
+      <Dialog open={!!confirmResolve} onOpenChange={() => setConfirmResolve(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirm Market Resolution</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to resolve this market as <strong className="text-foreground">{confirmResolve?.resolution}</strong>?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-sm text-muted-foreground mb-2">Market:</p>
+            <p className="text-sm font-medium">{confirmResolve?.marketTitle}</p>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmResolve(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={handleConfirmResolve}
+              className={confirmResolve?.resolution === 'YES' ? 'bg-green-600 hover:bg-green-700' : ''}
+              variant={confirmResolve?.resolution === 'NO' ? 'destructive' : 'default'}
+            >
+              Resolve as {confirmResolve?.resolution}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
