@@ -117,8 +117,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
       
       if (!nonceRes.ok) {
-        const errorText = await nonceRes.text();
-        throw new Error(`Failed to get nonce: ${errorText}`);
+        const errorData = await nonceRes.json().catch(() => ({ error: 'Unknown error' }));
+        const errorMsg = errorData.message || errorData.error || 'Could not generate authentication nonce';
+        throw new Error(errorMsg);
       }
       
       const nonceData = await nonceRes.json();
@@ -128,7 +129,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       // Step 2: Sign message - this opens the wallet for signature
       const encodedMessage = new TextEncoder().encode(messageToSign);
-      const signedMessage = await walletAdapter.signMessage(encodedMessage, 'utf8');
+      let signedMessage;
+      try {
+        signedMessage = await walletAdapter.signMessage(encodedMessage, 'utf8');
+      } catch (signError: any) {
+        throw new Error('Signature request was rejected. Please approve the signature in your wallet to continue.');
+      }
       
       // Convert signature to Base58 (Solana standard format)
       const signature = bs58.encode(signedMessage.signature);
@@ -151,8 +157,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
 
       if (!verifyRes.ok) {
-        const errorText = await verifyRes.text();
-        throw new Error(`Failed to verify signature: ${errorText}`);
+        const errorData = await verifyRes.json().catch(() => ({ error: 'Unknown error' }));
+        const errorType = errorData.errorType;
+        const errorMsg = errorData.message || errorData.error || 'Verification failed';
+        
+        // Throw specific error based on type
+        if (errorType === 'NONCE_EXPIRED') {
+          throw new Error('Your authentication session expired. Please try connecting again.');
+        } else if (errorType === 'INVALID_SIGNATURE') {
+          throw new Error('Signature verification failed. Make sure you signed the correct message in your wallet.');
+        } else if (errorType === 'SIGNATURE_ERROR') {
+          throw new Error('Could not verify your signature. Please ensure your wallet is properly configured.');
+        } else if (errorType === 'USER_CREATE_ERROR') {
+          throw new Error('Failed to create your account. Please try again or contact support.');
+        } else {
+          throw new Error(errorMsg);
+        }
       }
 
       const verifyData = await verifyRes.json();
@@ -167,11 +187,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       toast.success('Wallet connected successfully!', { id: 'wallet-connect' });
     } catch (error: any) {
       toast.dismiss('wallet-connect');
-      const errorMessage = error?.message || 'Unknown error occurred';
-      toast.error('Failed to connect wallet', {
+      
+      // Parse and show specific error messages
+      let errorTitle = 'Connection Failed';
+      let errorMessage = error?.message || 'An unknown error occurred';
+      
+      // Categorize errors for better user feedback
+      if (errorMessage.includes('rejected') || errorMessage.includes('denied') || errorMessage.includes('cancelled')) {
+        errorTitle = 'Signature Rejected';
+        errorMessage = 'You rejected the signature request. Please approve it in your wallet to connect.';
+      } else if (errorMessage.includes('expired') || errorMessage.includes('nonce')) {
+        errorTitle = 'Session Expired';
+      } else if (errorMessage.includes('signature') || errorMessage.includes('verify')) {
+        errorTitle = 'Verification Failed';
+      } else if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
+        errorTitle = 'Network Error';
+        errorMessage = 'Could not connect to the server. Please check your internet connection.';
+      }
+      
+      toast.error(errorTitle, {
         description: errorMessage,
+        duration: 6000,
         action: {
-          label: 'Try again',
+          label: 'Try Again',
           onClick: () => connectWallet(walletName),
         },
       });

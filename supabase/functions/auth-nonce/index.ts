@@ -19,8 +19,13 @@ serve(async (req) => {
     const { walletChain, walletAddress } = await req.json();
 
     if (!walletAddress || walletChain !== 'solana') {
+      console.error('Invalid wallet parameters:', { walletAddress: !!walletAddress, walletChain });
       return new Response(
-        JSON.stringify({ error: 'Invalid wallet parameters' }),
+        JSON.stringify({ 
+          error: 'Invalid wallet parameters',
+          errorType: 'INVALID_PARAMS',
+          message: 'Missing or invalid wallet address. Please try reconnecting your wallet.'
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -40,7 +45,11 @@ serve(async (req) => {
     if (insertError) {
       console.error('Error creating nonce:', insertError);
       return new Response(
-        JSON.stringify({ error: 'Failed to create nonce' }),
+        JSON.stringify({ 
+          error: 'Failed to create nonce',
+          errorType: 'NONCE_CREATE_ERROR',
+          message: 'Could not generate authentication nonce. Please try again.'
+        }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -61,7 +70,11 @@ Expires: ${expiresAt}`;
   } catch (error) {
     console.error('Error in auth-nonce:', error);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
+      JSON.stringify({ 
+        error: 'Internal server error',
+        errorType: 'SERVER_ERROR',
+        message: 'An unexpected error occurred while preparing authentication. Please try again.'
+      }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
