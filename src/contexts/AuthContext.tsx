@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import bs58 from 'bs58';
 
 interface User {
   id: string;
@@ -128,7 +129,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Step 2: Sign message - this opens the wallet for signature
       const encodedMessage = new TextEncoder().encode(messageToSign);
       const signedMessage = await walletAdapter.signMessage(encodedMessage, 'utf8');
-      const signature = btoa(String.fromCharCode(...signedMessage.signature));
+      
+      // Convert signature to Base58 (Solana standard format)
+      const signature = bs58.encode(signedMessage.signature);
 
       toast.loading('Verifying signature...', { id: 'wallet-connect' });
       
