@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { 
@@ -21,18 +21,37 @@ import {
   Info
 } from "lucide-react";
 import logo from "@/assets/logo.png";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import CategoryFilter from "@/components/CategoryFilter";
+import { fetchCategories } from "@/lib/apiClient";
 
 export default function Navbar() {
   const nav = useNavigate();
   const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
+  const [categories, setCategories] = useState<{category: string; count: number}[]>([]);
+  const [searchParams] = useSearchParams();
+  const category = searchParams.get("category");
+
+  useEffect(() => {
+    fetchCategories().then(setCategories);
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       nav(`/search?q=${encodeURIComponent(searchQuery)}`);
     }
+  };
+
+  const handleCategorySelect = (cat: string | null) => {
+    const params = new URLSearchParams(searchParams);
+    if (cat) {
+      params.set("category", cat);
+    } else {
+      params.delete("category");
+    }
+    nav(`/?${params.toString()}`);
   };
 
   const navLinks = [
@@ -370,6 +389,19 @@ export default function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+        </div>
+        
+        {/* Category Filter Row */}
+        <div style={{
+          borderTop: "1px solid var(--pp-line)",
+          padding: "12px 0",
+          overflowX: "auto",
+        }}>
+          <CategoryFilter 
+            categories={categories}
+            selected={category}
+            onSelect={handleCategorySelect}
+          />
         </div>
       </div>
     </nav>
