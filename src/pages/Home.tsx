@@ -2,8 +2,7 @@ import React from "react";
 import {useSearchParams, useNavigate} from "react-router-dom";
 import MarketGrid from "../components/MarketGrid";
 import PullToRefresh from "../components/PullToRefresh";
-import CategoryFilter from "../components/CategoryFilter";
-import {fetchMarkets, fetchCategories} from "../lib/apiClient";
+import {fetchMarkets} from "../lib/apiClient";
 import {useInfiniteScroll} from "../hooks/useInfiniteScroll";
 
 const BATCH_SIZE = 50;
@@ -14,9 +13,7 @@ export default function Home(){
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [offset, setOffset] = React.useState(0);
   const [hasMore, setHasMore] = React.useState(true);
-  const [categories, setCategories] = React.useState<{category: string; count: number}[]>([]);
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const category = searchParams.get("category");
   const sort = (searchParams.get("sort") as 'trending' | 'new' | 'ending' | 'popular' | 'default') || 'trending';
   
@@ -85,37 +82,16 @@ export default function Home(){
   React.useEffect(() => { 
     loadInitialMarkets();
   }, [loadInitialMarkets]);
-
-  React.useEffect(() => {
-    fetchCategories().then(setCategories);
-  }, []);
-
-  const handleCategorySelect = (cat: string | null) => {
-    const params = new URLSearchParams(searchParams);
-    if (cat) {
-      params.set("category", cat);
-    } else {
-      params.delete("category");
-    }
-    navigate(`/?${params.toString()}`);
-  };
   
   return (
     <PullToRefresh onRefresh={loadInitialMarkets}>
-      <div className="container py-4">
-        <CategoryFilter 
-          categories={categories}
-          selected={category}
-          onSelect={handleCategorySelect}
-        />
-        <MarketGrid 
-          items={items} 
-          loading={loading}
-          loadingMore={loadingMore}
-          hasMore={hasMore}
-          loadMoreRef={loadMoreRef}
-        />
-      </div>
+      <MarketGrid 
+        items={items} 
+        loading={loading}
+        loadingMore={loadingMore}
+        hasMore={hasMore}
+        loadMoreRef={loadMoreRef}
+      />
     </PullToRefresh>
   );
 }
