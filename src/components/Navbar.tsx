@@ -18,7 +18,8 @@ import {
   User, 
   LogOut,
   Menu,
-  Info
+  Info,
+  Loader2
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useState, useEffect } from "react";
@@ -352,7 +353,11 @@ export default function Navbar() {
                   }
                 }}
               >
-                <Wallet size={18} />
+                {isConnecting ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Wallet size={18} />
+                )}
                 <span>{isConnecting ? "Connecting..." : "Connect Wallet"}</span>
               </Button>
             )}

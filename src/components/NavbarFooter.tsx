@@ -3,7 +3,7 @@ import {Link, useNavigate, useSearchParams, Outlet} from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Wallet, TrendingUp, Zap, Clock, Star, User, LogOut, Copy, Check } from "lucide-react";
+import { Wallet, TrendingUp, Zap, Clock, Star, User, LogOut, Copy, Check, Loader2 } from "lucide-react";
 import logo from "@/assets/logo.png";
 import PageTransition from "./PageTransition";
 import MobileNav from "./MobileNav";
@@ -265,7 +265,11 @@ export default function NavbarFooter(){
                     e.currentTarget.style.boxShadow = "0 2px 8px hsla(var(--pp-primary-hsl) / 0.25)";
                   }}
                 >
-                  <Wallet className="h-4 w-4 wallet-icon" />
+                  {isConnecting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Wallet className="h-4 w-4 wallet-icon" />
+                  )}
                   <span className="wallet-text">{isConnecting ? 'Connecting...' : 'Connect'}</span>
                 </Button>
             )}
