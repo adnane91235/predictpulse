@@ -65,6 +65,7 @@ export default function WalletSelectionModal({
       if (windowAny.backpack) installed.add("backpack");
       if (windowAny.coinbaseSolana) installed.add("coinbase");
 
+      console.log('Detected wallets:', Array.from(installed));
       setInstalledWallets(installed);
       setShowAllWallets(false);
     }
@@ -72,6 +73,9 @@ export default function WalletSelectionModal({
 
   const installedWalletsList = wallets.filter(w => installedWallets.has(w.name));
   const uninstalledWalletsList = wallets.filter(w => !installedWallets.has(w.name));
+  
+  console.log('installedWalletsList:', installedWalletsList.map(w => w.name));
+  console.log('uninstalledWalletsList:', uninstalledWalletsList.map(w => w.name));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border border-border/50 p-0">
@@ -96,7 +100,10 @@ export default function WalletSelectionModal({
           {installedWalletsList.map((wallet) => (
             <button
               key={wallet.name}
-              onClick={() => onSelectWallet(wallet.name)}
+              onClick={() => {
+                console.log('Wallet clicked:', wallet.name);
+                onSelectWallet(wallet.name);
+              }}
               disabled={isConnecting}
               className="w-full flex items-center justify-between p-3 rounded-lg bg-background/50 hover:bg-accent/50 border border-border/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
             >

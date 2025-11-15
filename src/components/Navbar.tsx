@@ -59,6 +59,7 @@ export default function Navbar() {
   };
 
   const handleWalletSelect = async (walletName: string) => {
+    console.log('handleWalletSelect called with:', walletName);
     setWalletModalOpen(false);
     await connectWallet(walletName);
   };
