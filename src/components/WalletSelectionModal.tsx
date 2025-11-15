@@ -1,6 +1,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Wallet } from "lucide-react";
+import phantomLogo from "@/assets/wallets/phantom.png";
+import solflareLogo from "@/assets/wallets/solflare.png";
+import backpackLogo from "@/assets/wallets/backpack.png";
+import coinbaseLogo from "@/assets/wallets/coinbase.png";
 
 interface WalletSelectionModalProps {
   open: boolean;
@@ -14,25 +17,25 @@ const wallets = [
     name: "phantom",
     displayName: "Phantom",
     description: "A friendly Solana wallet",
-    color: "hsl(var(--primary))",
+    logo: phantomLogo,
   },
   {
     name: "solflare",
     displayName: "Solflare",
     description: "Solflare Wallet",
-    color: "hsl(280, 70%, 50%)",
+    logo: solflareLogo,
   },
   {
     name: "backpack",
     displayName: "Backpack",
     description: "Backpack Wallet",
-    color: "hsl(20, 90%, 50%)",
+    logo: backpackLogo,
   },
   {
     name: "coinbase",
     displayName: "Coinbase Wallet",
     description: "Coinbase Wallet",
-    color: "hsl(220, 90%, 50%)",
+    logo: coinbaseLogo,
   },
 ];
 
@@ -64,12 +67,11 @@ export default function WalletSelectionModal({
               disabled={isConnecting}
             >
               <div className="flex items-center gap-4 w-full">
-                <div
-                  className="w-12 h-12 rounded-full flex items-center justify-center"
-                  style={{ backgroundColor: wallet.color }}
-                >
-                  <Wallet className="w-6 h-6 text-white" />
-                </div>
+                <img
+                  src={wallet.logo}
+                  alt={wallet.displayName}
+                  className="w-12 h-12 rounded-lg object-cover"
+                />
                 <div className="flex-1 text-left">
                   <div className="font-semibold text-base">{wallet.displayName}</div>
                   <div className="text-sm opacity-70">{wallet.description}</div>
