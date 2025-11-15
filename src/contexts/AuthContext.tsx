@@ -88,7 +88,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.log('Connecting to wallet adapter...');
       // Connect to wallet
       const response = await walletAdapter.connect();
-      walletAddress = response.publicKey.toString();
+      
+      // Different wallets return publicKey in different ways
+      const publicKey = response?.publicKey || walletAdapter.publicKey;
+      if (!publicKey) {
+        throw new Error('Failed to get wallet public key');
+      }
+      
+      walletAddress = publicKey.toString();
       console.log('Wallet connected:', walletAddress);
 
       console.log('Requesting nonce...');
