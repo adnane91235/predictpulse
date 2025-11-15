@@ -322,7 +322,19 @@ export default function Navbar() {
             ) : (
               <Button
                 type="button"
-                onClick={() => setWalletModalOpen(true)}
+                onClick={async () => {
+                  console.log('Connect Wallet button clicked');
+                  setWalletModalOpen(true);
+                  // Fallback: if no wallet extension is detected, try direct connect to show helpful errors/toasts
+                  setTimeout(() => {
+                    const w: any = window as any;
+                    const detected = !!(w?.solana || w?.solflare || w?.backpack || w?.coinbaseSolana);
+                    if (!detected && !isConnecting) {
+                      console.log('No wallets detected - invoking direct connect fallback');
+                      connectWallet().catch((e: any) => console.warn('Direct connect fallback error:', e));
+                    }
+                  }, 150);
+                }}
                 size="sm"
                 style={{
                   display: "flex",
