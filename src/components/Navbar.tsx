@@ -73,14 +73,14 @@ export default function Navbar() {
   ];
 
   return (
-    <nav style={{
-      position: "sticky",
-      top: 0,
-      zIndex: 100,
-      background: "var(--pp-surface)",
-      borderBottom: "1px solid var(--pp-line)",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
-    }}>
+      <nav style={{
+        position: "sticky",
+        top: 0,
+        zIndex: 40, // Keep below dialog overlay (z-50)
+        background: "var(--pp-surface)",
+        borderBottom: "1px solid var(--pp-line)",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
+      }}>
       <div className="container mx-auto px-4">
         <div style={{
           display: "flex",
