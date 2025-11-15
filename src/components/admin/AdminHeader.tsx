@@ -1,11 +1,19 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Merge, Loader2, LogOut } from "lucide-react";
+import { RefreshCw, Merge, Loader2, Filter } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type AdminTab = "overview" | "markets" | "users" | "finance" | "system";
 
 interface AdminHeaderProps {
   currentTab: AdminTab;
+  onTabChange: (tab: AdminTab) => void;
   onRefresh?: () => void;
   onMerge?: () => void;
   merging?: boolean;
@@ -14,17 +22,42 @@ interface AdminHeaderProps {
 
 export function AdminHeader({
   currentTab,
+  onTabChange,
   onRefresh,
   onMerge,
   merging = false,
   refreshing = false,
 }: AdminHeaderProps) {
+  const tabLabels: Record<AdminTab, string> = {
+    overview: "Overview",
+    markets: "Markets",
+    users: "Users",
+    finance: "Finance",
+    system: "System"
+  };
   return (
     <header className="border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-16 items-center justify-between px-6">
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">Admin Panel</h1>
-          <p className="text-sm text-muted-foreground">Manage your platform</p>
+        <div className="flex items-center gap-4">
+          <div>
+            <h1 className="text-xl font-semibold text-foreground">Admin Panel</h1>
+            <p className="text-sm text-muted-foreground">Manage your platform</p>
+          </div>
+          
+          {/* Quick Category Filter */}
+          <Select value={currentTab} onValueChange={(value) => onTabChange(value as AdminTab)}>
+            <SelectTrigger className="w-[180px] bg-card">
+              <Filter className="h-4 w-4 mr-2" />
+              <SelectValue placeholder="Select category" />
+            </SelectTrigger>
+            <SelectContent className="bg-popover z-50">
+              <SelectItem value="overview">📊 Overview</SelectItem>
+              <SelectItem value="markets">🎯 Markets</SelectItem>
+              <SelectItem value="users">👥 Users</SelectItem>
+              <SelectItem value="finance">💰 Finance</SelectItem>
+              <SelectItem value="system">⚙️ System</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex items-center gap-2">

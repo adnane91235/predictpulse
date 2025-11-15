@@ -167,6 +167,7 @@ export default function Admin() {
         <div className="flex-1 flex flex-col overflow-hidden">
           <AdminHeader
             currentTab={currentTab}
+            onTabChange={setCurrentTab}
             onRefresh={currentTab === "markets" ? fetchOpenMarkets : undefined}
             onMerge={currentTab === "markets" ? mergeDuplicates : undefined}
             merging={merging}
