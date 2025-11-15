@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -74,9 +74,9 @@ export default function WalletSelectionModal({
           <DialogTitle className="text-center text-2xl font-bold">
             Connect Your Wallet
           </DialogTitle>
-          <p className="text-center text-sm opacity-70 mt-2">
+          <DialogDescription className="text-center text-sm opacity-70 mt-2">
             Choose your preferred Solana wallet to continue
-          </p>
+          </DialogDescription>
         </DialogHeader>
         
         <div className="grid gap-3 py-4">
