@@ -38,6 +38,10 @@ export default function Navbar() {
   const [walletModalOpen, setWalletModalOpen] = useState(false);
 
   useEffect(() => {
+    console.log('walletModalOpen state changed:', walletModalOpen);
+  }, [walletModalOpen]);
+
+  useEffect(() => {
     fetchCategories().then(setCategories);
   }, []);
 
@@ -320,7 +324,14 @@ export default function Navbar() {
               </>
             ) : (
               <Button
-                onClick={() => { setWalletModalOpen(true); toast.info('Select a wallet to connect'); }}
+                type="button"
+                onClick={(e) => { 
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('Connect Wallet button clicked'); 
+                  setWalletModalOpen(true); 
+                  console.log('walletModalOpen set to true');
+                }}
                 size="sm"
                 aria-haspopup="dialog"
                 aria-expanded={walletModalOpen}
@@ -421,7 +432,10 @@ export default function Navbar() {
       
       <WalletSelectionModal
         open={walletModalOpen}
-        onOpenChange={setWalletModalOpen}
+        onOpenChange={(open) => {
+          console.log('WalletSelectionModal onOpenChange called with:', open);
+          setWalletModalOpen(open);
+        }}
         onSelectWallet={handleWalletSelect}
         isConnecting={isConnecting}
       />

@@ -236,7 +236,14 @@ export default function NavbarFooter(){
               </DropdownMenu>
             ) : (
               <Button 
-                onClick={() => { setWalletModalOpen(true); toast.info('Select a wallet to connect'); }} 
+                type="button"
+                onClick={(e) => { 
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('NavbarFooter Connect button clicked');
+                  setWalletModalOpen(true); 
+                  console.log('NavbarFooter walletModalOpen set to true');
+                }} 
                 size="sm"
                 aria-haspopup="dialog"
                 aria-expanded={walletModalOpen}
