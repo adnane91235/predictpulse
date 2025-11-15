@@ -322,14 +322,11 @@ export default function Navbar() {
             ) : (
               <Button
                 type="button"
-                onClick={async () => {
+                onClick={() => {
                   console.log('Connect Wallet button clicked');
-                  try {
-                    await connectWallet();
-                  } catch (e) {
-                    console.warn('connectWallet error', e);
-                  }
+                  setWalletModalOpen(true);
                 }}
+                disabled={isConnecting}
                 size="sm"
                 style={{
                   display: "flex",
