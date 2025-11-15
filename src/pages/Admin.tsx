@@ -32,6 +32,7 @@ import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
 import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
 import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
 import { MarketResolutionHistory } from "@/components/admin/MarketResolutionHistory";
+import { AdminHeader } from "@/components/admin/AdminHeader";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -41,6 +42,8 @@ export default function Admin() {
   const [loading, setLoading] = React.useState(true);
   const [resolving, setResolving] = React.useState<string | null>(null);
   const [merging, setMerging] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [currentTab, setCurrentTab] = React.useState<"overview" | "markets" | "users" | "finance" | "system">("markets");
   const [confirmResolve, setConfirmResolve] = React.useState<{
     marketId: string;
     resolution: 'YES' | 'NO';
@@ -85,6 +88,7 @@ export default function Admin() {
   }, []);
 
   const fetchOpenMarkets = async () => {
+    setRefreshing(true);
     try {
       const { data, error } = await supabase
         .from('markets')
@@ -94,11 +98,13 @@ export default function Admin() {
 
       if (error) throw error;
       setMarkets(data || []);
+      toast.success('Markets refreshed');
     } catch (error) {
       console.error('Error fetching markets:', error);
       toast.error('Failed to load markets');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -168,6 +174,12 @@ export default function Admin() {
     }
   };
 
+  const handleSearch = (query: string) => {
+    // Implement search functionality
+    toast.info(`Searching for: ${query}`);
+    // You can add filtering logic here
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-muted/30 flex items-center justify-center">
@@ -190,28 +202,38 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-muted/30 font-sans">
+      {/* Admin Header - Sticky */}
+      <AdminHeader
+        currentTab={currentTab}
+        onRefresh={fetchOpenMarkets}
+        onMerge={mergeDuplicates}
+        onSearch={handleSearch}
+        merging={merging}
+        refreshing={refreshing}
+      />
+
       {/* Admin Tabs Header - Full Width, Sticky */}
-      <div className="sticky top-0 z-50 w-full bg-background border-b-2 mb-8">
-        <Tabs defaultValue="markets" className="w-full">
-          <TabsList className="w-full h-24 grid grid-cols-5 bg-background rounded-none p-3 gap-3">
-            <TabsTrigger value="overview" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
-              <BarChart3 size={28} />
+      <div className="sticky top-16 z-40 w-full bg-background border-b-2">
+        <Tabs value={currentTab} onValueChange={(v) => setCurrentTab(v as any)} className="w-full">
+          <TabsList className="w-full h-20 grid grid-cols-5 bg-background rounded-none p-2 gap-2">
+            <TabsTrigger value="overview" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <BarChart3 size={24} />
               <span>Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="markets" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
-              <TrendingUp size={28} />
+            <TabsTrigger value="markets" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <TrendingUp size={24} />
               <span>Markets</span>
             </TabsTrigger>
-            <TabsTrigger value="users" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
-              <Users size={28} />
+            <TabsTrigger value="users" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <Users size={24} />
               <span>Users</span>
             </TabsTrigger>
-            <TabsTrigger value="finance" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
-              <DollarSign size={28} />
+            <TabsTrigger value="finance" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <DollarSign size={24} />
               <span>Finance</span>
             </TabsTrigger>
-            <TabsTrigger value="system" className="gap-4 text-xl font-bold px-12 py-6 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
-              <Settings size={28} />
+            <TabsTrigger value="system" className="gap-3 text-lg font-semibold px-8 py-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all">
+              <Settings size={24} />
               <span>System</span>
             </TabsTrigger>
           </TabsList>
