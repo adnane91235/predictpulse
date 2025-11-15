@@ -26,6 +26,7 @@ import { useState, useEffect } from "react";
 import CategoryFilter from "@/components/CategoryFilter";
 import { fetchCategories } from "@/lib/apiClient";
 import WalletSelectionModal from "@/components/WalletSelectionModal";
+import { toast } from "sonner";
 
 export default function Navbar() {
   const nav = useNavigate();
@@ -319,9 +320,10 @@ export default function Navbar() {
               </>
             ) : (
               <Button
-                onClick={() => setWalletModalOpen(true)}
-                
+                onClick={() => { setWalletModalOpen(true); toast.info('Select a wallet to connect'); }}
                 size="sm"
+                aria-haspopup="dialog"
+                aria-expanded={walletModalOpen}
                 style={{
                   display: "flex",
                   alignItems: "center",
