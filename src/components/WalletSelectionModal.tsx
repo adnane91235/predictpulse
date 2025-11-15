@@ -67,7 +67,7 @@ export default function WalletSelectionModal({
 
       console.log('Detected wallets:', Array.from(installed));
       setInstalledWallets(installed);
-      setShowAllWallets(false);
+      setShowAllWallets(installed.size === 0);
     }
   }, [open]);
 
@@ -99,6 +99,11 @@ export default function WalletSelectionModal({
 
         {/* Wallet List */}
         <div className="px-6 py-4 space-y-2">
+          {installedWalletsList.length === 0 && (
+            <div className="text-sm text-muted-foreground bg-accent/40 border border-border/30 px-3 py-2 rounded">
+              No wallets detected. Choose a wallet below to install, then reopen this dialog to connect.
+            </div>
+          )}
           {/* Installed Wallets */}
           {installedWalletsList.map((wallet) => (
             <button
