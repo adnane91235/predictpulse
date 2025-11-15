@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { toast } from 'sonner';
 
 interface User {
   id: string;
@@ -161,7 +162,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       console.error('Wallet connection failed:', error);
       const errorMessage = error?.message || 'Unknown error occurred';
-      alert(`Failed to connect wallet: ${errorMessage}`);
+      toast.error('Failed to connect wallet', {
+        description: errorMessage,
+        action: {
+          label: 'Try again',
+          onClick: () => connectWallet(walletName),
+        },
+      });
     } finally {
       setIsConnecting(false);
     }
