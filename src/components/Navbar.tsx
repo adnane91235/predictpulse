@@ -298,23 +298,23 @@ export default function Navbar() {
                       )}
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
                       {user.username || "User"}
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => nav("/portfolio")}>
-                      <TrendingUp size={16} style={{ marginRight: "8px" }} />
-                      Portfolio
+                      <TrendingUp size={18} style={{ marginRight: "12px", opacity: 0.7 }} />
+                      <span>Portfolio</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => nav(`/profile/${user.username}`)}>
-                      <User size={16} style={{ marginRight: "8px" }} />
-                      Profile
+                      <User size={18} style={{ marginRight: "12px", opacity: 0.7 }} />
+                      <span>Profile</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={disconnectWallet}>
-                      <LogOut size={16} style={{ marginRight: "8px" }} />
-                      Disconnect
+                      <LogOut size={18} style={{ marginRight: "12px", opacity: 0.7 }} />
+                      <span>Disconnect</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -400,11 +400,11 @@ export default function Navbar() {
                   <Menu size={20} />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="end" className="w-56">
                 {navLinks.map((link) => (
                   <DropdownMenuItem key={link.to} onClick={() => nav(link.to)}>
-                    <link.icon size={16} style={{ marginRight: "8px" }} />
-                    {link.label}
+                    <link.icon size={18} style={{ marginRight: "12px", opacity: 0.7 }} />
+                    <span>{link.label}</span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
