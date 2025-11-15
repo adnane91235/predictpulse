@@ -225,8 +225,12 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
 }
 
 [role="dialog"] {
-  background: white !important;
-  background-color: hsl(0 0% 100%) !important;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: var(--pp-shadow-lg) !important;
 }
 
 [data-radix-dialog-overlay] {
@@ -235,8 +239,12 @@ button{font:inherit;cursor:pointer;transition:all 0.2s ease}
 }
 
 .dark [role="dialog"] {
-  background: hsl(222.2 84% 4.9%) !important;
-  background-color: hsl(222.2 84% 4.9%) !important;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: var(--pp-shadow-lg) !important;
 }
 
 /* Scrollbar styling */
