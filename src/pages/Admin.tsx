@@ -31,6 +31,7 @@ import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
 import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
 import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
 import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
+import { MarketResolutionHistory } from "@/components/admin/MarketResolutionHistory";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -411,6 +412,9 @@ export default function Admin() {
                 )}
               </ScrollArea>
             </Card>
+
+            {/* Market Resolution History */}
+            {adminSession && <MarketResolutionHistory accessToken={adminSession.access_token} />}
           </TabsContent>
 
           {/* Users Tab */}
