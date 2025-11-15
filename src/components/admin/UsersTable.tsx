@@ -29,7 +29,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Search, Ban, UserCheck, DollarSign, Shield, Loader2 } from "lucide-react";
+import { Search, Ban, UserCheck, DollarSign, Shield, Loader2, Download } from "lucide-react";
+import { usd } from "@/lib/format";
 
 interface User {
   id: string;
@@ -221,6 +222,30 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
     }
   };
 
+  const exportToCSV = () => {
+    const headers = ['Username', 'Wallet Address', 'Balance', 'Role', 'Status', 'Created At'];
+    const csvData = users.map(user => [
+      user.username,
+      user.wallet_address,
+      usd(user.balance_usd),
+      user.role,
+      user.active_ban ? `Banned: ${user.active_ban.reason}` : 'Active',
+      new Date(user.created_at).toLocaleDateString()
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...csvData.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `users_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    toast.success('Users exported to CSV');
+  };
+
   return (
     <div className="space-y-4">
       {/* Search */}
@@ -235,6 +260,10 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
           />
         </div>
         <Button type="submit">Search</Button>
+        <Button type="button" onClick={exportToCSV} variant="outline" disabled={users.length === 0}>
+          <Download className="h-4 w-4 mr-2" />
+          Export CSV
+        </Button>
       </form>
 
       {/* Table */}

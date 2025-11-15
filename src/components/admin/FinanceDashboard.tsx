@@ -1,8 +1,9 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { DollarSign, TrendingUp, FileText, Users } from "lucide-react";
+import { DollarSign, TrendingUp, FileText, Users, Download } from "lucide-react";
 import { toast } from "sonner";
 
 interface FinanceStats {
@@ -50,6 +51,42 @@ export function FinanceDashboard({ accessToken }: { accessToken: string }) {
     }
   };
 
+  const exportToCSV = () => {
+    if (!stats) return;
+
+    const headers = ['Metric', 'Value'];
+    const mainStats = [
+      ['Total Volume', `$${stats.totalVolume.toFixed(2)}`],
+      ['Platform Revenue', `$${stats.platformRevenue.toFixed(2)}`],
+      ['Resolved Markets', stats.resolvedMarkets.toString()],
+      ['Total Users', stats.totalUsers.toString()],
+    ];
+
+    const chartHeaders = ['Date', 'Volume', 'Revenue'];
+    const chartData = stats.chartData.map(item => [
+      item.date,
+      `$${item.volume.toFixed(2)}`,
+      `$${item.revenue.toFixed(2)}`
+    ]);
+
+    const csvContent = [
+      '=== Financial Summary ===',
+      headers.join(','),
+      ...mainStats.map(row => row.join(',')),
+      '',
+      '=== Daily Trends (Last 30 Days) ===',
+      chartHeaders.join(','),
+      ...chartData.map(row => row.join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `finance_report_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    toast.success('Financial report exported to CSV');
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
@@ -68,6 +105,14 @@ export function FinanceDashboard({ accessToken }: { accessToken: string }) {
 
   return (
     <div className="space-y-6">
+      {/* Export Button */}
+      <div className="flex justify-end">
+        <Button onClick={exportToCSV} variant="outline" size="sm">
+          <Download className="h-4 w-4 mr-2" />
+          Export Report
+        </Button>
+      </div>
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>

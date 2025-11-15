@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { toast } from "sonner";
 
 interface AuditLog {
@@ -76,12 +76,40 @@ export function AuditLogsViewer({ accessToken }: { accessToken: string }) {
     return 'outline';
   };
 
+  const exportToCSV = () => {
+    const headers = ['Action', 'Entity Type', 'Entity ID', 'Admin User', 'IP Address', 'Timestamp'];
+    const csvData = logs.map(log => [
+      log.action,
+      log.entity_type,
+      log.entity_id || 'N/A',
+      log.admin_user?.username || 'Unknown',
+      log.ip || 'N/A',
+      new Date(log.created_at).toLocaleString()
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...csvData.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `audit_logs_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    toast.success('Audit logs exported to CSV');
+  };
+
   return (
     <div className="space-y-6">
       {/* Filters */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Audit Log Filters</CardTitle>
+          <Button onClick={exportToCSV} variant="outline" size="sm" disabled={logs.length === 0}>
+            <Download className="h-4 w-4 mr-2" />
+            Export CSV
+          </Button>
         </CardHeader>
         <CardContent>
           <div className="flex gap-4 flex-wrap">
