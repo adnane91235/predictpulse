@@ -237,16 +237,8 @@ export default function NavbarFooter(){
             ) : (
               <Button 
                 type="button"
-                onClick={(e) => { 
-                  e.preventDefault();
-                  e.stopPropagation();
-                  console.log('NavbarFooter Connect button clicked');
-                  setWalletModalOpen(true); 
-                  console.log('NavbarFooter walletModalOpen set to true');
-                }} 
+                onClick={() => setWalletModalOpen(true)} 
                 size="sm"
-                aria-haspopup="dialog"
-                aria-expanded={walletModalOpen}
                 className="connect-wallet-btn"
                 style={{
                   background:"linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)",
