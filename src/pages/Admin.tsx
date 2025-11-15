@@ -508,7 +508,7 @@ export default function Admin() {
       </div>
 
       {/* Confirmation Dialog */}
-      <Dialog open={!!confirmResolve} onOpenChange={() => setConfirmResolve(null)}>
+      <Dialog open={!!confirmResolve} onOpenChange={(open) => { if (!open) setConfirmResolve(null); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Confirm Market Resolution</DialogTitle>
