@@ -9,6 +9,7 @@ import PageTransition from "./PageTransition";
 import MobileNav from "./MobileNav";
 import BackToTop from "./BackToTop";
 import { toast } from "sonner";
+import WalletSelectionModal from "@/components/WalletSelectionModal";
 
 interface CategoryCount {
   category: string;
@@ -24,6 +25,7 @@ export default function NavbarFooter(){
   const { user, isConnecting, connectWallet, disconnectWallet } = useAuth();
   const [categories, setCategories] = React.useState<CategoryCount[]>([]);
   const [copied, setCopied] = React.useState(false);
+  const [walletModalOpen, setWalletModalOpen] = React.useState(false);
   
   const copyAddress = () => {
     if (user?.walletAddress) {
@@ -32,6 +34,11 @@ export default function NavbarFooter(){
       toast.success("Address copied to clipboard");
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  const handleWalletSelect = async (walletName: string) => {
+    setWalletModalOpen(false);
+    await connectWallet(walletName);
   };
   
   React.useEffect(() => {
@@ -229,7 +236,7 @@ export default function NavbarFooter(){
               </DropdownMenu>
             ) : (
               <Button 
-                onClick={() => connectWallet()} 
+                onClick={() => setWalletModalOpen(true)} 
                 disabled={isConnecting} 
                 size="sm"
                 className="connect-wallet-btn"
@@ -379,6 +386,13 @@ export default function NavbarFooter(){
         </div>
       </footer>
       <BackToTop />
+      
+      <WalletSelectionModal
+        open={walletModalOpen}
+        onOpenChange={setWalletModalOpen}
+        onSelectWallet={handleWalletSelect}
+        isConnecting={isConnecting}
+      />
     </div>
   );
 }

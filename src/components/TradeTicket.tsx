@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getTradeQuote, executeTrade } from "@/lib/apiClient";
 import { toast } from "sonner";
 import { Market, Outcome } from "@/types/models";
+import WalletSelectionModal from "@/components/WalletSelectionModal";
 
 interface TradeTicketProps {
   market: Market;
@@ -15,6 +16,7 @@ export default function TradeTicket({ market, selectedOutcome }: TradeTicketProp
   const [quote, setQuote] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(false);
   const [executing, setExecuting] = React.useState(false);
+  const [walletModalOpen, setWalletModalOpen] = React.useState(false);
   
   // Use selected outcome or fallback to first outcome
   const activeOutcome = selectedOutcome || market.outcomes?.[0];
@@ -81,6 +83,11 @@ export default function TradeTicket({ market, selectedOutcome }: TradeTicketProp
     }
   };
 
+  const handleWalletSelect = async (walletName: string) => {
+    setWalletModalOpen(false);
+    await connectWallet(walletName);
+  };
+
   return (
     <div className="card" style={{padding:20,display:"flex",flexDirection:"column",gap:16}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
@@ -144,7 +151,7 @@ export default function TradeTicket({ market, selectedOutcome }: TradeTicketProp
       )}
       {!user && (
         <button 
-          onClick={() => connectWallet()} 
+          onClick={() => setWalletModalOpen(true)} 
           style={{
             padding:"14px",
             background:'linear-gradient(135deg, var(--pp-primary) 0%, #5B8CFF 100%)',
@@ -179,6 +186,13 @@ export default function TradeTicket({ market, selectedOutcome }: TradeTicketProp
           {executing ? 'Executing...' : `Buy ${activeOutcome?.label || 'Shares'}`}
         </button>
       )}
+      
+      <WalletSelectionModal
+        open={walletModalOpen}
+        onOpenChange={setWalletModalOpen}
+        onSelectWallet={handleWalletSelect}
+        isConnecting={false}
+      />
     </div>
   );
 }
