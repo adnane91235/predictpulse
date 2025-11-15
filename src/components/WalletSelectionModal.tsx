@@ -79,13 +79,14 @@ export default function WalletSelectionModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent 
-        className="sm:max-w-md p-0 border-0 bg-transparent gap-0"
+        className="sm:max-w-md p-0 gap-0 overflow-hidden"
         style={{
           background: 'rgba(17, 24, 39, 0.98)',
           backdropFilter: 'blur(20px)',
           borderRadius: '16px',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5)',
+          zIndex: 1000002,
         }}
       >
         {/* Header */}
