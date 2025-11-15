@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ExternalLink } from "lucide-react";
 import { useState, useEffect } from "react";
 import phantomLogo from "@/assets/wallets/phantom.png";
 import solflareLogo from "@/assets/wallets/solflare.png";
@@ -20,24 +20,28 @@ const wallets = [
     displayName: "Phantom",
     description: "A friendly Solana wallet",
     logo: phantomLogo,
+    website: "https://phantom.app/",
   },
   {
     name: "solflare",
     displayName: "Solflare",
     description: "Solflare Wallet",
     logo: solflareLogo,
+    website: "https://solflare.com/",
   },
   {
     name: "backpack",
     displayName: "Backpack",
     description: "Backpack Wallet",
     logo: backpackLogo,
+    website: "https://backpack.app/",
   },
   {
     name: "coinbase",
     displayName: "Coinbase Wallet",
     description: "Coinbase Wallet",
     logo: coinbaseLogo,
+    website: "https://www.coinbase.com/wallet",
   },
 ];
 
@@ -88,14 +92,11 @@ export default function WalletSelectionModal({
             const isInstalled = installedWallets.has(wallet.name);
             
             return (
-              <Button
+              <div
                 key={wallet.name}
-                variant="outline"
-                className="h-auto py-4 justify-start hover:border-primary/50 transition-all relative"
-                onClick={() => onSelectWallet(wallet.name)}
-                disabled={isConnecting}
+                className="border rounded-lg p-4 hover:border-primary/50 transition-all"
               >
-                <div className="flex items-center gap-4 w-full">
+                <div className="flex items-center gap-4">
                   <div className="relative">
                     <img
                       src={wallet.logo}
@@ -108,7 +109,7 @@ export default function WalletSelectionModal({
                       </div>
                     )}
                   </div>
-                  <div className="flex-1 text-left">
+                  <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <div className="font-semibold text-base">{wallet.displayName}</div>
                       {isInstalled && (
@@ -119,8 +120,28 @@ export default function WalletSelectionModal({
                     </div>
                     <div className="text-sm opacity-70">{wallet.description}</div>
                   </div>
+                  {isInstalled ? (
+                    <Button
+                      onClick={() => onSelectWallet(wallet.name)}
+                      disabled={isConnecting}
+                      size="sm"
+                      className="shrink-0"
+                    >
+                      Connect
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0"
+                      onClick={() => window.open(wallet.website, '_blank')}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-1" />
+                      Get Wallet
+                    </Button>
+                  )}
                 </div>
-              </Button>
+              </div>
             );
           })}
         </div>
