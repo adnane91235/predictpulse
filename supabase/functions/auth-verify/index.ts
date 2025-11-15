@@ -22,8 +22,13 @@ serve(async (req) => {
     const { walletChain, walletAddress, signature, message, username } = await req.json();
 
     if (!walletAddress || !signature || !message || walletChain !== 'solana') {
+      console.error('Invalid parameters:', { walletAddress: !!walletAddress, signature: !!signature, message: !!message, walletChain });
       return new Response(
-        JSON.stringify({ error: 'Invalid parameters' }),
+        JSON.stringify({ 
+          error: 'Invalid parameters',
+          errorType: 'INVALID_PARAMS',
+          message: 'Missing required authentication parameters'
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -31,8 +36,13 @@ serve(async (req) => {
     // Extract nonce from message
     const nonceMatch = message.match(/Nonce: ([a-f0-9-]+)/);
     if (!nonceMatch) {
+      console.error('Invalid message format - no nonce found:', message);
       return new Response(
-        JSON.stringify({ error: 'Invalid message format' }),
+        JSON.stringify({ 
+          error: 'Invalid message format',
+          errorType: 'INVALID_MESSAGE',
+          message: 'Authentication message does not contain a valid nonce'
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -47,8 +57,13 @@ serve(async (req) => {
       .single();
 
     if (nonceError || !nonceData) {
+      console.error('Nonce verification failed:', nonceError);
       return new Response(
-        JSON.stringify({ error: 'Invalid or expired nonce' }),
+        JSON.stringify({ 
+          error: 'Invalid or expired nonce',
+          errorType: 'NONCE_EXPIRED',
+          message: 'The authentication nonce has expired or already been used. Please try connecting again.'
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -66,15 +81,24 @@ serve(async (req) => {
       );
 
       if (!verified) {
+        console.error('Signature verification failed - invalid signature');
         return new Response(
-          JSON.stringify({ error: 'Invalid signature' }),
+          JSON.stringify({ 
+            error: 'Invalid signature',
+            errorType: 'INVALID_SIGNATURE',
+            message: 'The wallet signature could not be verified. Please ensure you signed the correct message.'
+          }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
     } catch (error) {
       console.error('Signature verification error:', error);
       return new Response(
-        JSON.stringify({ error: 'Signature verification failed' }),
+        JSON.stringify({ 
+          error: 'Signature verification failed',
+          errorType: 'SIGNATURE_ERROR',
+          message: 'An error occurred while verifying your signature. Please try again.'
+        }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -118,7 +142,11 @@ serve(async (req) => {
       if (createError) {
         console.error('Error creating user:', createError);
         return new Response(
-          JSON.stringify({ error: 'Failed to create user' }),
+          JSON.stringify({ 
+            error: 'Failed to create user',
+            errorType: 'USER_CREATE_ERROR',
+            message: 'Could not create your account. Please try again.'
+          }),
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -164,7 +192,11 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in auth-verify:', error);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
+      JSON.stringify({ 
+        error: 'Internal server error',
+        errorType: 'SERVER_ERROR',
+        message: 'An unexpected error occurred. Please try again.'
+      }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
