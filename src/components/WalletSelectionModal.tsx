@@ -76,7 +76,15 @@ export default function WalletSelectionModal({
         </DialogHeader>
         
         <div className="grid gap-3 py-4">
-          {wallets.map((wallet) => {
+          {wallets
+            .sort((a, b) => {
+              const aInstalled = installedWallets.has(a.name);
+              const bInstalled = installedWallets.has(b.name);
+              if (aInstalled && !bInstalled) return -1;
+              if (!aInstalled && bInstalled) return 1;
+              return 0;
+            })
+            .map((wallet) => {
             const isInstalled = installedWallets.has(wallet.name);
             
             return (
