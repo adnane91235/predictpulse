@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ChevronDown, ExternalLink, Loader2, X } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -91,6 +91,9 @@ export default function WalletSelectionModal({
             <DialogTitle className="text-center text-xl font-semibold">
               Connect a wallet on<br />Solana to continue
             </DialogTitle>
+            <DialogDescription className="sr-only" id="wallet-dialog-desc">
+              Choose a detected wallet to connect or open more options to install another wallet.
+            </DialogDescription>
           </DialogHeader>
         </div>
 
