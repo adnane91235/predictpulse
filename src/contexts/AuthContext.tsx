@@ -186,11 +186,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       toast.success('Wallet connected successfully!', { id: 'wallet-connect' });
     } catch (error: any) {
+      console.error('Wallet connection error:', error);
       toast.dismiss('wallet-connect');
+      
+      // Build raw error for copying
+      const rawError = JSON.stringify({
+        message: error?.message,
+        stack: error?.stack,
+        error: error?.error,
+        full: error
+      }, null, 2);
       
       // Parse and show specific error messages
       let errorTitle = 'Connection Failed';
       let errorMessage = error?.message || 'An unknown error occurred';
+      const isSignatureError = errorMessage.includes('signature') || errorMessage.includes('verify');
       
       // Categorize errors for better user feedback
       if (errorMessage.includes('rejected') || errorMessage.includes('denied') || errorMessage.includes('cancelled')) {
@@ -198,8 +208,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         errorMessage = 'You rejected the signature request. Please approve it in your wallet to connect.';
       } else if (errorMessage.includes('expired') || errorMessage.includes('nonce')) {
         errorTitle = 'Session Expired';
-      } else if (errorMessage.includes('signature') || errorMessage.includes('verify')) {
-        errorTitle = 'Verification Failed';
+      } else if (isSignatureError) {
+        errorTitle = 'Signature Verification Failed';
       } else if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
         errorTitle = 'Network Error';
         errorMessage = 'Could not connect to the server. Please check your internet connection.';
@@ -207,10 +217,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       toast.error(errorTitle, {
         description: errorMessage,
-        duration: 6000,
-        action: {
-          label: 'Try Again',
+        duration: 10000,
+        action: isSignatureError ? {
+          label: 'Retry',
           onClick: () => connectWallet(walletName),
+        } : undefined,
+        cancel: {
+          label: 'Copy Raw Error',
+          onClick: () => {
+            navigator.clipboard.writeText(rawError);
+            toast.success('Error details copied to clipboard');
+          },
         },
       });
     } finally {
