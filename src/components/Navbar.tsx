@@ -19,7 +19,8 @@ import {
   LogOut,
   Menu,
   Info,
-  Loader2
+  Loader2,
+  HelpCircle
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useState, useEffect } from "react";
@@ -70,6 +71,7 @@ export default function Navbar() {
     { to: "/portfolio", icon: Wallet, label: "Portfolio" },
     { to: "/leaderboard", icon: Trophy, label: "Leaderboard" },
     { to: "/about", icon: Info, label: "About" },
+    { to: "/faq", icon: HelpCircle, label: "FAQ" },
   ];
 
   return (
