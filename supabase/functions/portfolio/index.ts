@@ -103,17 +103,14 @@ serve(async (req) => {
     const { data: positions, error: positionsError } = await supabase
       .from('positions')
       .select(`
-        id,
         market_id,
-        outcome_key,
-        shares,
+        yes_shares,
+        no_shares,
         markets (
-          id,
           title,
           category,
           ends_at,
-          status,
-          b
+          status
         )
       `)
       .eq('user_id', user.id);
@@ -121,7 +118,7 @@ serve(async (req) => {
     if (positionsError) {
       console.error('Error fetching positions:', positionsError);
       return new Response(
-        JSON.stringify({ error: 'Failed to fetch positions', details: positionsError.message }),
+        JSON.stringify({ error: 'Failed to fetch positions' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -129,49 +126,39 @@ serve(async (req) => {
     // Calculate MTM and unrealized PnL for each position
     const enrichedPositions = await Promise.all(
       (positions || []).map(async (pos: any) => {
-        const { market_id, outcome_key, shares, markets } = pos;
+        const { market_id, yes_shares, no_shares, markets } = pos;
         
-        // Get current market outcomes to calculate price
+        // Get current market price from outcomes
         const { data: outcomes } = await supabase
           .from('outcomes')
           .select('key, shares')
           .eq('market_id', market_id);
 
-        if (!outcomes || outcomes.length === 0) {
-          console.error('No outcomes found for market:', market_id);
-          return null;
-        }
-
-        // Calculate LMSR price for this position's outcome
-        const b = markets?.b || 500;
-        const totalExp = outcomes.reduce((sum: number, o: any) => {
-          return sum + Math.exp(Number(o.shares) / b);
-        }, 0);
+        // Calculate LMSR prices
+        const b = 500;
+        const yesShares = outcomes?.find((o: any) => o.key === 'YES')?.shares || 0;
+        const noShares = outcomes?.find((o: any) => o.key === 'NO')?.shares || 0;
         
-        const outcomeShares = outcomes.find((o: any) => o.key === outcome_key)?.shares || 0;
-        const price = Math.exp(Number(outcomeShares) / b) / totalExp;
+        const yesPrice = Math.exp(yesShares / b) / (Math.exp(yesShares / b) + Math.exp(noShares / b));
+        const noPrice = 1 - yesPrice;
 
-        // MTM = current value of position
-        const mtmUsd = Number(shares) * price;
+        // MTM = current value of positions
+        const mtmUsd = (yes_shares * yesPrice) + (no_shares * noPrice);
 
-        // Get cost basis from trades for this specific position
+        // Get total cost basis from trades
         const { data: trades } = await supabase
           .from('trades')
-          .select('cost_usd, side')
+          .select('cost_usd')
           .eq('user_id', user.id)
-          .eq('market_id', market_id)
-          .eq('outcome_key', outcome_key);
+          .eq('market_id', market_id);
 
-        const totalCost = trades?.reduce((sum: number, t: any) => {
-          return sum + (t.side === 'BUY' ? Number(t.cost_usd) : -Number(t.cost_usd));
-        }, 0) || 0;
-        
+        const totalCost = trades?.reduce((sum: number, t: any) => sum + Number(t.cost_usd), 0) || 0;
         const unrealizedPnlUsd = mtmUsd - totalCost;
 
         return {
           marketId: market_id,
-          outcomeKey: outcome_key,
-          shares: Number(shares),
+          yesShares: Number(yes_shares),
+          noShares: Number(no_shares),
           mtmUsd,
           unrealizedPnlUsd,
           market: markets,
@@ -179,11 +166,8 @@ serve(async (req) => {
       })
     );
 
-    // Filter out any null positions
-    const validPositions = enrichedPositions.filter(p => p !== null);
-
     return new Response(
-      JSON.stringify(validPositions),
+      JSON.stringify(enrichedPositions),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {

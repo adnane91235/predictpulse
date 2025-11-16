@@ -1,77 +1,51 @@
 import { Card } from "@/components/ui/card";
-import { Clock } from "lucide-react";
+import { LucideIcon } from "lucide-react";
 
 interface StatCardProps {
   title: string;
   value: string | number;
-  color: "orange" | "emerald" | "pink" | "cyan";
-  sparklineData?: number[];
-  updateTime?: string;
+  icon: LucideIcon;
+  change?: string;
+  gradient: string;
+  chartData?: number[];
 }
 
-export function StatCard({ title, value, color, sparklineData = [], updateTime = "2:15 am" }: StatCardProps) {
-  const colorClasses = {
-    orange: "bg-gradient-to-br from-orange-400 to-orange-500",
-    emerald: "bg-gradient-to-br from-emerald-400 to-emerald-500",
-    pink: "bg-gradient-to-br from-pink-400 to-pink-500",
-    cyan: "bg-gradient-to-br from-cyan-400 to-cyan-500",
-  };
-
-  const renderSparkline = () => {
-    if (sparklineData.length === 0) return null;
-    
-    const max = Math.max(...sparklineData);
-    const min = Math.min(...sparklineData);
-    const range = max - min || 1;
-    
-    const points = sparklineData.map((val, i) => {
-      const x = (i / (sparklineData.length - 1)) * 100;
-      const y = 100 - ((val - min) / range) * 100;
-      return `${x},${y}`;
-    }).join(' ');
-
-    return (
-      <svg className="w-24 h-12 absolute right-4 bottom-4 opacity-30" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <polyline
-          points={points}
-          fill="none"
-          stroke="white"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {sparklineData.map((val, i) => {
-          const x = (i / (sparklineData.length - 1)) * 100;
-          const y = 100 - ((val - min) / range) * 100;
-          return (
-            <rect
-              key={i}
-              x={x - 1.5}
-              y={y - 2}
-              width="3"
-              height="4"
-              fill="white"
-              rx="1"
-            />
-          );
-        })}
-      </svg>
-    );
-  };
-
+export function StatCard({ title, value, icon: Icon, change, gradient, chartData }: StatCardProps) {
   return (
-    <Card className={`relative overflow-hidden border-0 ${colorClasses[color]} text-white p-6`}>
-      <div className="space-y-1">
-        <h3 className="text-3xl font-bold">{value}</h3>
-        <p className="text-sm text-white/90 font-medium">{title}</p>
+    <Card className={`relative overflow-hidden border-0 ${gradient}`}>
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <p className="text-white/80 text-sm font-medium mb-1">{title}</p>
+            <h3 className="text-3xl font-bold text-white">{value}</h3>
+          </div>
+          <div className="bg-white/20 p-3 rounded-lg backdrop-blur-sm">
+            <Icon className="h-6 w-6 text-white" />
+          </div>
+        </div>
+        
+        {change && (
+          <div className="flex items-center gap-2 text-white/90 text-sm">
+            <span className="text-xs">📈</span>
+            <span>{change}</span>
+          </div>
+        )}
+        
+        {chartData && (
+          <div className="absolute bottom-0 right-0 w-32 h-16 opacity-30">
+            <svg width="100%" height="100%" viewBox="0 0 100 50" preserveAspectRatio="none">
+              <polyline
+                fill="none"
+                stroke="white"
+                strokeWidth="2"
+                points={chartData.map((val, idx) => 
+                  `${(idx / (chartData.length - 1)) * 100},${50 - (val * 40)}`
+                ).join(' ')}
+              />
+            </svg>
+          </div>
+        )}
       </div>
-      
-      <div className="flex items-center gap-1 mt-4 text-xs text-white/80">
-        <Clock className="h-3 w-3" />
-        <span>update : {updateTime}</span>
-      </div>
-
-      {renderSparkline()}
     </Card>
   );
 }
