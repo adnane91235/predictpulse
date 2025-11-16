@@ -120,15 +120,15 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
       </div>
 
       {/* Main Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Trading Volume Chart */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card>
+          <CardHeader className="pb-2">
             <CardTitle>Trading Analytics</CardTitle>
             <div className="text-xs text-muted-foreground">Last 7 days</div>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+          <CardContent className="pt-2">
+            <ResponsiveContainer width="100%" height={200}>
               <AreaChart data={volumeData}>
                 <defs>
                   <linearGradient id="colorVolume" x1="0" y1="0" x2="0" y2="1">
@@ -174,11 +174,11 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
 
         {/* System Health Radial */}
         <Card>
-          <CardHeader>
-            <CardTitle>System Health</CardTitle>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">System Health</CardTitle>
           </CardHeader>
-          <CardContent className="flex items-center justify-center">
-            <ResponsiveContainer width="100%" height={300}>
+          <CardContent className="flex items-center justify-center pt-2">
+            <ResponsiveContainer width="100%" height={180}>
               <RadialBarChart 
                 cx="50%" 
                 cy="50%" 
@@ -218,14 +218,14 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
       </div>
 
       {/* Second Row of Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Activity Chart */}
         <Card>
-          <CardHeader>
-            <CardTitle>User Activity (24h)</CardTitle>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">User Activity (24h)</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
+          <CardContent className="pt-2">
+            <ResponsiveContainer width="100%" height={180}>
               <BarChart data={activityData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="hour" stroke="hsl(var(--muted-foreground))" fontSize={12} />
@@ -247,11 +247,11 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
 
         {/* Category Distribution */}
         <Card>
-          <CardHeader>
-            <CardTitle>Market Categories</CardTitle>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Market Categories</CardTitle>
           </CardHeader>
-          <CardContent className="flex items-center justify-center">
-            <ResponsiveContainer width="100%" height={250}>
+          <CardContent className="flex items-center justify-center pt-2">
+            <ResponsiveContainer width="100%" height={180}>
               <PieChart>
                 <Pie
                   data={categoryData}

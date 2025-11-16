@@ -104,12 +104,12 @@ export function MarketAnalytics({ accessToken }: { accessToken: string }) {
         <TabsContent value="performance" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
-              <CardHeader>
-                <CardTitle>Trading Volume Trend</CardTitle>
-                <CardDescription>Last 30 days</CardDescription>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Trading Volume Trend</CardTitle>
+                <CardDescription className="text-xs">Last 30 days</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+              <CardContent className="pt-2">
+                <ResponsiveContainer width="100%" height={200}>
                   <AreaChart data={data.volumeTrend}>
                     <defs>
                       <linearGradient id="volumeGradient" x1="0" y1="0" x2="0" y2="1">
@@ -141,12 +141,12 @@ export function MarketAnalytics({ accessToken }: { accessToken: string }) {
             </Card>
 
             <Card>
-              <CardHeader>
-                <CardTitle>Market Creation Trend</CardTitle>
-                <CardDescription>New markets per day (Last 30 days)</CardDescription>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Market Creation Trend</CardTitle>
+                <CardDescription className="text-xs">New markets per day (Last 30 days)</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+              <CardContent className="pt-2">
+                <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={data.marketCreationTrend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis dataKey="label" stroke="hsl(var(--muted-foreground))" />
@@ -172,13 +172,13 @@ export function MarketAnalytics({ accessToken }: { accessToken: string }) {
           </div>
 
           <Card>
-            <CardHeader>
-              <CardTitle>Market Status Distribution</CardTitle>
-              <CardDescription>Current market states</CardDescription>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Market Status Distribution</CardTitle>
+              <CardDescription className="text-xs">Current market states</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-2">
               <div className="flex items-center justify-center">
-                <ResponsiveContainer width="100%" height={300}>
+                <ResponsiveContainer width="100%" height={200}>
                   <PieChart>
                     <Pie
                       data={data.statusDistribution}
