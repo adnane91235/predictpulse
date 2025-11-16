@@ -6,424 +6,731 @@ import {
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { HelpCircle, TrendingUp, Wallet, DollarSign, Shield, Clock, Users, BarChart3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { 
+  HelpCircle, 
+  TrendingUp, 
+  Wallet, 
+  DollarSign, 
+  Shield, 
+  Clock, 
+  Users, 
+  BarChart3,
+  Zap,
+  Target,
+  Award,
+  Lock,
+  ArrowRight,
+  CheckCircle2,
+  AlertCircle,
+  Info
+} from "lucide-react";
+import { useState } from "react";
 
 export default function Faq() {
+  const [activeCategory, setActiveCategory] = useState("all");
+
+  const categories = [
+    { id: "all", label: "All Topics", icon: HelpCircle },
+    { id: "getting-started", label: "Getting Started", icon: Zap },
+    { id: "trading", label: "Trading & Markets", icon: TrendingUp },
+    { id: "financial", label: "Financial", icon: DollarSign },
+    { id: "security", label: "Security", icon: Shield },
+  ];
+
   return (
-    <div className="min-h-screen" style={{ background: "var(--pp-bg)" }}>
-      <div className="container mx-auto px-4 py-8 md:py-12">
+    <div className="min-h-screen relative overflow-hidden" style={{ background: "var(--pp-bg)" }}>
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div 
+          className="absolute -top-40 -right-40 w-80 h-80 rounded-full opacity-10 animate-pulse"
+          style={{ background: "var(--pp-primary)" }}
+        />
+        <div 
+          className="absolute top-1/2 -left-40 w-96 h-96 rounded-full opacity-5 animate-pulse"
+          style={{ background: "var(--pp-positive)", animationDelay: "1s" }}
+        />
+        <div 
+          className="absolute bottom-20 right-1/3 w-64 h-64 rounded-full opacity-5 animate-pulse"
+          style={{ background: "var(--pp-primary)", animationDelay: "2s" }}
+        />
+      </div>
+
+      <div className="container mx-auto px-4 py-8 md:py-16 relative z-10">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <HelpCircle className="w-8 h-8" style={{ color: "var(--pp-primary)" }} />
-            <h1 
-              className="text-4xl md:text-5xl font-bold"
+        <div className="text-center mb-16 animate-fade-in">
+          <div className="inline-flex items-center gap-3 mb-6">
+            <div 
+              className="p-3 rounded-xl"
               style={{ 
-                fontFamily: "Inter Tight",
-                color: "var(--pp-text)"
+                background: "var(--pp-primary-glow)",
+                border: "1px solid var(--pp-primary-ink)"
               }}
             >
-              שאלות נפוצות
-            </h1>
+              <HelpCircle className="w-10 h-10" style={{ color: "var(--pp-primary)" }} />
+            </div>
           </div>
+          
+          <h1 
+            className="text-5xl md:text-6xl font-bold mb-6 tracking-tight"
+            style={{ 
+              fontFamily: "Inter Tight",
+              color: "var(--pp-text)",
+              background: `linear-gradient(135deg, var(--pp-text) 0%, var(--pp-primary) 100%)`,
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text"
+            }}
+          >
+            Frequently Asked Questions
+          </h1>
+          
           <p 
-            className="text-lg md:text-xl max-w-2xl mx-auto"
+            className="text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed"
             style={{ color: "var(--pp-text-secondary)" }}
           >
-            כל מה שצריך לדעת על PredictPlus - פלטפורמת החיזוי והמסחר המתקדמת
+            Everything you need to know about <span className="font-semibold" style={{ color: "var(--pp-primary)" }}>PredictPlus</span> - 
+            the advanced prediction market platform
           </p>
+
+          {/* Stats Bar */}
+          <div className="flex flex-wrap justify-center gap-6 mt-10">
+            {[
+              { label: "Active Markets", value: "500+", icon: TrendingUp },
+              { label: "Total Volume", value: "$10M+", icon: BarChart3 },
+              { label: "Traders", value: "50K+", icon: Users },
+            ].map((stat, idx) => (
+              <div 
+                key={idx}
+                className="flex items-center gap-3 px-6 py-3 rounded-xl hover-scale"
+                style={{ 
+                  background: "var(--pp-surface)",
+                  border: "1px solid var(--pp-line)",
+                  boxShadow: "var(--pp-shadow-sm)"
+                }}
+              >
+                <stat.icon className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
+                <div className="text-left">
+                  <div className="text-2xl font-bold" style={{ color: "var(--pp-text)" }}>
+                    {stat.value}
+                  </div>
+                  <div className="text-xs" style={{ color: "var(--pp-text-secondary)" }}>
+                    {stat.label}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Quick Guide Cards */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
-          <Card>
-            <CardHeader>
-              <TrendingUp className="w-8 h-8 mb-2" style={{ color: "var(--pp-primary)" }} />
-              <CardTitle>איך לבצע חיזוי?</CardTitle>
-              <CardDescription>
-                קנה מניות 'כן' או 'לא' בהתאם לחיזוי שלך. קניית מניות היא כמו הימור על התוצאה. הסיכויים משתנים בזמן אמת כשסוחרים אחרים מהמרים.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <Wallet className="w-8 h-8 mb-2" style={{ color: "var(--pp-positive)" }} />
-              <CardTitle>איך לטעון חשבון?</CardTitle>
-              <CardDescription>
-                טען את החשבון שלך עם קריפטו, כרטיס אשראי/חיוב, או העברה בנקאית - ואז אתה מוכן להמר. אין מגבלות על הימורים ואין עמלות.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <DollarSign className="w-8 h-8 mb-2" style={{ color: "var(--pp-warning)" }} />
-              <CardTitle>איך למכור ולרווח?</CardTitle>
-              <CardDescription>
-                מכור את מניות ה'כן' או 'לא' שלך בכל עת, או חכה עד שהשוק מסתיים כדי לפדות מניות מנצחות תמורת $1 כל אחת. צור חשבון ובצע את העסקה הראשונה שלך תוך דקות.
-              </CardDescription>
-            </CardHeader>
-          </Card>
+        {/* Quick Start Guide */}
+        <div className="grid md:grid-cols-3 gap-6 mb-16">
+          {[
+            {
+              icon: Target,
+              title: "Make Predictions",
+              description: "Buy 'Yes' or 'No' shares based on your prediction. Odds shift in real-time as other traders participate.",
+              gradient: "linear-gradient(135deg, var(--pp-primary), var(--pp-primary-hover))"
+            },
+            {
+              icon: Wallet,
+              title: "Fund Your Account",
+              description: "Add funds with crypto, credit card, or bank transfer. No bet limits, zero platform fees.",
+              gradient: "linear-gradient(135deg, var(--pp-positive), var(--pp-positive-hover))"
+            },
+            {
+              icon: Award,
+              title: "Earn Rewards",
+              description: "Sell shares anytime or hold until market resolution. Winning shares redeem at $1 each.",
+              gradient: "linear-gradient(135deg, var(--pp-warning), #D97706)"
+            }
+          ].map((item, idx) => (
+            <Card 
+              key={idx}
+              className="group hover-scale cursor-pointer transition-all duration-300 animate-fade-in border-0"
+              style={{ 
+                animationDelay: `${idx * 100}ms`,
+                background: "var(--pp-surface)",
+                boxShadow: "var(--pp-shadow-md)"
+              }}
+            >
+              <CardHeader>
+                <div 
+                  className="w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"
+                  style={{ background: item.gradient }}
+                >
+                  <item.icon className="w-7 h-7 text-white" />
+                </div>
+                <CardTitle className="text-xl" style={{ color: "var(--pp-text)" }}>
+                  {item.title}
+                </CardTitle>
+                <CardDescription className="text-base leading-relaxed">
+                  {item.description}
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
         </div>
 
-        {/* Main FAQ Accordion */}
-        <Card className="mb-8">
+        {/* Category Filter */}
+        <div className="flex flex-wrap justify-center gap-3 mb-12">
+          {categories.map((cat) => (
+            <Button
+              key={cat.id}
+              variant={activeCategory === cat.id ? "default" : "outline"}
+              onClick={() => setActiveCategory(cat.id)}
+              className="gap-2 transition-all duration-300"
+              style={activeCategory === cat.id ? {
+                background: "var(--pp-primary)",
+                color: "white",
+                borderColor: "var(--pp-primary)"
+              } : {
+                background: "var(--pp-surface)",
+                color: "var(--pp-text)",
+                borderColor: "var(--pp-line)"
+              }}
+            >
+              <cat.icon className="w-4 h-4" />
+              {cat.label}
+            </Button>
+          ))}
+        </div>
+
+        {/* FAQ Accordion */}
+        <Card 
+          className="mb-12 border-0"
+          style={{ 
+            background: "var(--pp-surface)",
+            boxShadow: "var(--pp-shadow-lg)"
+          }}
+        >
           <CardHeader>
-            <CardTitle className="text-2xl">שאלות ותשובות מקיפות</CardTitle>
+            <CardTitle className="text-3xl" style={{ fontFamily: "Inter Tight", color: "var(--pp-text)" }}>
+              Detailed Answers
+            </CardTitle>
+            <CardDescription className="text-base">
+              Click on any question to expand and read the full answer
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Accordion type="single" collapsible className="w-full">
+              
               {/* Getting Started */}
-              <AccordionItem value="item-1">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                    <span className="font-semibold">מה זה PredictPlus ואיך זה עובד?</span>
+              <AccordionItem value="item-1" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "var(--pp-primary-glow)" }}
+                    >
+                      <Users className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      What is PredictPlus and how does it work?
+                    </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p>
-                      PredictPlus היא פלטפורמת שווקים לחיזוי (Prediction Markets) המאפשרת לך להמר על תוצאות של אירועים עתידיים בעולם האמיתי. המערכת מבוססת על טכנולוגיית Blockchain ומשתמשת באלגוריתם תמחור מתקדם (LMSR) לקביעת מחירים דינמיים.
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <p className="text-base leading-relaxed">
+                      PredictPlus is a <strong>prediction market platform</strong> where you can trade on the outcomes of real-world events. 
+                      Built on blockchain technology, we use an advanced <strong>LMSR (Logarithmic Market Scoring Rule)</strong> algorithm 
+                      for dynamic pricing.
                     </p>
-                    <p>
-                      כשאתה קונה מניות "כן" או "לא", אתה למעשה משקיע באמונה שלך בתוצאה מסוימת. ככל שיותר אנשים מאמינים באותה תוצאה, כך המחיר עולה. ברגע שהאירוע מסתיים והתוצאה ידועה, בעלי המניות המנצחות מקבלים $1 לכל מניה.
+                    <p className="text-base leading-relaxed">
+                      When you buy "Yes" or "No" shares, you're investing in your belief about a specific outcome. As more people 
+                      agree with you, the price increases. When the event concludes and the outcome is known, winning shareholders 
+                      receive $1 per share.
                     </p>
-                    <Badge variant="outline">טכנולוגיה מתקדמת</Badge>
-                    <Badge variant="outline">מחירים בזמן אמת</Badge>
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      <Badge variant="outline" className="text-sm py-1.5">
+                        <CheckCircle2 className="w-3 h-3 mr-1" />
+                        Advanced Technology
+                      </Badge>
+                      <Badge variant="outline" className="text-sm py-1.5">
+                        <CheckCircle2 className="w-3 h-3 mr-1" />
+                        Real-time Pricing
+                      </Badge>
+                      <Badge variant="outline" className="text-sm py-1.5">
+                        <CheckCircle2 className="w-3 h-3 mr-1" />
+                        Blockchain-Based
+                      </Badge>
+                    </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="item-2">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <Wallet className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
-                    <span className="font-semibold">איך אני פותח חשבון ומתחיל?</span>
+              <AccordionItem value="item-2" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "var(--pp-positive-glow)" }}
+                    >
+                      <Zap className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      How do I get started and create an account?
+                    </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="font-medium">תהליך הפתיחה פשוט וקל:</p>
-                    <ol className="list-decimal list-inside space-y-2 mr-4">
-                      <li>התחבר עם ארנק Solana (Phantom, Solflare, Coinbase Wallet או Backpack)</li>
-                      <li>הארנק שלך יצור אוטומטית חשבון במערכת</li>
-                      <li>טען יתרה לחשבון (קריפטו, כרטיס אשראי או העברה בנקאית)</li>
-                      <li>התחל לסחור בשווקים שמעניינים אותך</li>
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                      Getting started is incredibly simple:
+                    </p>
+                    <ol className="space-y-3">
+                      {[
+                        "Connect your Solana wallet (Phantom, Solflare, Coinbase Wallet, or Backpack)",
+                        "Your wallet automatically creates an account in our system",
+                        "Fund your account (crypto, credit card, or bank transfer)",
+                        "Start trading on markets that interest you"
+                      ].map((step, idx) => (
+                        <li key={idx} className="flex gap-3">
+                          <div 
+                            className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 font-bold"
+                            style={{ background: "var(--pp-primary)", color: "white" }}
+                          >
+                            {idx + 1}
+                          </div>
+                          <span className="pt-1 text-base">{step}</span>
+                        </li>
+                      ))}
                     </ol>
-                    <p>
-                      <strong>חשוב לדעת:</strong> התהליך כולו לוקח פחות מ-5 דקות, ואתה יכול להתחיל לסחור מיד לאחר טעינת היתרה.
-                    </p>
+                    <div 
+                      className="p-4 rounded-lg mt-4"
+                      style={{ background: "var(--pp-positive-light)", border: "1px solid var(--pp-positive)" }}
+                    >
+                      <p className="font-semibold flex items-center gap-2" style={{ color: "var(--pp-positive-hover)" }}>
+                        <CheckCircle2 className="w-5 h-5" />
+                        Quick Setup
+                      </p>
+                      <p style={{ color: "var(--pp-text-secondary)" }}>
+                        The entire process takes less than 5 minutes, and you can start trading immediately after funding.
+                      </p>
+                    </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="item-3">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="w-5 h-5" style={{ color: "var(--pp-warning)" }} />
-                    <span className="font-semibold">איך עובד התמחור? למה המחירים משתנים?</span>
+              <AccordionItem value="item-3" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "rgba(245, 158, 11, 0.1)" }}
+                    >
+                      <BarChart3 className="w-5 h-5" style={{ color: "var(--pp-warning)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      How does the pricing work? Why do prices change?
+                    </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p>
-                      המערכת משתמשת באלגוריתם <strong>LMSR (Logarithmic Market Scoring Rule)</strong> - מנגנון תמחור אוטומטי שמבטיח נזילות תמידית ומחירים הוגנים.
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <p className="text-base leading-relaxed">
+                      We use the <strong>LMSR (Logarithmic Market Scoring Rule)</strong> algorithm - an automated pricing 
+                      mechanism that ensures constant liquidity and fair prices.
                     </p>
-                    <p className="font-medium">כך זה עובד:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li>כשאתה קונה מניות "כן", המחיר שלהן עולה והמחיר של "לא" יורד</li>
-                      <li>המחירים תמיד מסתכמים ל-100% (אם "כן" ב-70¢, "לא" יהיה ב-30¢)</li>
-                      <li>ככל שיותר כסף נסחר בשוק, כך השפעת כל עסקה על המחיר קטנה יותר</li>
-                      <li>המחיר משקף את הסיכוי הקולקטיבי שהשוק נותן לכל תוצאה</li>
-                    </ul>
-                    <p>
-                      <strong>דוגמה:</strong> אם מניות "כן" עולות 65¢, המשמעות היא שהשוק מעריך 65% סיכוי שהאירוע יקרה.
-                    </p>
+                    <div className="space-y-3">
+                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                        How it works:
+                      </p>
+                      <ul className="space-y-2">
+                        <li className="flex gap-2 text-base">
+                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
+                          <span>When you buy "Yes" shares, their price increases and "No" price decreases</span>
+                        </li>
+                        <li className="flex gap-2 text-base">
+                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
+                          <span>Prices always sum to 100% (if "Yes" is 70¢, "No" will be 30¢)</span>
+                        </li>
+                        <li className="flex gap-2 text-base">
+                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
+                          <span>More trading volume means each trade has less price impact</span>
+                        </li>
+                        <li className="flex gap-2 text-base">
+                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
+                          <span>Price reflects the collective probability the market assigns to each outcome</span>
+                        </li>
+                      </ul>
+                    </div>
+                    <div 
+                      className="p-4 rounded-lg"
+                      style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+                    >
+                      <p className="font-semibold mb-2" style={{ color: "var(--pp-text)" }}>
+                        💡 Example:
+                      </p>
+                      <p className="text-base">
+                        If "Yes" shares are trading at 65¢, it means the market estimates a 65% probability that the event will occur.
+                      </p>
+                    </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="item-4">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                    <span className="font-semibold">איך אני עושה רווח מהעסקאות?</span>
+              <AccordionItem value="item-4" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "var(--pp-positive-glow)" }}
+                    >
+                      <DollarSign className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      How do I make profit from trading?
+                    </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="font-medium">יש שתי דרכים עיקריות להרוויח:</p>
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                      There are two main ways to profit:
+                    </p>
                     
-                    <div className="bg-muted/50 p-4 rounded-lg">
-                      <p className="font-semibold mb-2">1. מסחר פעיל (Trading)</p>
-                      <p>קנה מניות במחיר נמוך ומכור במחיר גבוה, בדיוק כמו בבורסה. אם קנית "כן" ב-40¢ והמחיר עלה ל-60¢, אתה יכול למכור ולרווח 20¢ למניה.</p>
+                    <div 
+                      className="p-5 rounded-xl"
+                      style={{ background: "var(--pp-primary-glow)", border: "1px solid var(--pp-primary-ink)" }}
+                    >
+                      <div className="flex items-start gap-3 mb-2">
+                        <TrendingUp className="w-6 h-6 flex-shrink-0" style={{ color: "var(--pp-primary)" }} />
+                        <div>
+                          <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-text)" }}>
+                            1. Active Trading
+                          </p>
+                          <p className="text-base">
+                            Buy shares at a low price and sell at a higher price, just like stocks. If you bought "Yes" at 40¢ 
+                            and the price rises to 60¢, you can sell and profit 20¢ per share.
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="bg-muted/50 p-4 rounded-lg">
-                      <p className="font-semibold mb-2">2. החזקה עד הסוף (Hold to Resolution)</p>
-                      <p>החזק את המניות עד שהשוק מסתיים. אם חזית נכון, כל מניה שלך שווה $1. אם קנית ב-60¢ וחזית נכון, הרווח שלך הוא 40¢ למניה (67% תשואה!).</p>
+                    <div 
+                      className="p-5 rounded-xl"
+                      style={{ background: "var(--pp-positive-glow)", border: "1px solid var(--pp-positive-light)" }}
+                    >
+                      <div className="flex items-start gap-3 mb-2">
+                        <Award className="w-6 h-6 flex-shrink-0" style={{ color: "var(--pp-positive)" }} />
+                        <div>
+                          <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-text)" }}>
+                            2. Hold to Resolution
+                          </p>
+                          <p className="text-base">
+                            Hold shares until the market closes. If you predicted correctly, each share is worth $1. 
+                            If you bought at 60¢ and predicted right, your profit is 40¢ per share (67% return!).
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
-                    <p>
-                      <strong>טיפ חשוב:</strong> אתה יכול לשלב את שתי האסטרטגיות - למכור חלק מהמניות כשהמחיר עולה ולהחזיק חלק עד הסוף.
-                    </p>
+                    <div 
+                      className="p-4 rounded-lg"
+                      style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid var(--pp-warning)" }}
+                    >
+                      <p className="font-semibold flex items-center gap-2" style={{ color: "var(--pp-warning)" }}>
+                        <Info className="w-5 h-5" />
+                        Pro Tip
+                      </p>
+                      <p className="text-base">
+                        You can combine both strategies - sell some shares when the price rises and hold others until resolution.
+                      </p>
+                    </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="item-5">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                    <span className="font-semibold">מה זה Order Book ואיך אני משתמש בו?</span>
+              <AccordionItem value="item-5" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "var(--pp-positive-glow)" }}
+                    >
+                      <Shield className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      Is my money safe? What about security?
+                    </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p>
-                      ה-Order Book (ספר ההזמנות) מציג את כל פעילות המסחר בשוק בזמן אמת. זה כלי חיוני להבנת הדינמיקה של השוק ולקבלת החלטות מושכלות.
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <p className="text-base leading-relaxed">
+                      Security is our top priority. We implement multiple layers of protection:
                     </p>
                     
-                    <p className="font-medium">מה תראה ב-Order Book:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li><strong>עסקאות אחרונות:</strong> מי קנה/מכר, כמה מניות ובאיזה מחיר</li>
-                      <li><strong>זמן ריאלי:</strong> כל עסקה חדשה מופיעה מיד עם אנימציה</li>
-                      <li><strong>היסטוריה מלאה:</strong> עקוב אחרי מגמות ופעילות סוחרים אחרים</li>
-                      <li><strong>נתוני מחיר:</strong> ראה את התנודתיות והמחירים הממוצעים</li>
-                    </ul>
-
-                    <p>
-                      <strong>שימוש מתקדם:</strong> סוחרים מנוסים משתמשים ב-Order Book כדי לזהות מגמות, לראות היכן יש עניין רב (תמיכה/התנגדות), ולתזמן את הכניסה והיציאה שלהם מעסקאות.
-                    </p>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-6">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
-                    <span className="font-semibold">האם הכסף שלי בטוח? מה עם אבטחה?</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="font-medium">אבטחה היא בראש סדר העדיפויות שלנו:</p>
-                    
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li><strong>חיבור ארנק מאובטח:</strong> כל התחברות דורשת חתימה קריפטוגרפית מהארנק שלך</li>
-                      <li><strong>Row-Level Security (RLS):</strong> כל משתמש רואה ויכול לגשת רק למידע שלו</li>
-                      <li><strong>בלוקצ'יין Solana:</strong> כל העסקאות מאושרות ומתועדות ברשת מבוזרת</li>
-                      <li><strong>אין גישה לארנק:</strong> אנחנו אף פעם לא מחזיקים או ניגשים למפתחות הפרטיים שלך</li>
-                      <li><strong>הצפנה מלאה:</strong> כל התקשורת מוצפנת ב-SSL/TLS</li>
-                      <li><strong>ביקורת (Audit) רציפה:</strong> כל פעולת מנהל נרשמת ב-Audit Log</li>
-                    </ul>
-
-                    <div className="bg-green-50 border border-green-200 p-4 rounded-lg">
-                      <p className="font-semibold text-green-900">🔒 אתה תמיד בשליטה</p>
-                      <p className="text-green-800">הארנק שלך, המפתחות שלך, הכסף שלך. אנחנו רק מספקים את הפלטפורמה.</p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-7">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="w-5 h-5" style={{ color: "var(--pp-warning)" }} />
-                    <span className="font-semibold">יש עמלות? מה המינימום למסחר?</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-4">
-                      <p className="font-semibold text-blue-900 text-lg">✨ ללא עמלות מסחר!</p>
-                      <p className="text-blue-800">אנחנו לא גובים עמלות על קנייה או מכירה של מניות. כל הרווח הוא שלך.</p>
-                    </div>
-
-                    <p className="font-medium">מבנה העלויות:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li><strong>עסקאות:</strong> 0% עמלה על כל עסקה</li>
-                      <li><strong>משיכות:</strong> עמלות רשת בלבד (Gas fees בסולנה - בדרך כלל $0.00001-0.0001)</li>
-                      <li><strong>הפקדות:</strong> תלוי באמצעי התשלום (כרטיס אשראי עשוי לכלול עמלה של ספק התשלום)</li>
-                    </ul>
-
-                    <p className="font-medium mt-4">מינימומים:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li>אין מינימום עסקה - תוכל לקנות גם מניה אחת</li>
-                      <li>אין מגבלה מקסימלית - סחור כמה שאתה רוצה</li>
-                      <li>מינימום הפקדה: $10 (תלוי באמצעי התשלום)</li>
-                    </ul>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-8">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                    <span className="font-semibold">איך עובד סגירת השוק ופתרון התוצאה?</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p>
-                      כל שוק מוגדר עם תאריך סגירה ברור. כשתאריך זה מגיע או כשהאירוע מסתיים, השוק נסגר למסחר חדש.
-                    </p>
-
-                    <p className="font-medium">תהליך הפתרון:</p>
-                    <ol className="list-decimal list-inside space-y-2 mr-4">
-                      <li><strong>סגירת השוק:</strong> לא ניתן יותר לבצע עסקאות חדשות</li>
-                      <li><strong>קביעת התוצאה:</strong> מנהלי המערכת קובעים את התוצאה הרשמית על בסיס מקורות מהימנים</li>
-                      <li><strong>פרסום התוצאה:</strong> התוצאה מתפרסמת בשוק והמניות המנצחות מסומנות</li>
-                      <li><strong>פדיון אוטומטי:</strong> כל מניה מנצחת שווה $1 ומתווספת אוטומטית ליתרה שלך</li>
-                    </ol>
-
-                    <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
-                      <p className="font-semibold text-yellow-900">⏱️ זמני עיבוד</p>
-                      <p className="text-yellow-800">בדרך כלל, פתרון השוק לוקח בין 24-48 שעות לאחר סיום האירוע, כדי לוודא דיוק מקסימלי.</p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-9">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
-                    <span className="font-semibold">מה זה Portfolio ואיך אני עוקב אחרי הרווחים שלי?</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p>
-                      דף ה-Portfolio הוא מרכז הפיקוד שלך - המקום שבו אתה רואה את כל ההשקעות, העסקאות וההיסטוריה שלך.
-                    </p>
-
-                    <p className="font-medium">מה תמצא ב-Portfolio:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li><strong>פוזיציות פתוחות:</strong> כל המניות שאתה מחזיק כרגע, עם שווי נוכחי ורווח/הפסד</li>
-                      <li><strong>גרף ביצועים:</strong> עקוב אחרי השינוי בערך התיק שלך לאורך זמן</li>
-                      <li><strong>היסטוריית עסקאות:</strong> רשימה מלאה של כל הקניות והמכירות שביצעת</li>
-                      <li><strong>סטטיסטיקות:</strong> אחוז ההצלחה, סך הרווח/הפסד, מספר עסקאות ועוד</li>
-                      <li><strong>שווקים שנסגרו:</strong> תוצאות השווקים שהסתיימו והרווחים/הפסדים הסופיים</li>
-                    </ul>
-
-                    <p>
-                      <strong>חישוב רווח/הפסד:</strong> המערכת מחשבת אוטומטית את הערך הנוכחי של כל מניה שאתה מחזיק, משווה למחיר הקנייה, ומראה לך את הרווח/הפסד הלא ממומש (Unrealized P&L).
-                    </p>
-
-                    <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                      <p className="font-semibold text-blue-900">📊 ניתוח מתקדם</p>
-                      <p className="text-blue-800">השתמש בגרפים ובסטטיסטיקות כדי לזהות את האסטרטגיות המנצחות שלך ולשפר את הביצועים.</p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-10">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-5 h-5" style={{ color: "var(--pp-warning)" }} />
-                    <span className="font-semibold">מה זה Leaderboard ואיך אני מתחרה עם סוחרים אחרים?</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p>
-                      ה-Leaderboard (לוח המובילים) מציג את הסוחרים המצליחים ביותר בפלטפורמה בזמן אמת.
-                    </p>
-
-                    <p className="font-medium">קריטריונים לדירוג:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li><strong>סך רווח/הפסד:</strong> הרווח הכולל (ממומש ולא ממומש) של הסוחר</li>
-                      <li><strong>אחוז הצלחה:</strong> כמה מהשווקים שהסוחר השתתף בהם הוא חזה נכון</li>
-                      <li><strong>מספר עסקאות:</strong> רמת הפעילות והניסיון של הסוחר</li>
-                      <li><strong>נפח מסחר:</strong> סכום הכסף הכולל שהסוחר סחר</li>
-                    </ul>
-
-                    <div className="bg-purple-50 border border-purple-200 p-4 rounded-lg">
-                      <p className="font-semibold text-purple-900">🏆 תחרות הוגנת</p>
-                      <p className="text-purple-800">הדירוג מתעדכן בזמן אמת ומבוסס על ביצועים ממשיים. כל אחד יכול לטפס בדירוג!</p>
-                    </div>
-
-                    <p>
-                      <strong>טיפ:</strong> לחץ על שם סוחר כדי לראות את הפרופיל המלא שלו, כולל היסטוריית עסקאות ואסטרטגיות מנצחות.
-                    </p>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-11">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                    <span className="font-semibold">מה ההבדל בין "Trending" ל"Markets"?</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                        <p className="font-semibold text-blue-900 mb-2">📈 Markets</p>
-                        <p className="text-blue-800">
-                          כל השווקים הזמינים למסחר, ממוינים לפי קטגוריות. זה המקום לחפש שווקים ספציפיים או לדפדף לפי נושא (פוליטיקה, ספורט, קריפטו וכו').
-                        </p>
-                      </div>
-
-                      <div className="bg-orange-50 border border-orange-200 p-4 rounded-lg">
-                        <p className="font-semibold text-orange-900 mb-2">🔥 Trending</p>
-                        <p className="text-orange-800">
-                          השווקים הכי פופולריים כרגע - אלה עם הכי הרבה מסחר, תנודתיות גבוהה, או שהם חמים בחדשות. זה המקום למצוא אקשן!
-                        </p>
-                      </div>
+                      {[
+                        { 
+                          icon: Lock, 
+                          title: "Wallet Authentication", 
+                          desc: "Every login requires cryptographic signature from your wallet" 
+                        },
+                        { 
+                          icon: Shield, 
+                          title: "Row-Level Security", 
+                          desc: "Each user only sees and accesses their own data" 
+                        },
+                        { 
+                          icon: CheckCircle2, 
+                          title: "Blockchain Verified", 
+                          desc: "All trades confirmed and recorded on Solana network" 
+                        },
+                        { 
+                          icon: Lock, 
+                          title: "No Wallet Access", 
+                          desc: "We never hold or access your private keys" 
+                        },
+                      ].map((item, idx) => (
+                        <div 
+                          key={idx}
+                          className="p-4 rounded-lg"
+                          style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+                        >
+                          <div className="flex items-center gap-3 mb-2">
+                            <item.icon className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
+                            <span className="font-semibold" style={{ color: "var(--pp-text)" }}>
+                              {item.title}
+                            </span>
+                          </div>
+                          <p className="text-sm">{item.desc}</p>
+                        </div>
+                      ))}
                     </div>
 
-                    <p className="font-medium mt-4">איך שוק הופך ל-Trending:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li>נפח מסחר גבוה בשעות האחרונות</li>
-                      <li>שינוי מחיר משמעותי (תנודתיות)</li>
-                      <li>מספר סוחרים רב שמשתתפים בשוק</li>
-                      <li>אירוע חם או חדשות רלוונטיות</li>
-                    </ul>
+                    <div 
+                      className="p-5 rounded-xl"
+                      style={{ background: "var(--pp-positive-light)", border: "2px solid var(--pp-positive)" }}
+                    >
+                      <p className="font-semibold text-lg flex items-center gap-2 mb-2" style={{ color: "var(--pp-positive-hover)" }}>
+                        <Lock className="w-6 h-6" />
+                        You're Always in Control
+                      </p>
+                      <p className="text-base" style={{ color: "var(--pp-text-secondary)" }}>
+                        Your wallet, your keys, your money. We only provide the platform for secure trading.
+                      </p>
+                    </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="item-12">
-                <AccordionTrigger className="text-right">
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-5 h-5" style={{ color: "var(--pp-negative)" }} />
-                    <span className="font-semibold">מה הסיכונים? מה אם אני מפסיד כסף?</span>
+              <AccordionItem value="item-6" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "rgba(245, 158, 11, 0.1)" }}
+                    >
+                      <DollarSign className="w-5 h-5" style={{ color: "var(--pp-warning)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      Are there any fees? What's the minimum to trade?
+                    </span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="space-y-3 text-right" style={{ color: "var(--pp-text-secondary)" }}>
-                    <div className="bg-red-50 border border-red-200 p-4 rounded-lg mb-4">
-                      <p className="font-semibold text-red-900">⚠️ חשוב להבין</p>
-                      <p className="text-red-800">
-                        מסחר בשווקי חיזוי כרוך בסיכון. יתכן שתפסיד חלק או את כל הכסף שהשקעת. אל תשקיע כסף שאתה לא יכול להרשות לעצמך להפסיד.
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <div 
+                      className="p-6 rounded-xl text-center"
+                      style={{ background: "var(--pp-primary-glow)", border: "2px solid var(--pp-primary)" }}
+                    >
+                      <p className="text-3xl font-bold mb-2" style={{ color: "var(--pp-primary)" }}>
+                        0% Trading Fees
+                      </p>
+                      <p className="text-lg" style={{ color: "var(--pp-text)" }}>
+                        We don't charge any fees on buying or selling shares. All profits are yours.
                       </p>
                     </div>
 
-                    <p className="font-medium">הסיכונים העיקריים:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li><strong>סיכון שוק:</strong> אם חזית לא נכון, המניות שלך יהיו חסרות ערך</li>
-                      <li><strong>תנודתיות:</strong> המחירים יכולים לזוז בחדות בזמן קצר</li>
-                      <li><strong>סיכון נזילות:</strong> לפעמים קשה למכור מניות במחיר שאתה רוצה (בשווקים קטנים)</li>
-                      <li><strong>סיכון טכנולוגי:</strong> בעיות טכניות או תקלות בבלוקצ'יין (נדיר מאוד)</li>
-                    </ul>
+                    <div className="space-y-3 mt-6">
+                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                        Fee Structure:
+                      </p>
+                      <div className="space-y-2">
+                        {[
+                          { label: "Trading", value: "0% commission on all trades", icon: CheckCircle2, color: "var(--pp-positive)" },
+                          { label: "Withdrawals", value: "Network fees only (~$0.00001-0.0001)", icon: Info, color: "var(--pp-primary)" },
+                          { label: "Deposits", value: "Depends on payment method", icon: Info, color: "var(--pp-primary)" },
+                        ].map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: "var(--pp-chip)" }}>
+                            <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                            <span className="font-medium" style={{ color: "var(--pp-text)" }}>{item.label}:</span>
+                            <span>{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
 
-                    <p className="font-medium mt-4">איך למזער סיכונים:</p>
-                    <ul className="list-disc list-inside space-y-2 mr-4">
-                      <li>התחל עם סכומים קטנים עד שאתה מבין את המערכת</li>
-                      <li>גוון - אל תשים את כל הכסף על שוק אחד</li>
-                      <li>עשה מחקר - בדוק נתונים ומקורות לפני שאתה מהמר</li>
-                      <li>הגדר לעצמך מגבלות (Budget) וצא כשאתה מפסיד</li>
-                      <li>השתמש בפקודות Stop-Loss (מכירה אוטומטית במחיר מסוים)</li>
-                    </ul>
+                    <div className="space-y-3 mt-6">
+                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                        Minimums:
+                      </p>
+                      <ul className="space-y-2">
+                        <li className="flex gap-2 text-base">
+                          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
+                          <span>No minimum trade - buy even a single share</span>
+                        </li>
+                        <li className="flex gap-2 text-base">
+                          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
+                          <span>No maximum limit - trade as much as you want</span>
+                        </li>
+                        <li className="flex gap-2 text-base">
+                          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
+                          <span>Minimum deposit: $10 (varies by payment method)</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="item-7" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "var(--pp-primary-glow)" }}
+                    >
+                      <Clock className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      How does market closure and resolution work?
+                    </span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <p className="text-base leading-relaxed">
+                      Every market has a clear closing date. When that date arrives or the event concludes, 
+                      the market closes for new trading.
+                    </p>
+
+                    <div className="space-y-3">
+                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                        Resolution Process:
+                      </p>
+                      {[
+                        { step: "Market Closes", desc: "No new trades can be placed", icon: Clock },
+                        { step: "Outcome Determined", desc: "Admins verify the official result from trusted sources", icon: CheckCircle2 },
+                        { step: "Result Published", desc: "Outcome is announced and winning shares are marked", icon: Award },
+                        { step: "Auto Redemption", desc: "Each winning share equals $1, automatically added to your balance", icon: DollarSign },
+                      ].map((item, idx) => (
+                        <div 
+                          key={idx}
+                          className="flex gap-4 p-4 rounded-lg"
+                          style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+                        >
+                          <div 
+                            className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{ background: "var(--pp-primary)", color: "white" }}
+                          >
+                            <item.icon className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <p className="font-semibold mb-1" style={{ color: "var(--pp-text)" }}>
+                              {item.step}
+                            </p>
+                            <p className="text-sm">{item.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div 
+                      className="p-4 rounded-lg"
+                      style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid var(--pp-warning)" }}
+                    >
+                      <p className="font-semibold flex items-center gap-2 mb-2" style={{ color: "var(--pp-warning)" }}>
+                        <Clock className="w-5 h-5" />
+                        Processing Time
+                      </p>
+                      <p className="text-base">
+                        Market resolution typically takes 24-48 hours after the event concludes to ensure maximum accuracy.
+                      </p>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="item-8" style={{ borderColor: "var(--pp-line)" }}>
+                <AccordionTrigger className="hover:no-underline group">
+                  <div className="flex items-center gap-3 text-left">
+                    <div 
+                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
+                      style={{ background: "rgba(239, 68, 68, 0.1)" }}
+                    >
+                      <AlertCircle className="w-5 h-5" style={{ color: "var(--pp-negative)" }} />
+                    </div>
+                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
+                      What are the risks? What if I lose money?
+                    </span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+                    <div 
+                      className="p-5 rounded-xl"
+                      style={{ background: "var(--pp-negative-light)", border: "2px solid var(--pp-negative)" }}
+                    >
+                      <p className="font-semibold text-lg flex items-center gap-2 mb-2" style={{ color: "var(--pp-negative-hover)" }}>
+                        <AlertCircle className="w-6 h-6" />
+                        Important to Understand
+                      </p>
+                      <p className="text-base" style={{ color: "var(--pp-text)" }}>
+                        Trading in prediction markets involves risk. You may lose part or all of your invested money. 
+                        Never invest money you can't afford to lose.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 mt-6">
+                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                        Main Risks:
+                      </p>
+                      <div className="space-y-2">
+                        {[
+                          { title: "Market Risk", desc: "If you predicted incorrectly, your shares become worthless" },
+                          { title: "Volatility", desc: "Prices can move sharply in short timeframes" },
+                          { title: "Liquidity Risk", desc: "Sometimes hard to sell shares at desired price (in small markets)" },
+                          { title: "Technology Risk", desc: "Technical issues or blockchain problems (very rare)" },
+                        ].map((risk, idx) => (
+                          <div 
+                            key={idx}
+                            className="p-3 rounded-lg flex gap-3"
+                            style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+                          >
+                            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-negative)" }} />
+                            <div>
+                              <p className="font-semibold" style={{ color: "var(--pp-text)" }}>{risk.title}</p>
+                              <p className="text-sm">{risk.desc}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 mt-6">
+                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
+                        How to Minimize Risks:
+                      </p>
+                      <ul className="space-y-2">
+                        {[
+                          "Start with small amounts until you understand the system",
+                          "Diversify - don't put all your money on one market",
+                          "Do research - check data and sources before you bet",
+                          "Set limits for yourself and exit when you're losing",
+                          "Use Stop-Loss orders (automatic sell at specific price)",
+                        ].map((tip, idx) => (
+                          <li key={idx} className="flex gap-2 text-base">
+                            <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
+                            <span>{tip}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
@@ -432,25 +739,62 @@ export default function Faq() {
           </CardContent>
         </Card>
 
-        {/* Contact CTA */}
-        <Card className="text-center">
-          <CardContent className="pt-6">
-            <h3 className="text-xl font-bold mb-2" style={{ color: "var(--pp-text)" }}>
-              יש לך שאלה נוספת?
+        {/* CTA Section */}
+        <Card 
+          className="text-center border-0 overflow-hidden relative"
+          style={{ 
+            background: "linear-gradient(135deg, var(--pp-primary), var(--pp-primary-hover))",
+            boxShadow: "var(--pp-shadow-lg)"
+          }}
+        >
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full translate-y-1/2 -translate-x-1/2" />
+          </div>
+          <CardContent className="pt-12 pb-12 relative z-10">
+            <h3 className="text-3xl font-bold mb-3 text-white" style={{ fontFamily: "Inter Tight" }}>
+              Still Have Questions?
             </h3>
-            <p className="mb-4" style={{ color: "var(--pp-text-secondary)" }}>
-              אנחנו כאן לעזור! צור קשר עם צוות התמיכה שלנו
+            <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">
+              Our support team is here to help you 24/7. Reach out anytime!
             </p>
-            <div className="flex gap-3 justify-center flex-wrap">
-              <Badge variant="outline" className="text-sm py-2 px-4">
-                📧 support@predictplus.com
-              </Badge>
-              <Badge variant="outline" className="text-sm py-2 px-4">
-                💬 צ'אט חי בפלטפורמה
-              </Badge>
-              <Badge variant="outline" className="text-sm py-2 px-4">
-                📱 קהילת Discord
-              </Badge>
+            <div className="flex gap-4 justify-center flex-wrap">
+              <Button 
+                size="lg"
+                className="gap-2 hover-scale"
+                style={{ 
+                  background: "white", 
+                  color: "var(--pp-primary)",
+                  border: "none"
+                }}
+              >
+                <Users className="w-5 h-5" />
+                Join Discord Community
+              </Button>
+              <Button 
+                size="lg"
+                variant="outline"
+                className="gap-2 hover-scale"
+                style={{ 
+                  background: "transparent", 
+                  color: "white",
+                  borderColor: "white"
+                }}
+              >
+                📧 Email Support
+              </Button>
+            </div>
+            <div className="flex gap-6 justify-center flex-wrap mt-8">
+              {[
+                { label: "support@predictplus.com", icon: "📧" },
+                { label: "Live Chat Available", icon: "💬" },
+                { label: "Response Time: < 1 hour", icon: "⚡" },
+              ].map((item, idx) => (
+                <div key={idx} className="flex items-center gap-2 text-white/90">
+                  <span className="text-xl">{item.icon}</span>
+                  <span className="text-sm font-medium">{item.label}</span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
