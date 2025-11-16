@@ -34,6 +34,7 @@ import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
 import { MarketResolutionHistory } from "@/components/admin/MarketResolutionHistory";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminOverview } from "@/components/admin/AdminOverview";
+import { MarketAnalytics } from "@/components/admin/MarketAnalytics";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Admin() {
@@ -45,7 +46,7 @@ export default function Admin() {
   const [resolving, setResolving] = React.useState<string | null>(null);
   const [merging, setMerging] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
-  const [currentTab, setCurrentTab] = React.useState<"overview" | "markets" | "users" | "finance" | "system">("overview");
+  const [currentTab, setCurrentTab] = React.useState<"overview" | "markets" | "users" | "analytics" | "finance" | "system">("overview");
   const [confirmResolve, setConfirmResolve] = React.useState<{
     marketId: string;
     resolution: 'YES' | 'NO';
@@ -308,6 +309,13 @@ export default function Admin() {
                       </Card>
                     </TabsContent>
                   </Tabs>
+                </div>
+              )}
+
+              {currentTab === "analytics" && adminSession && (
+                <div>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">Market Analytics</h2>
+                  <MarketAnalytics accessToken={adminSession.access_token} />
                 </div>
               )}
 

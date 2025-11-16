@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { TrendingUp, Users, DollarSign, Settings, BarChart3 } from "lucide-react";
+import { TrendingUp, Users, DollarSign, Settings, BarChart3, LineChart } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -13,7 +13,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-type AdminTab = "overview" | "markets" | "users" | "finance" | "system";
+type AdminTab = "overview" | "markets" | "users" | "analytics" | "finance" | "system";
 
 interface AdminSidebarProps {
   active: AdminTab;
@@ -24,6 +24,7 @@ const items: { title: string; key: AdminTab; icon: any }[] = [
   { title: "Overview", key: "overview", icon: BarChart3 },
   { title: "Markets", key: "markets", icon: TrendingUp },
   { title: "Users", key: "users", icon: Users },
+  { title: "Market Analytics", key: "analytics", icon: LineChart },
   { title: "Finance", key: "finance", icon: DollarSign },
   { title: "System", key: "system", icon: Settings },
 ];
