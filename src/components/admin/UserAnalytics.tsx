@@ -190,8 +190,8 @@ export function UserAnalytics() {
                 <CardTitle>Daily User Registrations</CardTitle>
                 <CardDescription>New users joining the platform daily</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+              <CardContent className="pt-2">
+                <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={data.userGrowth}>
                     <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                     <XAxis dataKey="date" className="text-xs" tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} />
@@ -211,8 +211,8 @@ export function UserAnalytics() {
                 <CardTitle>Cumulative User Growth</CardTitle>
                 <CardDescription>Total registered users over time</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+              <CardContent className="pt-2">
+                <ResponsiveContainer width="100%" height={200}>
                   <AreaChart data={cumulativeGrowth}>
                     <defs>
                       <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
@@ -239,8 +239,8 @@ export function UserAnalytics() {
               <CardTitle>Daily Active Users vs New Registrations</CardTitle>
               <CardDescription>Comparing user activity and growth</CardDescription>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={350}>
+            <CardContent className="pt-2">
+              <ResponsiveContainer width="100%" height={220}>
                 <LineChart data={data.userGrowth}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis dataKey="date" className="text-xs" tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} />
