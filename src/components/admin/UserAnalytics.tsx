@@ -4,8 +4,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, TrendingUp, Activity, DollarSign, Download } from "lucide-react";
+import { Users, TrendingUp, Activity, DollarSign, Download, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { UserGeoMap } from "./UserGeoMap";
 import {
   LineChart,
   Line,
@@ -179,6 +180,7 @@ export function UserAnalytics() {
           <TabsTrigger value="engagement">Engagement</TabsTrigger>
           <TabsTrigger value="retention">Retention</TabsTrigger>
           <TabsTrigger value="leaderboard">Top Traders</TabsTrigger>
+          <TabsTrigger value="geography">Geography</TabsTrigger>
         </TabsList>
 
         <TabsContent value="growth" className="space-y-4">
@@ -378,6 +380,10 @@ export function UserAnalytics() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="geography" className="space-y-4">
+          <UserGeoMap />
         </TabsContent>
       </Tabs>
     </div>
