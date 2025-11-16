@@ -45,6 +45,7 @@ interface FAQ {
 export default function Faq() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
 
   const faqs: FAQ[] = [
     {
