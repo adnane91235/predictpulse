@@ -32,7 +32,7 @@ import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
 import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
 import { MarketResolutionHistory } from "@/components/admin/MarketResolutionHistory";
 import { AdminHeader } from "@/components/admin/AdminHeader";
-import { AdminOverview } from "@/components/admin/AdminOverview";
+import { ModernAdminOverview } from "@/components/admin/ModernAdminOverview";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -178,7 +178,7 @@ export default function Admin() {
           <main className="flex-1 overflow-y-auto bg-muted/30">
             <div className="container mx-auto p-6 space-y-6 max-w-7xl">
               {currentTab === "overview" && adminSession && (
-                <AdminOverview accessToken={adminSession.access_token} />
+                <ModernAdminOverview accessToken={adminSession.access_token} />
               )}
 
               {currentTab === "markets" && (

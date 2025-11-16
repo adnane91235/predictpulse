@@ -89,33 +89,29 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           title="Total Volume"
           value={`$${stats?.totalVolume?.toFixed(0) || '0'}`}
           icon={DollarSign}
-          change="update: 2:15 am"
-          gradient="bg-gradient-to-br from-orange-400 to-orange-500"
-          chartData={[0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 0.9]}
+          color="coral"
+          sparklineData={[0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 0.9]}
         />
         <StatCard
           title="Active Users"
           value={stats?.totalUsers || '0'}
           icon={Users}
-          change="update: 2:15 am"
-          gradient="bg-gradient-to-br from-emerald-400 to-emerald-500"
-          chartData={[0.4, 0.6, 0.5, 0.8, 0.7, 0.6, 0.9]}
+          color="emerald"
+          sparklineData={[0.4, 0.6, 0.5, 0.8, 0.7, 0.6, 0.9]}
         />
         <StatCard
           title="Markets Resolved"
           value={stats?.resolvedMarkets || '0'}
           icon={CheckCircle2}
-          change="update: 2:15 am"
-          gradient="bg-gradient-to-br from-pink-400 to-pink-500"
-          chartData={[0.2, 0.4, 0.6, 0.5, 0.7, 0.8, 0.85]}
+          color="pink"
+          sparklineData={[0.2, 0.4, 0.6, 0.5, 0.7, 0.8, 0.85]}
         />
         <StatCard
           title="Platform Revenue"
           value={`$${stats?.platformRevenue?.toFixed(0) || '0'}`}
           icon={TrendingUp}
-          change="update: 2:15 am"
-          gradient="bg-gradient-to-br from-cyan-400 to-cyan-500"
-          chartData={[0.5, 0.4, 0.6, 0.7, 0.8, 0.9, 1.0]}
+          color="cyan"
+          sparklineData={[0.5, 0.4, 0.6, 0.7, 0.8, 0.9, 1.0]}
         />
       </div>
 
