@@ -83,6 +83,13 @@
   --sidebar-accent-foreground: 222.2 47.4% 11.2%;
   --sidebar-border: 214.3 31.8% 91.4%;
   --sidebar-ring: 221 81% 53%;
+  
+  /* Chart color tokens */
+  --chart-1: 221 83% 53%;
+  --chart-2: 142 71% 45%;
+  --chart-3: 262 83% 58%;
+  --chart-4: 346 77% 50%;
+  --chart-5: 24 95% 53%;
 }
 
 /**** Optional dark theme tokens to avoid transparency in dark mode ****/
