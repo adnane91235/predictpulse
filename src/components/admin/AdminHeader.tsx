@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type AdminTab = "overview" | "markets" | "users" | "finance" | "system";
+type AdminTab = "overview" | "markets" | "users" | "analytics" | "finance" | "system";
 
 interface AdminHeaderProps {
   currentTab: AdminTab;
@@ -32,6 +32,7 @@ export function AdminHeader({
     overview: "Overview",
     markets: "Markets",
     users: "Users",
+    analytics: "Market Analytics",
     finance: "Finance",
     system: "System"
   };
@@ -54,6 +55,7 @@ export function AdminHeader({
               <SelectItem value="overview">📊 Overview</SelectItem>
               <SelectItem value="markets">🎯 Markets</SelectItem>
               <SelectItem value="users">👥 Users</SelectItem>
+              <SelectItem value="analytics">📈 Market Analytics</SelectItem>
               <SelectItem value="finance">💰 Finance</SelectItem>
               <SelectItem value="system">⚙️ System</SelectItem>
             </SelectContent>
