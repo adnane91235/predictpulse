@@ -7,6 +7,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { 
   HelpCircle, 
   TrendingUp, 
@@ -23,24 +24,920 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
-  Info
+  Info,
+  Search,
+  MessageCircle,
+  BookOpen,
+  Sparkles,
+  Star
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+
+interface FAQ {
+  id: string;
+  question: string;
+  answer: React.ReactNode;
+  category: string;
+  icon: any;
+  tags: string[];
+}
 
 export default function Faq() {
   const [activeCategory, setActiveCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const faqs: FAQ[] = [
+    {
+      id: "what-is-predictplus",
+      question: "What is PredictPlus and how does it work?",
+      category: "getting-started",
+      icon: Users,
+      tags: ["basics", "introduction", "overview"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <p className="text-base leading-relaxed">
+            PredictPlus is a <strong>prediction market platform</strong> where you can trade on the outcomes of real-world events. 
+            Built on blockchain technology, we use an advanced <strong>LMSR (Logarithmic Market Scoring Rule)</strong> algorithm 
+            for dynamic pricing that ensures constant liquidity and fair markets.
+          </p>
+          <p className="text-base leading-relaxed">
+            When you buy "Yes" or "No" shares, you're investing in your belief about a specific outcome. As more people 
+            agree with you, the price increases. When the event concludes and the outcome is known, winning shareholders 
+            receive $1 per share automatically.
+          </p>
+          <div 
+            className="p-4 rounded-xl"
+            style={{ background: "var(--pp-primary-glow)", border: "1px solid var(--pp-primary-ink)" }}
+          >
+            <p className="font-semibold mb-2" style={{ color: "var(--pp-primary)" }}>
+              💡 Key Features:
+            </p>
+            <ul className="space-y-2">
+              {[
+                "Real-time price discovery based on collective wisdom",
+                "Blockchain-verified transactions on Solana",
+                "Zero trading fees - all profits are yours",
+                "Instant settlement with automated payouts"
+              ].map((feature, idx) => (
+                <li key={idx} className="flex gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "how-to-start",
+      question: "How do I get started and create an account?",
+      category: "getting-started",
+      icon: Zap,
+      tags: ["account", "setup", "registration", "wallet"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <p className="text-base">Getting started takes less than 5 minutes:</p>
+          <div className="space-y-3">
+            {[
+              { 
+                step: "Connect Wallet", 
+                desc: "Use Phantom, Solflare, Coinbase Wallet, or Backpack - any Solana wallet works",
+                icon: Wallet
+              },
+              { 
+                step: "Auto Registration", 
+                desc: "Your wallet automatically creates a secure account in our system",
+                icon: Sparkles
+              },
+              { 
+                step: "Fund Account", 
+                desc: "Add funds via crypto, credit card, or bank transfer - starting from just $10",
+                icon: DollarSign
+              },
+              { 
+                step: "Start Trading", 
+                desc: "Browse markets and place your first prediction immediately",
+                icon: TrendingUp
+              }
+            ].map((item, idx) => (
+              <div 
+                key={idx}
+                className="flex gap-4 p-4 rounded-xl hover-scale transition-all duration-300"
+                style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+              >
+                <div 
+                  className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 font-bold"
+                  style={{ background: "var(--pp-primary)", color: "white" }}
+                >
+                  {idx + 1}
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold mb-1 flex items-center gap-2" style={{ color: "var(--pp-text)" }}>
+                    <item.icon className="w-4 h-4" />
+                    {item.step}
+                  </p>
+                  <p className="text-sm">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "pricing-mechanism",
+      question: "How does the pricing mechanism work?",
+      category: "trading",
+      icon: BarChart3,
+      tags: ["pricing", "lmsr", "algorithm", "odds"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <p className="text-base leading-relaxed">
+            We use the <strong>LMSR (Logarithmic Market Scoring Rule)</strong> - a sophisticated automated market maker 
+            that's used by major prediction platforms worldwide. It ensures there's always liquidity and fair pricing.
+          </p>
+          
+          <div 
+            className="p-5 rounded-xl"
+            style={{ background: "var(--pp-surface)", border: "2px solid var(--pp-line)" }}
+          >
+            <p className="font-semibold text-lg mb-3" style={{ color: "var(--pp-text)" }}>
+              How Prices Move:
+            </p>
+            <div className="space-y-3">
+              {[
+                { 
+                  icon: TrendingUp, 
+                  text: "Buying 'Yes' shares increases their price and decreases 'No' price",
+                  color: "var(--pp-positive)"
+                },
+                { 
+                  icon: Target, 
+                  text: "Prices always sum to exactly 100% (Yes: 70¢ means No: 30¢)",
+                  color: "var(--pp-primary)"
+                },
+                { 
+                  icon: Users, 
+                  text: "More trading volume = smaller price impact per trade",
+                  color: "var(--pp-warning)"
+                },
+                { 
+                  icon: BarChart3, 
+                  text: "Current price = collective probability estimate",
+                  color: "var(--pp-text)"
+                },
+              ].map((item, idx) => (
+                <div key={idx} className="flex gap-3 items-start">
+                  <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: item.color }} />
+                  <span className="text-sm">{item.text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div 
+            className="p-4 rounded-lg"
+            style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid var(--pp-warning)" }}
+          >
+            <p className="font-semibold mb-2 flex items-center gap-2" style={{ color: "var(--pp-warning)" }}>
+              <Info className="w-5 h-5" />
+              Real Example
+            </p>
+            <p className="text-sm">
+              If "Will it rain tomorrow?" trades at 65¢ for Yes, the market collectively estimates a 65% probability 
+              of rain. As weather forecasts change, traders buy/sell shares and the price updates in real-time.
+            </p>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "profit-strategies",
+      question: "What are the best strategies to make profit?",
+      category: "trading",
+      icon: Target,
+      tags: ["profit", "strategy", "trading", "tips"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <p className="text-base">There are multiple proven strategies to maximize profits:</p>
+          
+          <div className="grid gap-4">
+            <div 
+              className="p-5 rounded-xl"
+              style={{ background: "var(--pp-primary-glow)", border: "2px solid var(--pp-primary)" }}
+            >
+              <div className="flex items-start gap-3 mb-3">
+                <TrendingUp className="w-6 h-6 flex-shrink-0" style={{ color: "var(--pp-primary)" }} />
+                <div>
+                  <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-text)" }}>
+                    1. Active Trading (Day Trading)
+                  </p>
+                  <p className="text-sm mb-3">
+                    Buy shares when you think they're undervalued and sell when they rise. Perfect for news-driven markets.
+                  </p>
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Best for:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {["Volatile markets", "News events", "Short-term plays"].map(tag => (
+                        <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div 
+              className="p-5 rounded-xl"
+              style={{ background: "var(--pp-positive-glow)", border: "2px solid var(--pp-positive)" }}
+            >
+              <div className="flex items-start gap-3 mb-3">
+                <Award className="w-6 h-6 flex-shrink-0" style={{ color: "var(--pp-positive)" }} />
+                <div>
+                  <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-text)" }}>
+                    2. Hold to Resolution
+                  </p>
+                  <p className="text-sm mb-3">
+                    Buy and hold until the market resolves. Higher risk, but winning shares pay $1 each.
+                  </p>
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Best for:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {["High conviction", "Long-term events", "Deep research"].map(tag => (
+                        <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div 
+              className="p-5 rounded-xl"
+              style={{ background: "rgba(139, 92, 246, 0.1)", border: "2px solid hsl(262, 83%, 58%)" }}
+            >
+              <div className="flex items-start gap-3 mb-3">
+                <Target className="w-6 h-6 flex-shrink-0" style={{ color: "hsl(262, 83%, 58%)" }} />
+                <div>
+                  <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-text)" }}>
+                    3. Arbitrage & Market Making
+                  </p>
+                  <p className="text-sm mb-3">
+                    Find price discrepancies between similar markets or provide liquidity for small profit margins.
+                  </p>
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Best for:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {["Experienced traders", "Quick execution", "Lower risk"].map(tag => (
+                        <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div 
+            className="p-4 rounded-lg"
+            style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+          >
+            <p className="font-semibold mb-2" style={{ color: "var(--pp-text)" }}>
+              💎 Pro Tips:
+            </p>
+            <ul className="space-y-1 text-sm">
+              {[
+                "Diversify across multiple markets to spread risk",
+                "Set stop-losses to protect your downside",
+                "Use the Portfolio tracker to monitor your P&L",
+                "Follow top traders on the Leaderboard to learn",
+                "Start small and scale up as you gain experience"
+              ].map((tip, idx) => (
+                <li key={idx} className="flex gap-2">
+                  <span style={{ color: "var(--pp-primary)" }}>•</span>
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "order-book",
+      question: "What is the Order Book and how do I use it?",
+      category: "trading",
+      icon: BookOpen,
+      tags: ["order book", "trades", "volume", "analysis"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <p className="text-base leading-relaxed">
+            The Order Book is your window into market activity - it shows every trade happening in real-time, 
+            giving you insights into market sentiment and helping you make better trading decisions.
+          </p>
+
+          <div className="space-y-3">
+            <p className="font-medium" style={{ color: "var(--pp-text)" }}>What you'll see:</p>
+            
+            <div className="grid gap-3">
+              {[
+                {
+                  icon: Users,
+                  title: "Recent Trades",
+                  desc: "Who bought/sold, how many shares, and at what price"
+                },
+                {
+                  icon: Clock,
+                  title: "Real-time Updates",
+                  desc: "Every new trade appears instantly with animations"
+                },
+                {
+                  icon: BarChart3,
+                  title: "Volume Analysis",
+                  desc: "See total trading volume and price trends"
+                },
+                {
+                  icon: Target,
+                  title: "Market Depth",
+                  desc: "Understand buying/selling pressure at different prices"
+                }
+              ].map((item, idx) => (
+                <div 
+                  key={idx}
+                  className="flex gap-3 p-4 rounded-lg"
+                  style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+                >
+                  <item.icon className="w-5 h-5 flex-shrink-0" style={{ color: "var(--pp-primary)" }} />
+                  <div>
+                    <p className="font-semibold text-sm mb-1" style={{ color: "var(--pp-text)" }}>
+                      {item.title}
+                    </p>
+                    <p className="text-xs">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div 
+            className="p-4 rounded-lg"
+            style={{ background: "var(--pp-primary-glow)", border: "1px solid var(--pp-primary-ink)" }}
+          >
+            <p className="font-semibold mb-2 flex items-center gap-2" style={{ color: "var(--pp-primary)" }}>
+              <Sparkles className="w-5 h-5" />
+              Advanced Usage
+            </p>
+            <p className="text-sm">
+              Experienced traders use the Order Book to identify support/resistance levels, spot accumulation patterns, 
+              and time their entries/exits for maximum profit. Watch for large trades - they often signal informed bets!
+            </p>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "security",
+      question: "How secure is my money and personal data?",
+      category: "security",
+      icon: Shield,
+      tags: ["security", "safety", "protection", "encryption"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <div 
+            className="p-5 rounded-xl"
+            style={{ background: "var(--pp-positive-light)", border: "2px solid var(--pp-positive)" }}
+          >
+            <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-positive-hover)" }}>
+              🔒 Military-Grade Security
+            </p>
+            <p className="text-sm">
+              Your security is our top priority. We implement multiple layers of protection using industry-leading 
+              technologies and best practices.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-3">
+            {[
+              {
+                icon: Lock,
+                title: "Wallet Authentication",
+                desc: "Every action requires cryptographic signature - no passwords to steal"
+              },
+              {
+                icon: Shield,
+                title: "Row-Level Security",
+                desc: "Database-level isolation ensures you only see your own data"
+              },
+              {
+                icon: CheckCircle2,
+                title: "Blockchain Verified",
+                desc: "All transactions recorded on Solana - immutable and transparent"
+              },
+              {
+                icon: Lock,
+                title: "Non-Custodial",
+                desc: "We never hold your private keys - you're always in control"
+              },
+              {
+                icon: Shield,
+                title: "SSL/TLS Encryption",
+                desc: "All data in transit is encrypted with 256-bit encryption"
+              },
+              {
+                icon: CheckCircle2,
+                title: "Regular Audits",
+                desc: "Third-party security audits and continuous monitoring"
+              }
+            ].map((item, idx) => (
+              <div 
+                key={idx}
+                className="p-4 rounded-lg"
+                style={{ background: "var(--pp-surface)", border: "1px solid var(--pp-line)" }}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <item.icon className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
+                  <span className="font-semibold text-sm" style={{ color: "var(--pp-text)" }}>
+                    {item.title}
+                  </span>
+                </div>
+                <p className="text-xs">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div 
+            className="p-4 rounded-lg"
+            style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+          >
+            <p className="font-semibold mb-2" style={{ color: "var(--pp-text)" }}>
+              Your Wallet = Your Vault
+            </p>
+            <p className="text-sm">
+              Since we use wallet-based authentication, your funds are always under your control. We simply provide 
+              the platform - you hold the keys. This is the same security model used by major DeFi platforms.
+            </p>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "fees",
+      question: "What are the fees and minimum trade amounts?",
+      category: "financial",
+      icon: DollarSign,
+      tags: ["fees", "costs", "minimum", "pricing"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <div 
+            className="p-6 rounded-xl text-center"
+            style={{ 
+              background: "linear-gradient(135deg, var(--pp-primary), var(--pp-primary-hover))",
+              color: "white"
+            }}
+          >
+            <div className="text-5xl font-bold mb-2">0%</div>
+            <p className="text-xl font-semibold mb-2">Trading Fees</p>
+            <p className="text-sm opacity-90">
+              We don't charge any commission on buying or selling shares. 100% of your profits are yours.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <p className="font-medium" style={{ color: "var(--pp-text)" }}>Complete Fee Breakdown:</p>
+            
+            <div className="space-y-2">
+              {[
+                {
+                  label: "Buy/Sell Trades",
+                  fee: "0% commission",
+                  icon: CheckCircle2,
+                  color: "var(--pp-positive)",
+                  desc: "Trade as much as you want - no platform fees ever"
+                },
+                {
+                  label: "Deposits (Crypto)",
+                  fee: "Network fees only",
+                  icon: Info,
+                  color: "var(--pp-primary)",
+                  desc: "Typical Solana fees: ~$0.00001 per transaction"
+                },
+                {
+                  label: "Deposits (Card/Bank)",
+                  fee: "Payment processor fees",
+                  icon: Info,
+                  color: "var(--pp-primary)",
+                  desc: "Usually 2-3% depending on provider"
+                },
+                {
+                  label: "Withdrawals",
+                  fee: "Network fees only",
+                  icon: Info,
+                  color: "var(--pp-primary)",
+                  desc: "Solana gas fees: typically $0.00001-0.0001"
+                }
+              ].map((item, idx) => (
+                <div 
+                  key={idx}
+                  className="p-4 rounded-lg"
+                  style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+                >
+                  <div className="flex items-start gap-3 mb-2">
+                    <item.icon className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: item.color }} />
+                    <div className="flex-1">
+                      <div className="flex justify-between items-start mb-1">
+                        <span className="font-semibold text-sm" style={{ color: "var(--pp-text)" }}>
+                          {item.label}
+                        </span>
+                        <span className="font-bold text-sm" style={{ color: item.color }}>
+                          {item.fee}
+                        </span>
+                      </div>
+                      <p className="text-xs">{item.desc}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div 
+            className="p-5 rounded-xl"
+            style={{ background: "var(--pp-surface)", border: "2px solid var(--pp-line)" }}
+          >
+            <p className="font-semibold text-lg mb-3" style={{ color: "var(--pp-text)" }}>
+              💰 Minimums & Limits:
+            </p>
+            <div className="space-y-2 text-sm">
+              {[
+                { label: "Minimum Trade", value: "1 share (~$0.01-0.99)", icon: CheckCircle2 },
+                { label: "Maximum Trade", value: "Unlimited", icon: CheckCircle2 },
+                { label: "Minimum Deposit", value: "$10", icon: Info },
+                { label: "Minimum Withdrawal", value: "$5", icon: Info }
+              ].map((item, idx) => (
+                <div key={idx} className="flex justify-between items-center">
+                  <span className="flex items-center gap-2">
+                    <item.icon className="w-4 h-4" style={{ color: "var(--pp-primary)" }} />
+                    {item.label}
+                  </span>
+                  <span className="font-semibold" style={{ color: "var(--pp-text)" }}>
+                    {item.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "market-resolution",
+      question: "How does market resolution work?",
+      category: "trading",
+      icon: Clock,
+      tags: ["resolution", "settlement", "payout", "closing"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <p className="text-base leading-relaxed">
+            Market resolution is when we determine the official outcome of an event and settle all positions. 
+            This process is carefully managed to ensure accuracy and fairness.
+          </p>
+
+          <div className="space-y-3">
+            <p className="font-medium" style={{ color: "var(--pp-text)" }}>The Resolution Timeline:</p>
+            
+            {[
+              {
+                step: "1",
+                title: "Market Closes",
+                desc: "Trading stops when the event occurs or the deadline is reached",
+                icon: Clock,
+                time: "Event End",
+                color: "var(--pp-primary)"
+              },
+              {
+                step: "2",
+                title: "Verification Period",
+                desc: "Our team checks multiple reliable sources to confirm the outcome",
+                icon: Search,
+                time: "1-24 hours",
+                color: "var(--pp-warning)"
+              },
+              {
+                step: "3",
+                title: "Resolution Announced",
+                desc: "The official outcome is published and winning shares are marked",
+                icon: CheckCircle2,
+                time: "24-48 hours",
+                color: "var(--pp-positive)"
+              },
+              {
+                step: "4",
+                title: "Automatic Payout",
+                desc: "Winning shares convert to $1 each and credit to your balance",
+                icon: DollarSign,
+                time: "Instant",
+                color: "var(--pp-positive)"
+              }
+            ].map((item, idx) => (
+              <div 
+                key={idx}
+                className="flex gap-4 p-4 rounded-lg hover-scale transition-all"
+                style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+              >
+                <div 
+                  className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-white"
+                  style={{ background: item.color }}
+                >
+                  <item.icon className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex justify-between items-start mb-1">
+                    <p className="font-semibold" style={{ color: "var(--pp-text)" }}>
+                      {item.title}
+                    </p>
+                    <Badge variant="outline" className="text-xs">
+                      {item.time}
+                    </Badge>
+                  </div>
+                  <p className="text-sm">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div 
+            className="p-4 rounded-lg"
+            style={{ background: "var(--pp-positive-light)", border: "1px solid var(--pp-positive)" }}
+          >
+            <p className="font-semibold mb-2 flex items-center gap-2" style={{ color: "var(--pp-positive-hover)" }}>
+              <Star className="w-5 h-5" />
+              Our Resolution Standards
+            </p>
+            <ul className="space-y-1 text-sm">
+              {[
+                "We use multiple trusted sources for every decision",
+                "Controversial outcomes get extra review time",
+                "Community disputes are carefully investigated",
+                "All resolutions are final and transparent",
+                "Resolution history is publicly viewable"
+              ].map((item, idx) => (
+                <li key={idx} className="flex gap-2">
+                  <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "portfolio-tracking",
+      question: "How do I track my portfolio and profits?",
+      category: "trading",
+      icon: BarChart3,
+      tags: ["portfolio", "tracking", "profits", "pnl"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <p className="text-base leading-relaxed">
+            Your Portfolio page is mission control for all your trading activity. It provides comprehensive tracking 
+            of your positions, profits, and performance metrics in real-time.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {[
+              {
+                icon: TrendingUp,
+                title: "Open Positions",
+                desc: "See all your current holdings with live profit/loss calculations"
+              },
+              {
+                icon: BarChart3,
+                title: "Performance Charts",
+                desc: "Visual graphs showing your portfolio value over time"
+              },
+              {
+                icon: BookOpen,
+                title: "Trade History",
+                desc: "Complete record of every buy and sell you've made"
+              },
+              {
+                icon: Target,
+                title: "Win Rate Stats",
+                desc: "Track your success percentage and identify winning strategies"
+              },
+              {
+                icon: DollarSign,
+                title: "P&L Breakdown",
+                desc: "Realized vs unrealized gains, per market and overall"
+              },
+              {
+                icon: Clock,
+                title: "Resolved Markets",
+                desc: "See final outcomes and profits from closed positions"
+              }
+            ].map((item, idx) => (
+              <div 
+                key={idx}
+                className="p-4 rounded-lg hover-scale transition-all"
+                style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div 
+                    className="w-10 h-10 rounded-lg flex items-center justify-center"
+                    style={{ background: "var(--pp-primary-glow)" }}
+                  >
+                    <item.icon className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
+                  </div>
+                  <span className="font-semibold" style={{ color: "var(--pp-text)" }}>
+                    {item.title}
+                  </span>
+                </div>
+                <p className="text-sm">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div 
+            className="p-5 rounded-xl"
+            style={{ background: "var(--pp-primary-glow)", border: "2px solid var(--pp-primary)" }}
+          >
+            <p className="font-semibold text-lg mb-3" style={{ color: "var(--pp-text)" }}>
+              📊 Key Metrics Explained:
+            </p>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between py-2 border-b" style={{ borderColor: "var(--pp-line)" }}>
+                <span className="font-medium">Unrealized P&L</span>
+                <span>Profit/loss on open positions at current prices</span>
+              </div>
+              <div className="flex justify-between py-2 border-b" style={{ borderColor: "var(--pp-line)" }}>
+                <span className="font-medium">Realized P&L</span>
+                <span>Actual profit/loss from sold or resolved positions</span>
+              </div>
+              <div className="flex justify-between py-2 border-b" style={{ borderColor: "var(--pp-line)" }}>
+                <span className="font-medium">Total Value</span>
+                <span>Current worth of all holdings + cash balance</span>
+              </div>
+              <div className="flex justify-between py-2">
+                <span className="font-medium">ROI</span>
+                <span>Return on investment as a percentage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "risks",
+      question: "What are the risks of trading on prediction markets?",
+      category: "financial",
+      icon: AlertCircle,
+      tags: ["risks", "warning", "losses", "safety"],
+      answer: (
+        <div className="space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
+          <div 
+            className="p-5 rounded-xl"
+            style={{ background: "var(--pp-negative-light)", border: "2px solid var(--pp-negative)" }}
+          >
+            <p className="font-semibold text-lg mb-2 flex items-center gap-2" style={{ color: "var(--pp-negative-hover)" }}>
+              <AlertCircle className="w-6 h-6" />
+              Critical Warning
+            </p>
+            <p className="text-sm">
+              Prediction market trading involves substantial risk of loss. You may lose part or all of your invested capital. 
+              <strong className="block mt-2">Never invest money you cannot afford to lose.</strong>
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <p className="font-medium" style={{ color: "var(--pp-text)" }}>Main Risk Factors:</p>
+            
+            <div className="space-y-2">
+              {[
+                {
+                  title: "Market Risk",
+                  desc: "If your prediction is wrong, your shares become worthless. This is the primary risk.",
+                  severity: "High",
+                  color: "var(--pp-negative)"
+                },
+                {
+                  title: "Price Volatility",
+                  desc: "Prices can swing dramatically based on news and sentiment. What looks profitable can turn quickly.",
+                  severity: "High",
+                  color: "var(--pp-negative)"
+                },
+                {
+                  title: "Liquidity Risk",
+                  desc: "In smaller markets, you might not be able to sell at your desired price or quantity.",
+                  severity: "Medium",
+                  color: "var(--pp-warning)"
+                },
+                {
+                  title: "Information Risk",
+                  desc: "Other traders may have better information or analysis than you.",
+                  severity: "Medium",
+                  color: "var(--pp-warning)"
+                },
+                {
+                  title: "Technology Risk",
+                  desc: "While rare, blockchain issues or smart contract bugs could affect transactions.",
+                  severity: "Low",
+                  color: "hsl(153, 47%, 49%)"
+                }
+              ].map((risk, idx) => (
+                <div 
+                  key={idx}
+                  className="p-4 rounded-lg"
+                  style={{ background: "var(--pp-chip)", border: `2px solid ${risk.color}` }}
+                >
+                  <div className="flex justify-between items-start mb-2">
+                    <span className="font-semibold" style={{ color: "var(--pp-text)" }}>
+                      {risk.title}
+                    </span>
+                    <Badge 
+                      variant="outline" 
+                      className="text-xs"
+                      style={{ borderColor: risk.color, color: risk.color }}
+                    >
+                      {risk.severity} Risk
+                    </Badge>
+                  </div>
+                  <p className="text-sm">{risk.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div 
+            className="p-5 rounded-xl"
+            style={{ background: "var(--pp-positive-light)", border: "2px solid var(--pp-positive)" }}
+          >
+            <p className="font-semibold mb-3" style={{ color: "var(--pp-text)" }}>
+              🛡️ Risk Management Best Practices:
+            </p>
+            <ul className="space-y-2 text-sm">
+              {[
+                "Start with small amounts ($10-50) to learn the platform",
+                "Never invest more than 1-5% of your capital in a single market",
+                "Diversify across multiple markets and categories",
+                "Set stop-loss orders to limit potential losses",
+                "Do thorough research before every trade",
+                "Keep emotions in check - don't chase losses",
+                "Take profits when targets are hit",
+                "Review your performance regularly and learn from mistakes"
+              ].map((tip, idx) => (
+                <li key={idx} className="flex gap-2">
+                  <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div 
+            className="p-4 rounded-lg text-center"
+            style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+          >
+            <p className="text-sm font-medium">
+              <strong>Remember:</strong> Prediction markets are for entertainment and speculation. Treat them like 
+              any speculative investment - with caution and proper risk management.
+            </p>
+          </div>
+        </div>
+      )
+    }
+  ];
 
   const categories = [
-    { id: "all", label: "All Topics", icon: HelpCircle },
-    { id: "getting-started", label: "Getting Started", icon: Zap },
-    { id: "trading", label: "Trading & Markets", icon: TrendingUp },
-    { id: "financial", label: "Financial", icon: DollarSign },
-    { id: "security", label: "Security", icon: Shield },
+    { id: "all", label: "All Topics", icon: HelpCircle, count: faqs.length },
+    { id: "getting-started", label: "Getting Started", icon: Zap, count: faqs.filter(f => f.category === "getting-started").length },
+    { id: "trading", label: "Trading & Markets", icon: TrendingUp, count: faqs.filter(f => f.category === "trading").length },
+    { id: "financial", label: "Fees & Payments", icon: DollarSign, count: faqs.filter(f => f.category === "financial").length },
+    { id: "security", label: "Security & Safety", icon: Shield, count: faqs.filter(f => f.category === "security").length },
   ];
+
+  const filteredFaqs = useMemo(() => {
+    let filtered = faqs;
+    
+    if (activeCategory !== "all") {
+      filtered = filtered.filter(faq => faq.category === activeCategory);
+    }
+    
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(faq => 
+        faq.question.toLowerCase().includes(query) ||
+        faq.tags.some(tag => tag.toLowerCase().includes(query))
+      );
+    }
+    
+    return filtered;
+  }, [activeCategory, searchQuery, faqs]);
 
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: "var(--pp-bg)" }}>
-      {/* Animated Background Elements */}
+      {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div 
           className="absolute -top-40 -right-40 w-80 h-80 rounded-full opacity-10 animate-pulse"
@@ -61,690 +958,190 @@ export default function Faq() {
         <div className="text-center mb-16 animate-fade-in">
           <div className="inline-flex items-center gap-3 mb-6">
             <div 
-              className="p-3 rounded-xl"
+              className="p-4 rounded-2xl"
               style={{ 
                 background: "var(--pp-primary-glow)",
-                border: "1px solid var(--pp-primary-ink)"
+                border: "2px solid var(--pp-primary-ink)"
               }}
             >
-              <HelpCircle className="w-10 h-10" style={{ color: "var(--pp-primary)" }} />
+              <HelpCircle className="w-12 h-12" style={{ color: "var(--pp-primary)" }} />
             </div>
           </div>
           
           <h1 
-            className="text-5xl md:text-6xl font-bold mb-6 tracking-tight"
+            className="text-5xl md:text-7xl font-bold mb-6 tracking-tight"
             style={{ 
               fontFamily: "Inter Tight",
-              color: "var(--pp-text)",
               background: `linear-gradient(135deg, var(--pp-text) 0%, var(--pp-primary) 100%)`,
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text"
             }}
           >
-            Frequently Asked Questions
+            Help Center
           </h1>
           
           <p 
-            className="text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed"
+            className="text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed mb-4"
             style={{ color: "var(--pp-text-secondary)" }}
           >
-            Everything you need to know about <span className="font-semibold" style={{ color: "var(--pp-primary)" }}>PredictPlus</span> - 
-            the advanced prediction market platform
+            Everything you need to know about PredictPlus
           </p>
 
-          {/* Stats Bar */}
-          <div className="flex flex-wrap justify-center gap-6 mt-10">
-            {[
-              { label: "Active Markets", value: "500+", icon: TrendingUp },
-              { label: "Total Volume", value: "$10M+", icon: BarChart3 },
-              { label: "Traders", value: "50K+", icon: Users },
-            ].map((stat, idx) => (
-              <div 
-                key={idx}
-                className="flex items-center gap-3 px-6 py-3 rounded-xl hover-scale"
-                style={{ 
-                  background: "var(--pp-surface)",
-                  border: "1px solid var(--pp-line)",
-                  boxShadow: "var(--pp-shadow-sm)"
-                }}
-              >
-                <stat.icon className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                <div className="text-left">
-                  <div className="text-2xl font-bold" style={{ color: "var(--pp-text)" }}>
-                    {stat.value}
-                  </div>
-                  <div className="text-xs" style={{ color: "var(--pp-text-secondary)" }}>
-                    {stat.label}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <p 
+            className="text-base max-w-2xl mx-auto"
+            style={{ color: "var(--pp-muted)" }}
+          >
+            Get instant answers to common questions about trading, security, fees, and more
+          </p>
         </div>
 
-        {/* Quick Start Guide */}
-        <div className="grid md:grid-cols-3 gap-6 mb-16">
-          {[
-            {
-              icon: Target,
-              title: "Make Predictions",
-              description: "Buy 'Yes' or 'No' shares based on your prediction. Odds shift in real-time as other traders participate.",
-              gradient: "linear-gradient(135deg, var(--pp-primary), var(--pp-primary-hover))"
-            },
-            {
-              icon: Wallet,
-              title: "Fund Your Account",
-              description: "Add funds with crypto, credit card, or bank transfer. No bet limits, zero platform fees.",
-              gradient: "linear-gradient(135deg, var(--pp-positive), var(--pp-positive-hover))"
-            },
-            {
-              icon: Award,
-              title: "Earn Rewards",
-              description: "Sell shares anytime or hold until market resolution. Winning shares redeem at $1 each.",
-              gradient: "linear-gradient(135deg, var(--pp-warning), #D97706)"
-            }
-          ].map((item, idx) => (
-            <Card 
-              key={idx}
-              className="group hover-scale cursor-pointer transition-all duration-300 animate-fade-in border-0"
-              style={{ 
-                animationDelay: `${idx * 100}ms`,
+        {/* Search Bar */}
+        <div className="max-w-2xl mx-auto mb-12 animate-fade-in" style={{ animationDelay: "100ms" }}>
+          <div className="relative">
+            <Search 
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" 
+              style={{ color: "var(--pp-muted)" }} 
+            />
+            <Input
+              type="text"
+              placeholder="Search for answers... (e.g., 'how to buy shares', 'fees', 'security')"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 pr-4 h-14 text-base"
+              style={{
                 background: "var(--pp-surface)",
-                boxShadow: "var(--pp-shadow-md)"
+                border: "2px solid var(--pp-line)",
+                borderRadius: "var(--pp-radius-lg)"
               }}
-            >
-              <CardHeader>
-                <div 
-                  className="w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"
-                  style={{ background: item.gradient }}
-                >
-                  <item.icon className="w-7 h-7 text-white" />
-                </div>
-                <CardTitle className="text-xl" style={{ color: "var(--pp-text)" }}>
-                  {item.title}
-                </CardTitle>
-                <CardDescription className="text-base leading-relaxed">
-                  {item.description}
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          ))}
+            />
+          </div>
+          {searchQuery && (
+            <p className="mt-2 text-sm" style={{ color: "var(--pp-text-secondary)" }}>
+              Found {filteredFaqs.length} result{filteredFaqs.length !== 1 ? 's' : ''}
+            </p>
+          )}
         </div>
 
         {/* Category Filter */}
         <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {categories.map((cat) => (
+          {categories.map((cat, idx) => (
             <Button
               key={cat.id}
               variant={activeCategory === cat.id ? "default" : "outline"}
               onClick={() => setActiveCategory(cat.id)}
-              className="gap-2 transition-all duration-300"
-              style={activeCategory === cat.id ? {
-                background: "var(--pp-primary)",
-                color: "white",
-                borderColor: "var(--pp-primary)"
-              } : {
-                background: "var(--pp-surface)",
-                color: "var(--pp-text)",
-                borderColor: "var(--pp-line)"
+              className="gap-2 hover-scale transition-all duration-300 animate-fade-in"
+              style={{
+                animationDelay: `${idx * 50}ms`,
+                ...(activeCategory === cat.id ? {
+                  background: "var(--pp-primary)",
+                  color: "white",
+                  borderColor: "var(--pp-primary)",
+                  boxShadow: "0 4px 12px var(--pp-primary-glow)"
+                } : {
+                  background: "var(--pp-surface)",
+                  color: "var(--pp-text)",
+                  borderColor: "var(--pp-line)"
+                })
               }}
             >
               <cat.icon className="w-4 h-4" />
               {cat.label}
+              <Badge 
+                variant="outline" 
+                className="ml-1"
+                style={{
+                  background: activeCategory === cat.id ? "rgba(255,255,255,0.2)" : "var(--pp-chip)",
+                  borderColor: activeCategory === cat.id ? "rgba(255,255,255,0.3)" : "var(--pp-line)",
+                  color: activeCategory === cat.id ? "white" : "var(--pp-text)"
+                }}
+              >
+                {cat.count}
+              </Badge>
             </Button>
           ))}
         </div>
 
         {/* FAQ Accordion */}
-        <Card 
-          className="mb-12 border-0"
-          style={{ 
-            background: "var(--pp-surface)",
-            boxShadow: "var(--pp-shadow-lg)"
-          }}
-        >
-          <CardHeader>
-            <CardTitle className="text-3xl" style={{ fontFamily: "Inter Tight", color: "var(--pp-text)" }}>
-              Detailed Answers
-            </CardTitle>
-            <CardDescription className="text-base">
-              Click on any question to expand and read the full answer
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible className="w-full">
-              
-              {/* Getting Started */}
-              <AccordionItem value="item-1" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "var(--pp-primary-glow)" }}
-                    >
-                      <Users className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      What is PredictPlus and how does it work?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="text-base leading-relaxed">
-                      PredictPlus is a <strong>prediction market platform</strong> where you can trade on the outcomes of real-world events. 
-                      Built on blockchain technology, we use an advanced <strong>LMSR (Logarithmic Market Scoring Rule)</strong> algorithm 
-                      for dynamic pricing.
-                    </p>
-                    <p className="text-base leading-relaxed">
-                      When you buy "Yes" or "No" shares, you're investing in your belief about a specific outcome. As more people 
-                      agree with you, the price increases. When the event concludes and the outcome is known, winning shareholders 
-                      receive $1 per share.
-                    </p>
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      <Badge variant="outline" className="text-sm py-1.5">
-                        <CheckCircle2 className="w-3 h-3 mr-1" />
-                        Advanced Technology
-                      </Badge>
-                      <Badge variant="outline" className="text-sm py-1.5">
-                        <CheckCircle2 className="w-3 h-3 mr-1" />
-                        Real-time Pricing
-                      </Badge>
-                      <Badge variant="outline" className="text-sm py-1.5">
-                        <CheckCircle2 className="w-3 h-3 mr-1" />
-                        Blockchain-Based
-                      </Badge>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-2" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "var(--pp-positive-glow)" }}
-                    >
-                      <Zap className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      How do I get started and create an account?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                      Getting started is incredibly simple:
-                    </p>
-                    <ol className="space-y-3">
-                      {[
-                        "Connect your Solana wallet (Phantom, Solflare, Coinbase Wallet, or Backpack)",
-                        "Your wallet automatically creates an account in our system",
-                        "Fund your account (crypto, credit card, or bank transfer)",
-                        "Start trading on markets that interest you"
-                      ].map((step, idx) => (
-                        <li key={idx} className="flex gap-3">
-                          <div 
-                            className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 font-bold"
-                            style={{ background: "var(--pp-primary)", color: "white" }}
-                          >
-                            {idx + 1}
-                          </div>
-                          <span className="pt-1 text-base">{step}</span>
-                        </li>
-                      ))}
-                    </ol>
-                    <div 
-                      className="p-4 rounded-lg mt-4"
-                      style={{ background: "var(--pp-positive-light)", border: "1px solid var(--pp-positive)" }}
-                    >
-                      <p className="font-semibold flex items-center gap-2" style={{ color: "var(--pp-positive-hover)" }}>
-                        <CheckCircle2 className="w-5 h-5" />
-                        Quick Setup
-                      </p>
-                      <p style={{ color: "var(--pp-text-secondary)" }}>
-                        The entire process takes less than 5 minutes, and you can start trading immediately after funding.
-                      </p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-3" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "rgba(245, 158, 11, 0.1)" }}
-                    >
-                      <BarChart3 className="w-5 h-5" style={{ color: "var(--pp-warning)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      How does the pricing work? Why do prices change?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="text-base leading-relaxed">
-                      We use the <strong>LMSR (Logarithmic Market Scoring Rule)</strong> algorithm - an automated pricing 
-                      mechanism that ensures constant liquidity and fair prices.
-                    </p>
-                    <div className="space-y-3">
-                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                        How it works:
-                      </p>
-                      <ul className="space-y-2">
-                        <li className="flex gap-2 text-base">
-                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
-                          <span>When you buy "Yes" shares, their price increases and "No" price decreases</span>
-                        </li>
-                        <li className="flex gap-2 text-base">
-                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
-                          <span>Prices always sum to 100% (if "Yes" is 70¢, "No" will be 30¢)</span>
-                        </li>
-                        <li className="flex gap-2 text-base">
-                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
-                          <span>More trading volume means each trade has less price impact</span>
-                        </li>
-                        <li className="flex gap-2 text-base">
-                          <ArrowRight className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-primary)" }} />
-                          <span>Price reflects the collective probability the market assigns to each outcome</span>
-                        </li>
-                      </ul>
-                    </div>
-                    <div 
-                      className="p-4 rounded-lg"
-                      style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
-                    >
-                      <p className="font-semibold mb-2" style={{ color: "var(--pp-text)" }}>
-                        💡 Example:
-                      </p>
-                      <p className="text-base">
-                        If "Yes" shares are trading at 65¢, it means the market estimates a 65% probability that the event will occur.
-                      </p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-4" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "var(--pp-positive-glow)" }}
-                    >
-                      <DollarSign className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      How do I make profit from trading?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                      There are two main ways to profit:
-                    </p>
-                    
-                    <div 
-                      className="p-5 rounded-xl"
-                      style={{ background: "var(--pp-primary-glow)", border: "1px solid var(--pp-primary-ink)" }}
-                    >
-                      <div className="flex items-start gap-3 mb-2">
-                        <TrendingUp className="w-6 h-6 flex-shrink-0" style={{ color: "var(--pp-primary)" }} />
-                        <div>
-                          <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-text)" }}>
-                            1. Active Trading
-                          </p>
-                          <p className="text-base">
-                            Buy shares at a low price and sell at a higher price, just like stocks. If you bought "Yes" at 40¢ 
-                            and the price rises to 60¢, you can sell and profit 20¢ per share.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div 
-                      className="p-5 rounded-xl"
-                      style={{ background: "var(--pp-positive-glow)", border: "1px solid var(--pp-positive-light)" }}
-                    >
-                      <div className="flex items-start gap-3 mb-2">
-                        <Award className="w-6 h-6 flex-shrink-0" style={{ color: "var(--pp-positive)" }} />
-                        <div>
-                          <p className="font-semibold text-lg mb-2" style={{ color: "var(--pp-text)" }}>
-                            2. Hold to Resolution
-                          </p>
-                          <p className="text-base">
-                            Hold shares until the market closes. If you predicted correctly, each share is worth $1. 
-                            If you bought at 60¢ and predicted right, your profit is 40¢ per share (67% return!).
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div 
-                      className="p-4 rounded-lg"
-                      style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid var(--pp-warning)" }}
-                    >
-                      <p className="font-semibold flex items-center gap-2" style={{ color: "var(--pp-warning)" }}>
-                        <Info className="w-5 h-5" />
-                        Pro Tip
-                      </p>
-                      <p className="text-base">
-                        You can combine both strategies - sell some shares when the price rises and hold others until resolution.
-                      </p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-5" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "var(--pp-positive-glow)" }}
-                    >
-                      <Shield className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      Is my money safe? What about security?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="text-base leading-relaxed">
-                      Security is our top priority. We implement multiple layers of protection:
-                    </p>
-                    
-                    <div className="grid md:grid-cols-2 gap-4">
-                      {[
-                        { 
-                          icon: Lock, 
-                          title: "Wallet Authentication", 
-                          desc: "Every login requires cryptographic signature from your wallet" 
-                        },
-                        { 
-                          icon: Shield, 
-                          title: "Row-Level Security", 
-                          desc: "Each user only sees and accesses their own data" 
-                        },
-                        { 
-                          icon: CheckCircle2, 
-                          title: "Blockchain Verified", 
-                          desc: "All trades confirmed and recorded on Solana network" 
-                        },
-                        { 
-                          icon: Lock, 
-                          title: "No Wallet Access", 
-                          desc: "We never hold or access your private keys" 
-                        },
-                      ].map((item, idx) => (
+        {filteredFaqs.length > 0 ? (
+          <Card 
+            className="mb-12 border-0 animate-fade-in"
+            style={{ 
+              background: "var(--pp-surface)",
+              boxShadow: "var(--pp-shadow-lg)",
+              animationDelay: "200ms"
+            }}
+          >
+            <CardContent className="p-6 md:p-8">
+              <Accordion type="single" collapsible className="w-full space-y-4">
+                {filteredFaqs.map((faq, idx) => (
+                  <AccordionItem 
+                    key={faq.id} 
+                    value={faq.id}
+                    className="border-0 rounded-xl overflow-hidden animate-fade-in"
+                    style={{ 
+                      background: "var(--pp-chip)",
+                      animationDelay: `${idx * 50}ms`
+                    }}
+                  >
+                    <AccordionTrigger className="hover:no-underline group px-6 py-5">
+                      <div className="flex items-center gap-4 text-left w-full">
                         <div 
-                          key={idx}
-                          className="p-4 rounded-lg"
-                          style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
+                          className="p-3 rounded-xl group-hover:scale-110 transition-transform flex-shrink-0"
+                          style={{ background: "var(--pp-primary-glow)" }}
                         >
-                          <div className="flex items-center gap-3 mb-2">
-                            <item.icon className="w-5 h-5" style={{ color: "var(--pp-positive)" }} />
-                            <span className="font-semibold" style={{ color: "var(--pp-text)" }}>
-                              {item.title}
-                            </span>
-                          </div>
-                          <p className="text-sm">{item.desc}</p>
+                          <faq.icon className="w-6 h-6" style={{ color: "var(--pp-primary)" }} />
                         </div>
-                      ))}
-                    </div>
-
-                    <div 
-                      className="p-5 rounded-xl"
-                      style={{ background: "var(--pp-positive-light)", border: "2px solid var(--pp-positive)" }}
-                    >
-                      <p className="font-semibold text-lg flex items-center gap-2 mb-2" style={{ color: "var(--pp-positive-hover)" }}>
-                        <Lock className="w-6 h-6" />
-                        You're Always in Control
-                      </p>
-                      <p className="text-base" style={{ color: "var(--pp-text-secondary)" }}>
-                        Your wallet, your keys, your money. We only provide the platform for secure trading.
-                      </p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-6" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "rgba(245, 158, 11, 0.1)" }}
-                    >
-                      <DollarSign className="w-5 h-5" style={{ color: "var(--pp-warning)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      Are there any fees? What's the minimum to trade?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <div 
-                      className="p-6 rounded-xl text-center"
-                      style={{ background: "var(--pp-primary-glow)", border: "2px solid var(--pp-primary)" }}
-                    >
-                      <p className="text-3xl font-bold mb-2" style={{ color: "var(--pp-primary)" }}>
-                        0% Trading Fees
-                      </p>
-                      <p className="text-lg" style={{ color: "var(--pp-text)" }}>
-                        We don't charge any fees on buying or selling shares. All profits are yours.
-                      </p>
-                    </div>
-
-                    <div className="space-y-3 mt-6">
-                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                        Fee Structure:
-                      </p>
-                      <div className="space-y-2">
-                        {[
-                          { label: "Trading", value: "0% commission on all trades", icon: CheckCircle2, color: "var(--pp-positive)" },
-                          { label: "Withdrawals", value: "Network fees only (~$0.00001-0.0001)", icon: Info, color: "var(--pp-primary)" },
-                          { label: "Deposits", value: "Depends on payment method", icon: Info, color: "var(--pp-primary)" },
-                        ].map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: "var(--pp-chip)" }}>
-                            <item.icon className="w-5 h-5" style={{ color: item.color }} />
-                            <span className="font-medium" style={{ color: "var(--pp-text)" }}>{item.label}:</span>
-                            <span>{item.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-3 mt-6">
-                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                        Minimums:
-                      </p>
-                      <ul className="space-y-2">
-                        <li className="flex gap-2 text-base">
-                          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
-                          <span>No minimum trade - buy even a single share</span>
-                        </li>
-                        <li className="flex gap-2 text-base">
-                          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
-                          <span>No maximum limit - trade as much as you want</span>
-                        </li>
-                        <li className="flex gap-2 text-base">
-                          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
-                          <span>Minimum deposit: $10 (varies by payment method)</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-7" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "var(--pp-primary-glow)" }}
-                    >
-                      <Clock className="w-5 h-5" style={{ color: "var(--pp-primary)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      How does market closure and resolution work?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <p className="text-base leading-relaxed">
-                      Every market has a clear closing date. When that date arrives or the event concludes, 
-                      the market closes for new trading.
-                    </p>
-
-                    <div className="space-y-3">
-                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                        Resolution Process:
-                      </p>
-                      {[
-                        { step: "Market Closes", desc: "No new trades can be placed", icon: Clock },
-                        { step: "Outcome Determined", desc: "Admins verify the official result from trusted sources", icon: CheckCircle2 },
-                        { step: "Result Published", desc: "Outcome is announced and winning shares are marked", icon: Award },
-                        { step: "Auto Redemption", desc: "Each winning share equals $1, automatically added to your balance", icon: DollarSign },
-                      ].map((item, idx) => (
-                        <div 
-                          key={idx}
-                          className="flex gap-4 p-4 rounded-lg"
-                          style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
-                        >
-                          <div 
-                            className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                            style={{ background: "var(--pp-primary)", color: "white" }}
-                          >
-                            <item.icon className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <p className="font-semibold mb-1" style={{ color: "var(--pp-text)" }}>
-                              {item.step}
-                            </p>
-                            <p className="text-sm">{item.desc}</p>
+                        <div className="flex-1">
+                          <p className="font-semibold text-lg leading-tight" style={{ color: "var(--pp-text)" }}>
+                            {faq.question}
+                          </p>
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            {faq.tags.slice(0, 3).map(tag => (
+                              <Badge key={tag} variant="outline" className="text-xs">
+                                {tag}
+                              </Badge>
+                            ))}
                           </div>
                         </div>
-                      ))}
-                    </div>
-
-                    <div 
-                      className="p-4 rounded-lg"
-                      style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid var(--pp-warning)" }}
-                    >
-                      <p className="font-semibold flex items-center gap-2 mb-2" style={{ color: "var(--pp-warning)" }}>
-                        <Clock className="w-5 h-5" />
-                        Processing Time
-                      </p>
-                      <p className="text-base">
-                        Market resolution typically takes 24-48 hours after the event concludes to ensure maximum accuracy.
-                      </p>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-8" style={{ borderColor: "var(--pp-line)" }}>
-                <AccordionTrigger className="hover:no-underline group">
-                  <div className="flex items-center gap-3 text-left">
-                    <div 
-                      className="p-2 rounded-lg group-hover:scale-110 transition-transform"
-                      style={{ background: "rgba(239, 68, 68, 0.1)" }}
-                    >
-                      <AlertCircle className="w-5 h-5" style={{ color: "var(--pp-negative)" }} />
-                    </div>
-                    <span className="font-semibold text-lg" style={{ color: "var(--pp-text)" }}>
-                      What are the risks? What if I lose money?
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="pl-14 space-y-4" style={{ color: "var(--pp-text-secondary)" }}>
-                    <div 
-                      className="p-5 rounded-xl"
-                      style={{ background: "var(--pp-negative-light)", border: "2px solid var(--pp-negative)" }}
-                    >
-                      <p className="font-semibold text-lg flex items-center gap-2 mb-2" style={{ color: "var(--pp-negative-hover)" }}>
-                        <AlertCircle className="w-6 h-6" />
-                        Important to Understand
-                      </p>
-                      <p className="text-base" style={{ color: "var(--pp-text)" }}>
-                        Trading in prediction markets involves risk. You may lose part or all of your invested money. 
-                        Never invest money you can't afford to lose.
-                      </p>
-                    </div>
-
-                    <div className="space-y-3 mt-6">
-                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                        Main Risks:
-                      </p>
-                      <div className="space-y-2">
-                        {[
-                          { title: "Market Risk", desc: "If you predicted incorrectly, your shares become worthless" },
-                          { title: "Volatility", desc: "Prices can move sharply in short timeframes" },
-                          { title: "Liquidity Risk", desc: "Sometimes hard to sell shares at desired price (in small markets)" },
-                          { title: "Technology Risk", desc: "Technical issues or blockchain problems (very rare)" },
-                        ].map((risk, idx) => (
-                          <div 
-                            key={idx}
-                            className="p-3 rounded-lg flex gap-3"
-                            style={{ background: "var(--pp-chip)", border: "1px solid var(--pp-line)" }}
-                          >
-                            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-negative)" }} />
-                            <div>
-                              <p className="font-semibold" style={{ color: "var(--pp-text)" }}>{risk.title}</p>
-                              <p className="text-sm">{risk.desc}</p>
-                            </div>
-                          </div>
-                        ))}
                       </div>
-                    </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-6 pb-6">
+                      <div className="pl-16">
+                        {faq.answer}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="text-center p-12 border-0" style={{ background: "var(--pp-surface)" }}>
+            <Search className="w-16 h-16 mx-auto mb-4 opacity-30" style={{ color: "var(--pp-muted)" }} />
+            <h3 className="text-xl font-semibold mb-2" style={{ color: "var(--pp-text)" }}>
+              No results found
+            </h3>
+            <p style={{ color: "var(--pp-text-secondary)" }}>
+              Try different keywords or browse all categories
+            </p>
+            <Button 
+              onClick={() => { setSearchQuery(""); setActiveCategory("all"); }}
+              className="mt-4"
+              style={{ background: "var(--pp-primary)" }}
+            >
+              Clear Search
+            </Button>
+          </Card>
+        )}
 
-                    <div className="space-y-3 mt-6">
-                      <p className="font-medium text-base" style={{ color: "var(--pp-text)" }}>
-                        How to Minimize Risks:
-                      </p>
-                      <ul className="space-y-2">
-                        {[
-                          "Start with small amounts until you understand the system",
-                          "Diversify - don't put all your money on one market",
-                          "Do research - check data and sources before you bet",
-                          "Set limits for yourself and exit when you're losing",
-                          "Use Stop-Loss orders (automatic sell at specific price)",
-                        ].map((tip, idx) => (
-                          <li key={idx} className="flex gap-2 text-base">
-                            <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--pp-positive)" }} />
-                            <span>{tip}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-            </Accordion>
-          </CardContent>
-        </Card>
-
-        {/* CTA Section */}
+        {/* Contact CTA */}
         <Card 
-          className="text-center border-0 overflow-hidden relative"
+          className="text-center border-0 overflow-hidden relative animate-fade-in"
           style={{ 
             background: "linear-gradient(135deg, var(--pp-primary), var(--pp-primary-hover))",
-            boxShadow: "var(--pp-shadow-lg)"
+            boxShadow: "0 20px 60px rgba(36, 99, 235, 0.3)",
+            animationDelay: "300ms"
           }}
         >
           <div className="absolute inset-0 opacity-10">
@@ -752,20 +1149,22 @@ export default function Faq() {
             <div className="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full translate-y-1/2 -translate-x-1/2" />
           </div>
           <CardContent className="pt-12 pb-12 relative z-10">
-            <h3 className="text-3xl font-bold mb-3 text-white" style={{ fontFamily: "Inter Tight" }}>
+            <MessageCircle className="w-16 h-16 mx-auto mb-4 text-white" />
+            <h3 className="text-3xl md:text-4xl font-bold mb-4 text-white" style={{ fontFamily: "Inter Tight" }}>
               Still Have Questions?
             </h3>
             <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">
-              Our support team is here to help you 24/7. Reach out anytime!
+              Our support team is available 24/7 to help you with anything you need
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
               <Button 
                 size="lg"
-                className="gap-2 hover-scale"
+                className="gap-2 hover-scale text-base px-8"
                 style={{ 
                   background: "white", 
                   color: "var(--pp-primary)",
-                  border: "none"
+                  border: "none",
+                  height: "48px"
                 }}
               >
                 <Users className="w-5 h-5" />
@@ -774,24 +1173,26 @@ export default function Faq() {
               <Button 
                 size="lg"
                 variant="outline"
-                className="gap-2 hover-scale"
+                className="gap-2 hover-scale text-base px-8"
                 style={{ 
                   background: "transparent", 
                   color: "white",
-                  borderColor: "white"
+                  borderColor: "white",
+                  height: "48px"
                 }}
               >
-                📧 Email Support
+                <MessageCircle className="w-5 h-5" />
+                Live Chat Support
               </Button>
             </div>
-            <div className="flex gap-6 justify-center flex-wrap mt-8">
+            <div className="flex gap-8 justify-center flex-wrap mt-10 text-white/80">
               {[
-                { label: "support@predictplus.com", icon: "📧" },
-                { label: "Live Chat Available", icon: "💬" },
-                { label: "Response Time: < 1 hour", icon: "⚡" },
+                { icon: "📧", label: "support@predictplus.com" },
+                { icon: "⚡", label: "Average response: < 1 hour" },
+                { icon: "🌍", label: "24/7 Global Support" },
               ].map((item, idx) => (
-                <div key={idx} className="flex items-center gap-2 text-white/90">
-                  <span className="text-xl">{item.icon}</span>
+                <div key={idx} className="flex items-center gap-2">
+                  <span className="text-2xl">{item.icon}</span>
                   <span className="text-sm font-medium">{item.label}</span>
                 </div>
               ))}
