@@ -32,6 +32,7 @@ import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
 import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
 import { MarketResolutionHistory } from "@/components/admin/MarketResolutionHistory";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { AdminOverview } from "@/components/admin/AdminOverview";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -176,98 +177,8 @@ export default function Admin() {
 
           <main className="flex-1 overflow-y-auto bg-muted/30">
             <div className="container mx-auto p-6 space-y-6 max-w-7xl">
-              {currentTab === "overview" && (
-                <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Dashboard Overview</h2>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <Card className="p-6 border-border/50">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Total Markets</p>
-                          <p className="text-3xl font-bold mt-1">{markets.length}</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-primary/10">
-                          <TrendingUp className="h-6 w-6 text-primary" />
-                        </div>
-                      </div>
-                    </Card>
-                    
-                    <Card className="p-6 border-border/50">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Active Users</p>
-                          <p className="text-3xl font-bold mt-1">-</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-blue-500/10">
-                          <Users className="h-6 w-6 text-blue-500" />
-                        </div>
-                      </div>
-                    </Card>
-                    
-                    <Card className="p-6 border-border/50">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Total Volume</p>
-                          <p className="text-3xl font-bold mt-1">-</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-green-500/10">
-                          <DollarSign className="h-6 w-6 text-green-500" />
-                        </div>
-                      </div>
-                    </Card>
-                    
-                    <Card className="p-6 border-border/50">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">System Status</p>
-                          <p className="text-xl font-bold mt-1 text-green-500">Healthy</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-green-500/10">
-                          <Settings className="h-6 w-6 text-green-500" />
-                        </div>
-                      </div>
-                    </Card>
-                  </div>
-
-                  <Card className="p-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      <Button 
-                        onClick={() => setCurrentTab("markets")} 
-                        variant="outline" 
-                        className="h-24 flex-col gap-2"
-                      >
-                        <TrendingUp className="h-5 w-5" />
-                        <span>Markets</span>
-                      </Button>
-                      <Button 
-                        onClick={() => setCurrentTab("users")} 
-                        variant="outline" 
-                        className="h-24 flex-col gap-2"
-                      >
-                        <Users className="h-5 w-5" />
-                        <span>Users</span>
-                      </Button>
-                      <Button 
-                        onClick={() => setCurrentTab("finance")} 
-                        variant="outline" 
-                        className="h-24 flex-col gap-2"
-                      >
-                        <DollarSign className="h-5 w-5" />
-                        <span>Finance</span>
-                      </Button>
-                      <Button 
-                        onClick={() => setCurrentTab("system")} 
-                        variant="outline" 
-                        className="h-24 flex-col gap-2"
-                      >
-                        <Settings className="h-5 w-5" />
-                        <span>System</span>
-                      </Button>
-                    </div>
-                  </Card>
-                </div>
+              {currentTab === "overview" && adminSession && (
+                <AdminOverview accessToken={adminSession.access_token} />
               )}
 
               {currentTab === "markets" && (
@@ -384,12 +295,11 @@ export default function Admin() {
                 </div>
               )}
 
-              {currentTab === "finance" && (
+              {currentTab === "finance" && adminSession && (
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Finance</h2>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">Finance Dashboard</h2>
                   
                   <Card className="p-6 mb-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">Financial Overview</h3>
                     <FinanceDashboard accessToken={adminSession.access_token} />
                   </Card>
 
