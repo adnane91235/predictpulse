@@ -32,7 +32,7 @@ export function StatCard({ title, value, icon: Icon, change, gradient, chartData
         )}
         
         {chartData && chartData.length > 1 && (
-          <div className="absolute bottom-0 right-0 w-40 h-20 opacity-40">
+          <div className="absolute bottom-0 right-0 w-28 h-12 opacity-30">
             <svg width="100%" height="100%" viewBox="0 0 100 50" preserveAspectRatio="none" className="overflow-visible">
               <defs>
                 <linearGradient id={`gradient-${title}`} x1="0%" y1="0%" x2="0%" y2="100%">
@@ -93,7 +93,7 @@ export function StatCard({ title, value, icon: Icon, change, gradient, chartData
                 })()}
                 fill="none"
                 stroke="white"
-                strokeWidth="2.5"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 filter={`url(#glow-${title})`}
