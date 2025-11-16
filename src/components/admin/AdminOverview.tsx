@@ -88,28 +88,24 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
         <StatCard
           title="Total Volume"
           value={`$${stats?.totalVolume?.toFixed(0) || '0'}`}
-          icon={DollarSign}
-          color="coral"
+          color="orange"
           sparklineData={[0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 0.9]}
         />
         <StatCard
           title="Active Users"
           value={stats?.totalUsers || '0'}
-          icon={Users}
           color="emerald"
           sparklineData={[0.4, 0.6, 0.5, 0.8, 0.7, 0.6, 0.9]}
         />
         <StatCard
           title="Markets Resolved"
           value={stats?.resolvedMarkets || '0'}
-          icon={CheckCircle2}
           color="pink"
           sparklineData={[0.2, 0.4, 0.6, 0.5, 0.7, 0.8, 0.85]}
         />
         <StatCard
           title="Platform Revenue"
           value={`$${stats?.platformRevenue?.toFixed(0) || '0'}`}
-          icon={TrendingUp}
           color="cyan"
           sparklineData={[0.5, 0.4, 0.6, 0.7, 0.8, 0.9, 1.0]}
         />

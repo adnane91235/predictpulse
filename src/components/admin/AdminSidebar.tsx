@@ -73,12 +73,12 @@ export function AdminSidebar({ active, onSelect }: AdminSidebarProps) {
   );
 
   return (
-    <Sidebar className={`${collapsed ? "w-16" : "w-64"} bg-[#3A4F66] border-r-0`}>
+    <Sidebar className={`${collapsed ? "w-16" : "w-64"} bg-[#3A4F66] border-r-0 text-white`}>
       <div className="p-4 flex items-center gap-2 border-b border-white/10">
-        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-          <span className="text-white font-bold text-sm">A</span>
+        <div className="w-8 h-8 rounded-lg bg-primary/90 flex items-center justify-center">
+          <span className="text-white font-bold text-sm">P</span>
         </div>
-        {!collapsed && <span className="font-semibold text-lg text-white">adminty</span>}
+        {!collapsed && <span className="font-semibold text-lg text-white">PredictMarket</span>}
       </div>
       
       <SidebarContent className="bg-[#3A4F66]">
