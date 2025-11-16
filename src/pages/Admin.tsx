@@ -162,21 +162,13 @@ export default function Admin() {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
-        <AdminSidebar active={currentTab} onSelect={setCurrentTab} />
-        
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader
-            currentTab={currentTab}
-            onTabChange={setCurrentTab}
-            onRefresh={currentTab === "markets" ? fetchOpenMarkets : undefined}
-            onMerge={currentTab === "markets" ? mergeDuplicates : undefined}
-            merging={merging}
-            refreshing={refreshing}
-          />
-
-          <main className="flex-1 overflow-y-auto bg-muted/30">
-            <div className="container mx-auto p-6 space-y-6 max-w-7xl">
+      <div className="flex min-h-screen w-full flex-col bg-background">
+        <AdminHeader adminUser={adminUser} />
+        <div className="flex flex-1 w-full">
+          <AdminSidebar active={currentTab} onSelect={setCurrentTab} />
+          
+          <main className="flex-1">
+            <ScrollArea className="flex-1 p-6">
               {currentTab === "overview" && adminSession && (
                 <ModernAdminOverview accessToken={adminSession.access_token} />
               )}
@@ -345,7 +337,7 @@ export default function Admin() {
                   </Card>
                 </div>
               )}
-            </div>
+            </ScrollArea>
           </main>
         </div>
       </div>

@@ -20,9 +20,9 @@ import { toast } from "sonner";
 
 interface Stats {
   totalVolume: number;
-  pageViews: number;
-  tasksCompleted: number;
-  downloads: number;
+  totalUsers: number;
+  resolvedMarkets: number;
+  activeMarkets: number;
 }
 
 export function ModernAdminOverview({ accessToken }: { accessToken: string }) {
@@ -45,9 +45,9 @@ export function ModernAdminOverview({ accessToken }: { accessToken: string }) {
       
       setStats({
         totalVolume: data?.totalVolume || 30200,
-        pageViews: data?.totalUsers || 290,
-        tasksCompleted: data?.resolvedMarkets || 145,
-        downloads: 500
+        totalUsers: data?.totalUsers || 290,
+        resolvedMarkets: data?.resolvedMarkets || 145,
+        activeMarkets: data?.activeMarkets || 500
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -106,31 +106,27 @@ export function ModernAdminOverview({ accessToken }: { accessToken: string }) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="All Earnings"
-          value={`$${stats?.totalVolume || 30200}`}
-          icon={Download}
-          color="coral"
-          sparklineData={[0.3, 0.5, 0.4, 0.7]}
+          value={`$${stats?.totalVolume?.toLocaleString() || '30,200'}`}
+          color="orange"
+          sparklineData={[0.3, 0.6, 0.4, 0.8, 0.5, 0.9]}
         />
         <StatCard
           title="Page Views"
-          value={`${stats?.pageViews || 290}+`}
-          icon={Eye}
+          value={`${stats?.totalUsers || 290}+`}
           color="emerald"
-          sparklineData={[0.2, 0.6, 0.4, 0.8]}
+          sparklineData={[0.5, 0.3, 0.7, 0.4, 0.8, 0.6]}
         />
         <StatCard
           title="Task Completed"
-          value={stats?.tasksCompleted || 145}
-          icon={CheckCircle2}
+          value={stats?.resolvedMarkets || 145}
           color="pink"
-          sparklineData={[0.5, 0.3, 0.6, 0.4]}
+          sparklineData={[0.4, 0.7, 0.5, 0.9, 0.6, 0.8]}
         />
         <StatCard
           title="Downloads"
-          value={stats?.downloads || 500}
-          icon={Download}
+          value={stats?.activeMarkets || 500}
           color="cyan"
-          sparklineData={[0.4, 0.7, 0.5, 0.9]}
+          sparklineData={[0.6, 0.4, 0.8, 0.5, 0.7, 0.9]}
         />
       </div>
 
