@@ -26,6 +26,7 @@ import {
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { UsersTable } from "@/components/admin/UsersTable";
+import { UserAnalytics } from "@/components/admin/UserAnalytics";
 import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
 import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
 import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
@@ -33,6 +34,7 @@ import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
 import { MarketResolutionHistory } from "@/components/admin/MarketResolutionHistory";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminOverview } from "@/components/admin/AdminOverview";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -287,11 +289,25 @@ export default function Admin() {
               )}
 
               {currentTab === "users" && (
-                <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">User Management</h2>
-                  <Card className="p-6 border-border/50">
-                    <UsersTable accessToken={adminSession.access_token} />
-                  </Card>
+                <div className="space-y-6">
+                  <Tabs defaultValue="analytics" className="w-full">
+                    <div className="mb-4">
+                      <h2 className="text-2xl font-bold text-foreground mb-2">User Management</h2>
+                      <p className="text-muted-foreground">Comprehensive analytics and user administration</p>
+                    </div>
+                    <TabsList>
+                      <TabsTrigger value="analytics">Analytics</TabsTrigger>
+                      <TabsTrigger value="list">User List</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="analytics" className="mt-6">
+                      <UserAnalytics />
+                    </TabsContent>
+                    <TabsContent value="list" className="mt-6">
+                      <Card className="p-6 border-border/50">
+                        <UsersTable accessToken={adminSession.access_token} />
+                      </Card>
+                    </TabsContent>
+                  </Tabs>
                 </div>
               )}
 
