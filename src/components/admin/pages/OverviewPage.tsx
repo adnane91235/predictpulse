@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { 
   AreaChart,
   Area,
@@ -16,7 +17,6 @@ import {
   Legend
 } from 'recharts';
 import { 
-  TrendingUp, 
   Users, 
   DollarSign, 
   Activity,
@@ -26,7 +26,6 @@ import {
 import { useRealtimeUsers } from '@/hooks/useRealtimeUsers';
 import { useRealtimeMarkets } from '@/hooks/useRealtimeMarkets';
 import { LiveActivityFeed } from '../LiveActivityFeed';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useState } from 'react';
 
 const volumeData = [
@@ -88,21 +87,46 @@ const heatmapData = [
 export function OverviewPage() {
   const { stats: userStats, loading: loadingUsers } = useRealtimeUsers();
   const { stats: marketStats, loading: loadingMarkets } = useRealtimeMarkets();
-  const [volumeRange, setVolumeRange] = useState<'1h' | '24h' | '7d'>('1h');
-  const [usersRange, setUsersRange] = useState<'1h' | '24h' | '7d'>('1h');
+  const [volumeRange, setVolumeRange] = useState<'1h' | '24h' | '7d'>('24h');
 
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold mb-1">Dashboard Overview</h1>
-          <p className="text-sm text-muted-foreground">Real-time platform analytics and metrics</p>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-3xl font-bold">Overview</h1>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant={volumeRange === '1h' ? 'default' : 'secondary'} 
+            size="sm" 
+            onClick={() => setVolumeRange('1h')}
+            className="h-8 px-3 text-xs"
+          >
+            1an | 5ap
+          </Button>
+          <Button 
+            variant={volumeRange === '24h' ? 'default' : 'secondary'} 
+            size="sm" 
+            onClick={() => setVolumeRange('24h')}
+            className="h-8 px-3 text-xs"
+          >
+            D8
+          </Button>
+          <Button 
+            variant={volumeRange === '7d' ? 'default' : 'secondary'} 
+            size="sm" 
+            onClick={() => setVolumeRange('7d')}
+            className="h-8 px-3 text-xs"
+          >
+            0e1
+          </Button>
+          <Button 
+            variant="secondary" 
+            size="sm" 
+            className="h-8 px-3 text-xs"
+          >
+            × 8a
+          </Button>
         </div>
-        <Badge variant="default" className="text-xs h-6 gap-1 animate-pulse">
-          <Activity className="w-3 h-3" />
-          Live Updates
-        </Badge>
       </div>
 
       {/* KPI Cards */}
@@ -216,25 +240,6 @@ export function OverviewPage() {
                 />
               </AreaChart>
             </ResponsiveContainer>
-            <div className="mt-3 flex items-center justify-between">
-              <div className="text-[10px] text-muted-foreground">1 Hour</div>
-              <ToggleGroup
-                type="single"
-                value={volumeRange}
-                onValueChange={(v) => v && setVolumeRange(v as '1h' | '24h' | '7d')}
-                className="h-7 rounded-md bg-black/20 border border-white/5 px-1"
-              >
-                <ToggleGroupItem value="1h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
-                  1 Hour
-                </ToggleGroupItem>
-                <ToggleGroupItem value="24h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
-                  24 Hours
-                </ToggleGroupItem>
-                <ToggleGroupItem value="7d" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
-                  7 Days
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
           </CardContent>
         </Card>
 
@@ -272,25 +277,6 @@ export function OverviewPage() {
                 />
               </AreaChart>
             </ResponsiveContainer>
-            <div className="mt-3 flex items-center justify-between">
-              <div className="text-[10px] text-muted-foreground">1 Hour</div>
-              <ToggleGroup
-                type="single"
-                value={usersRange}
-                onValueChange={(v) => v && setUsersRange(v as '1h' | '24h' | '7d')}
-                className="h-7 rounded-md bg-black/20 border border-white/5 px-1"
-              >
-                <ToggleGroupItem value="1h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
-                  1 Hour
-                </ToggleGroupItem>
-                <ToggleGroupItem value="24h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
-                  24 Hours
-                </ToggleGroupItem>
-                <ToggleGroupItem value="7d" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
-                  7 Days
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
           </CardContent>
         </Card>
 
