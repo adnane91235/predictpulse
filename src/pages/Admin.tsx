@@ -35,7 +35,7 @@ function AdminContent() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-accent/5">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
       </div>
     );
@@ -64,7 +64,7 @@ function AdminContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/5">
       <AdminHeader
         onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         theme={theme}
@@ -79,10 +79,8 @@ function AdminContent() {
             setSidebarOpen(false);
           }}
         />
-        <main className="flex-1 p-6 lg:p-8 overflow-x-hidden">
-          <div className="max-w-[1800px] mx-auto">
-            {renderPage()}
-          </div>
+        <main className="flex-1 ml-16">
+          {renderPage()}
         </main>
       </div>
     </div>
