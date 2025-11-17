@@ -13,6 +13,7 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
+      console.error('No authorization header provided');
       return new Response(JSON.stringify({ error: 'No authorization header' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -20,41 +21,54 @@ Deno.serve(async (req) => {
     }
 
     const token = authHeader.replace('Bearer ', '');
+    console.log('Token received, length:', token.length);
     
-    const supabase = createClient(
+    const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: `Bearer ${token}` } } }
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
     );
 
-    // Get the authenticated user
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    // Verify the JWT token
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
 
     if (authError || !user) {
-      console.error('Auth verification failed:', authError);
-      return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
+      console.error('Auth verification failed:', authError?.message);
+      return new Response(JSON.stringify({ 
+        error: 'Invalid or expired token',
+        details: authError?.message 
+      }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
+    console.log('User authenticated:', user.id);
+
     // Check user role
-    const { data: userData, error: userError } = await supabase
+    const { data: userData, error: userError } = await supabaseAdmin
       .from('users')
       .select('role')
       .eq('id', user.id)
       .single();
 
     if (userError || !userData || !['ADMIN', 'OWNER'].includes(userData.role)) {
-      console.error('Role check failed:', userError, userData);
+      console.error('Role check failed:', userError?.message, userData);
       return new Response(JSON.stringify({ error: 'Forbidden - Admin access required' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
+    console.log('User role verified:', userData.role);
+
     // Get total trading volume
-    const { data: trades } = await supabase
+    const { data: trades } = await supabaseAdmin
       .from('trades')
       .select('cost_usd');
     
@@ -62,13 +76,13 @@ Deno.serve(async (req) => {
     const platformRevenue = totalVolume * 0.18; // 18% commission
 
     // Get resolved markets count
-    const { count: resolvedCount } = await supabase
+    const { count: resolvedCount } = await supabaseAdmin
       .from('markets')
       .select('*', { count: 'exact', head: true })
       .eq('status', 'resolved');
 
     // Get total users
-    const { count: totalUsers } = await supabase
+    const { count: totalUsers } = await supabaseAdmin
       .from('users')
       .select('*', { count: 'exact', head: true });
 
@@ -76,7 +90,7 @@ Deno.serve(async (req) => {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const { data: recentTrades } = await supabase
+    const { data: recentTrades } = await supabaseAdmin
       .from('trades')
       .select('cost_usd, created_at')
       .gte('created_at', thirtyDaysAgo.toISOString());
@@ -102,7 +116,7 @@ Deno.serve(async (req) => {
       .sort((a, b) => a.date.localeCompare(b.date));
 
     // Get recent payouts (from resolved markets)
-    const { data: recentPayouts } = await supabase
+    const { data: recentPayouts } = await supabaseAdmin
       .from('markets')
       .select('id, title, resolution, created_at')
       .eq('status', 'resolved')
