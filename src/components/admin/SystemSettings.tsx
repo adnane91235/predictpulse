@@ -65,11 +65,11 @@ export function SystemSettings() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <Button onClick={addSetting} variant="outline">
+        <Button onClick={addSetting} variant="outline" size="sm">
           Add Setting
         </Button>
-        <Button onClick={handleSave} disabled={saving}>
-          <Save className="w-4 h-4 mr-2" />
+        <Button onClick={handleSave} disabled={saving} variant="default">
+          <Save className="w-4 h-4" />
           {saving ? 'Saving...' : 'Save All'}
         </Button>
       </div>

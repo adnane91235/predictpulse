@@ -122,8 +122,8 @@ export function UserAnalytics() {
           <p className="text-muted-foreground">Comprehensive user growth and engagement metrics</p>
         </div>
         <Button onClick={exportData} variant="outline" size="sm">
-          <Download className="h-4 w-4 mr-2" />
-          Export Data
+          <Download className="h-4 w-4" />
+          <span className="hidden sm:inline">Export Data</span>
         </Button>
       </div>
 

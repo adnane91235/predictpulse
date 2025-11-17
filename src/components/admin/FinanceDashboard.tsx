@@ -108,8 +108,8 @@ export function FinanceDashboard({ accessToken }: { accessToken: string }) {
       {/* Export Button */}
       <div className="flex justify-end">
         <Button onClick={exportToCSV} variant="outline" size="sm">
-          <Download className="h-4 w-4 mr-2" />
-          Export Report
+          <Download className="h-4 w-4" />
+          <span className="hidden sm:inline">Export Report</span>
         </Button>
       </div>
 

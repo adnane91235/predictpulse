@@ -189,8 +189,8 @@ export function BannersManager() {
             </div>
             
             <div className="flex gap-2">
-              <Button type="submit">
-                <Plus className="w-4 h-4 mr-2" />
+              <Button type="submit" variant="default">
+                <Plus className="w-4 h-4" />
                 {editing ? 'Update' : 'Create'}
               </Button>
               {editing && (

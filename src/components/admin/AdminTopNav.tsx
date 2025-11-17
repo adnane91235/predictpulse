@@ -56,16 +56,12 @@ export function AdminTopNav({ active, onSelect }: AdminTopNavProps) {
           {mainItems.map((item) => (
             <Button
               key={item.key}
-              variant={active === item.key ? "default" : "ghost"}
+              variant={active === item.key ? "premium" : "ghost"}
               size="sm"
               onClick={() => onSelect(item.key)}
-              className={`gap-2 h-9 px-4 ${
-                active === item.key
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
+              className={active === item.key ? "" : "text-muted-foreground"}
             >
-              <item.icon className="h-3.5 w-3.5" />
+              <item.icon className="h-4 w-4" />
               <span className="hidden md:inline text-xs font-medium">{item.title}</span>
             </Button>
           ))}
@@ -73,15 +69,11 @@ export function AdminTopNav({ active, onSelect }: AdminTopNavProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                variant={managementItems.some(item => item.key === active) ? "default" : "ghost"}
+                variant={managementItems.some(item => item.key === active) ? "premium" : "ghost"}
                 size="sm"
-                className={`gap-2 h-9 px-4 ${
-                  managementItems.some(item => item.key === active)
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                }`}
+                className={managementItems.some(item => item.key === active) ? "" : "text-muted-foreground"}
               >
-                <TrendingUp className="h-3.5 w-3.5" />
+                <TrendingUp className="h-4 w-4" />
                 <span className="hidden md:inline text-xs font-medium">Management</span>
                 <ChevronDown className="h-3 w-3 ml-0.5" />
               </Button>
@@ -110,15 +102,11 @@ export function AdminTopNav({ active, onSelect }: AdminTopNavProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                variant={operationsItems.some(item => item.key === active) ? "default" : "ghost"}
+                variant={operationsItems.some(item => item.key === active) ? "premium" : "ghost"}
                 size="sm"
-                className={`gap-2 h-9 px-4 ${
-                  operationsItems.some(item => item.key === active)
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                }`}
+                className={operationsItems.some(item => item.key === active) ? "" : "text-muted-foreground"}
               >
-                <DollarSign className="h-3.5 w-3.5" />
+                <DollarSign className="h-4 w-4" />
                 <span className="hidden md:inline text-xs font-medium">Operations</span>
                 <ChevronDown className="h-3 w-3 ml-0.5" />
               </Button>
@@ -147,16 +135,12 @@ export function AdminTopNav({ active, onSelect }: AdminTopNavProps) {
           {systemItems.map((item) => (
             <Button
               key={item.key}
-              variant={active === item.key ? "default" : "ghost"}
+              variant={active === item.key ? "premium" : "ghost"}
               size="sm"
               onClick={() => onSelect(item.key)}
-              className={`gap-2 h-9 px-4 ${
-                active === item.key
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
+              className={active === item.key ? "" : "text-muted-foreground"}
             >
-              <item.icon className="h-3.5 w-3.5" />
+              <item.icon className="h-4 w-4" />
               <span className="hidden md:inline text-xs font-medium">{item.title}</span>
             </Button>
           ))}

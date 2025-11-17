@@ -136,8 +136,8 @@ export function EnhancedFinanceDashboard({ accessToken }: { accessToken: string 
           <p className="text-muted-foreground text-sm">Track revenue, volume, and platform performance</p>
         </div>
         <Button onClick={exportToCSV} variant="outline" size="sm">
-          <Download className="h-4 w-4 mr-2" />
-          Export Report
+          <Download className="h-4 w-4" />
+          <span className="hidden sm:inline">Export Report</span>
         </Button>
       </div>
 

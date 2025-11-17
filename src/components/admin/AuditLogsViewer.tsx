@@ -107,8 +107,8 @@ export function AuditLogsViewer({ accessToken }: { accessToken: string }) {
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Audit Log Filters</CardTitle>
           <Button onClick={exportToCSV} variant="outline" size="sm" disabled={logs.length === 0}>
-            <Download className="h-4 w-4 mr-2" />
-            Export CSV
+            <Download className="h-4 w-4" />
+            <span className="hidden sm:inline">Export CSV</span>
           </Button>
         </CardHeader>
         <CardContent>

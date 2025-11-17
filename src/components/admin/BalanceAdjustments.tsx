@@ -165,8 +165,8 @@ export function BalanceAdjustments() {
               />
             </div>
             
-            <Button type="submit" disabled={creating}>
-              <Plus className="w-4 h-4 mr-2" />
+            <Button type="submit" disabled={creating} variant="default">
+              <Plus className="w-4 h-4" />
               {creating ? 'Creating...' : 'Create Adjustment'}
             </Button>
           </form>
@@ -200,7 +200,7 @@ export function BalanceAdjustments() {
                   </div>
                   {adj.status === 'pending' && (
                     <div className="flex gap-2">
-                      <Button size="sm" onClick={() => handleApprove(adj.id)}>
+                      <Button size="sm" variant="default" onClick={() => handleApprove(adj.id)}>
                         <Check className="w-4 h-4" />
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => handleReject(adj.id)}>
