@@ -1,5 +1,8 @@
 .wrap{
-  position:sticky; top:0; z-index:60;
+  position:sticky; top:0; z-index:70;
+  /* Define a consistent header height for layout calculations */
+  --topbar-height: 64px;
+  min-height: var(--topbar-height);
   display:grid; grid-template-columns: 1fr minmax(360px, 640px) 1fr;
   align-items:center; gap:12px; padding:10px 16px;
   background: linear-gradient(180deg, hsl(var(--background) / 0.78), hsl(var(--background) / 0.62));
