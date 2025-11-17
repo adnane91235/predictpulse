@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type AdminTab = "overview" | "markets" | "users" | "analytics" | "finance" | "system";
+import { type AdminTab } from "./AdminSidebar";
 
 interface AdminHeaderProps {
   currentTab: AdminTab;
@@ -34,6 +34,8 @@ export function AdminHeader({
     users: "Users",
     analytics: "Market Analytics",
     finance: "Finance",
+    cms: "CMS",
+    disputes: "Disputes",
     system: "System"
   };
   return (

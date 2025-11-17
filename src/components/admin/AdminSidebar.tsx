@@ -13,7 +13,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-type AdminTab = "overview" | "markets" | "users" | "analytics" | "finance" | "system";
+export type AdminTab = "overview" | "markets" | "users" | "analytics" | "finance" | "system" | "cms" | "disputes";
 
 interface AdminSidebarProps {
   active: AdminTab;
@@ -26,6 +26,8 @@ const items: { title: string; key: AdminTab; icon: any }[] = [
   { title: "Users", key: "users", icon: Users },
   { title: "Market Analytics", key: "analytics", icon: LineChart },
   { title: "Finance", key: "finance", icon: DollarSign },
+  { title: "CMS", key: "cms", icon: Settings },
+  { title: "Disputes", key: "disputes", icon: Settings },
   { title: "System", key: "system", icon: Settings },
 ];
 
