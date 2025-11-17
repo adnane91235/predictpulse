@@ -43,65 +43,37 @@ function generatePath(data: number[], width: number, height: number, closePath: 
 export function StatCard({ title, value, icon: Icon, change, gradient, chartData }: StatCardProps) {
   return (
     <Card 
-      className="group relative overflow-hidden border-border/20 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:border-primary/20 hover:scale-[1.02] min-w-[280px]"
+      className="group relative overflow-hidden border-border/30 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm transition-all duration-300 hover:shadow-2xl hover:shadow-primary/5 hover:border-primary/30 hover:scale-[1.02] min-w-[280px]"
     >
       <div 
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
         style={{
-          background: `radial-gradient(circle at top right, ${gradient.split(',')[0]}20, transparent 70%)`,
+          background: `radial-gradient(circle at top right, ${gradient.split(',')[0]}10, transparent 70%)`,
         }}
       />
-      <CardContent className="relative p-5">
-        <div className="flex items-start justify-between mb-3">
+      <CardContent className="relative p-6">
+        <div className="flex items-start justify-between mb-4">
           <div className="flex-1">
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
               {title}
             </p>
-            <h3 className="text-3xl font-bold text-foreground tracking-tight">
+            <h3 className="text-4xl font-bold text-foreground tracking-tight">
               {value}
             </h3>
           </div>
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 ring-1 ring-primary/10">
-            <Icon className="h-5 w-5 text-primary" />
+          <div className="p-3 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 ring-1 ring-primary/20 shadow-lg shadow-primary/10">
+            <Icon className="h-6 w-6 text-primary" />
           </div>
         </div>
         
         {change !== undefined && (
-          <div className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md ${
+          <div className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg ${
             change >= 0 
-              ? 'bg-green-500/10 text-green-500 ring-1 ring-green-500/20' 
-              : 'bg-red-500/10 text-red-500 ring-1 ring-red-500/20'
+              ? 'bg-gradient-to-r from-green-500/15 to-green-500/10 text-green-500 ring-1 ring-green-500/30 shadow-sm shadow-green-500/10' 
+              : 'bg-gradient-to-r from-red-500/15 to-red-500/10 text-red-500 ring-1 ring-red-500/30 shadow-sm shadow-red-500/10'
           }`}>
             {change >= 0 ? '↑' : '↓'} {Math.abs(change)}%
-          </div>
-        )}
-
-        {chartData && chartData.length > 0 && (
-          <div className="mt-4 w-full h-14 opacity-40 group-hover:opacity-60 transition-opacity">
-            <svg width="100%" height="100%" viewBox="0 0 200 56" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id={`gradient-${title}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.4" />
-                  <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              
-              {/* Area fill */}
-              <path
-                d={generatePath(chartData, 200, 56, true)}
-                fill={`url(#gradient-${title})`}
-                className="text-primary"
-              />
-              
-              {/* Line with glow */}
-              <path
-                d={generatePath(chartData, 200, 56, false)}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                className="text-primary drop-shadow-[0_0_6px_currentColor]"
-              />
-            </svg>
+            <span className="text-[10px] opacity-70 ml-0.5">vs last</span>
           </div>
         )}
       </CardContent>

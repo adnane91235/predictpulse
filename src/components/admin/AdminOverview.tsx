@@ -82,46 +82,31 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
   ];
 
   return (
-    <div className="space-y-6 pb-8">
-      {/* Stat Cards */}
-      <div className="flex gap-4 overflow-x-auto pb-2">
-        <StatCard
-          title="Total Volume"
-          value={`$${stats?.totalVolume?.toFixed(0) || '0'}`}
-          icon={DollarSign}
-          change={12.5}
-          gradient="bg-gradient-to-br from-orange-400 to-orange-500"
-        />
-        <StatCard
-          title="Active Users"
-          value={stats?.totalUsers || '0'}
-          icon={Users}
-          change={8.3}
-          gradient="bg-gradient-to-br from-emerald-400 to-emerald-500"
-        />
-        <StatCard
-          title="Markets Resolved"
-          value={stats?.resolvedMarkets || '0'}
-          icon={CheckCircle2}
-          change={15.2}
-          gradient="bg-gradient-to-br from-pink-400 to-pink-500"
-        />
-        <StatCard
-          title="Platform Revenue"
-          value={`$${stats?.platformRevenue?.toFixed(0) || '0'}`}
-          icon={TrendingUp}
-          change={-3.1}
-          gradient="bg-gradient-to-br from-cyan-400 to-cyan-500"
-        />
+    <div className="space-y-8 pb-8">
+      {/* Page Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">Dashboard Overview</h1>
+          <p className="text-sm text-muted-foreground mt-1.5">Monitor your platform's key performance metrics</p>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></div>
+          Live Data
+        </div>
       </div>
 
-      {/* Main Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Stat Cards */}
+      <div className="flex gap-6 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
         {/* Trading Volume Chart */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle>Trading Analytics</CardTitle>
-            <div className="text-xs text-muted-foreground">Last 7 days</div>
+        <Card className="border-border/20 shadow-lg">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                <TrendingUp className="h-4 w-4 text-primary" />
+              </div>
+              Trading Analytics
+            </CardTitle>
+            <div className="text-xs text-muted-foreground ml-10">Last 7 days performance</div>
           </CardHeader>
           <CardContent className="pt-2">
             <ResponsiveContainer width="100%" height={200}>
