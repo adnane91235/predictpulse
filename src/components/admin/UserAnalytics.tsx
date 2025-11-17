@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, TrendingUp, Activity, DollarSign, Download, User } from "lucide-react";
+import { Users, TrendingUp, Activity, DollarSign, Download, User, Globe, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserGeoMap } from "./UserGeoMap";
 import {
@@ -184,24 +184,64 @@ export function UserAnalytics() {
         </Card>
       </div>
 
-      {/* Premium Tabs */}
-      <Tabs defaultValue="growth" className="space-y-6">
-        <TabsList className="bg-muted/30 p-1.5 h-auto backdrop-blur">
-          <TabsTrigger value="growth" className="data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg px-5 py-2">Growth</TabsTrigger>
-          <TabsTrigger value="engagement" className="data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg px-5 py-2">Engagement</TabsTrigger>
-          <TabsTrigger value="retention" className="data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg px-5 py-2">Retention</TabsTrigger>
-          <TabsTrigger value="traders" className="data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg px-5 py-2">Top Traders</TabsTrigger>
-          <TabsTrigger value="geography" className="data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg px-5 py-2">Geography</TabsTrigger>
-        </TabsList>
+      {/* Premium Tabs Navigation */}
+      <Tabs defaultValue="growth" className="space-y-8">
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 rounded-2xl blur-xl -z-10" />
+          <TabsList className="relative w-full bg-gradient-to-br from-card/80 to-card/50 backdrop-blur-xl border border-border/40 p-2 h-auto shadow-xl rounded-2xl grid grid-cols-5 gap-2">
+            <TabsTrigger 
+              value="growth" 
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/25 rounded-xl px-6 py-3 font-semibold transition-all duration-300 hover:scale-[1.02] data-[state=inactive]:hover:bg-muted/50"
+            >
+              <TrendingUp className="h-4 w-4 mr-2" />
+              Growth
+            </TabsTrigger>
+            <TabsTrigger 
+              value="engagement" 
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/25 rounded-xl px-6 py-3 font-semibold transition-all duration-300 hover:scale-[1.02] data-[state=inactive]:hover:bg-muted/50"
+            >
+              <Activity className="h-4 w-4 mr-2" />
+              Engagement
+            </TabsTrigger>
+            <TabsTrigger 
+              value="retention" 
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/25 rounded-xl px-6 py-3 font-semibold transition-all duration-300 hover:scale-[1.02] data-[state=inactive]:hover:bg-muted/50"
+            >
+              <Users className="h-4 w-4 mr-2" />
+              Retention
+            </TabsTrigger>
+            <TabsTrigger 
+              value="traders" 
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/25 rounded-xl px-6 py-3 font-semibold transition-all duration-300 hover:scale-[1.02] data-[state=inactive]:hover:bg-muted/50"
+            >
+              <DollarSign className="h-4 w-4 mr-2" />
+              Top Traders
+            </TabsTrigger>
+            <TabsTrigger 
+              value="geography" 
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-primary/25 rounded-xl px-6 py-3 font-semibold transition-all duration-300 hover:scale-[1.02] data-[state=inactive]:hover:bg-muted/50"
+            >
+              <Globe className="h-4 w-4 mr-2" />
+              Geography
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-        <TabsContent value="growth" className="space-y-6">
+        <TabsContent value="growth" className="space-y-6 animate-fade-in">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold">Daily User Registrations</CardTitle>
-                <CardDescription className="text-xs">New users joining the platform daily</CardDescription>
+            <Card className="border-border/40 shadow-xl bg-gradient-to-br from-card via-card/95 to-card/50 backdrop-blur-sm hover:shadow-2xl transition-all duration-300">
+              <CardHeader className="pb-4 border-b border-border/20">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                    <TrendingUp className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-semibold">Daily User Registrations</CardTitle>
+                    <CardDescription className="text-xs mt-0.5">New users joining the platform daily</CardDescription>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="h-80">
+              <CardContent className="h-80 pt-6">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.userGrowth}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -211,23 +251,30 @@ export function UserAnalytics() {
                       contentStyle={{ 
                         backgroundColor: 'hsl(var(--card))', 
                         border: '1px solid hsl(var(--border))',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+                        borderRadius: '12px',
+                        boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'
                       }} 
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey="new_users" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="new_users" fill="hsl(var(--primary))" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold">Cumulative User Growth</CardTitle>
-                <CardDescription className="text-xs">Total registered users over time</CardDescription>
+            <Card className="border-border/40 shadow-xl bg-gradient-to-br from-card via-card/95 to-card/50 backdrop-blur-sm hover:shadow-2xl transition-all duration-300">
+              <CardHeader className="pb-4 border-b border-border/20">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/10 flex items-center justify-center">
+                    <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-semibold">Cumulative User Growth</CardTitle>
+                    <CardDescription className="text-xs mt-0.5">Total registered users over time</CardDescription>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="h-80">
+              <CardContent className="h-80 pt-6">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={cumulativeGrowth}>
                     <defs>
@@ -243,8 +290,8 @@ export function UserAnalytics() {
                       contentStyle={{ 
                         backgroundColor: 'hsl(var(--card))', 
                         border: '1px solid hsl(var(--border))',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+                        borderRadius: '12px',
+                        boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'
                       }} 
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -256,13 +303,20 @@ export function UserAnalytics() {
           </div>
         </TabsContent>
 
-        <TabsContent value="engagement" className="space-y-6">
-          <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur">
-            <CardHeader>
-              <CardTitle>Daily Active Users vs New Registrations</CardTitle>
-              <CardDescription>Comparing user activity and growth</CardDescription>
+        <TabsContent value="engagement" className="space-y-6 animate-fade-in">
+          <Card className="border-border/40 shadow-xl bg-gradient-to-br from-card via-card/95 to-card/50 backdrop-blur-sm hover:shadow-2xl transition-all duration-300">
+            <CardHeader className="border-b border-border/20">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-green-500/20 to-green-500/10 flex items-center justify-center">
+                  <Activity className="h-5 w-5 text-green-600 dark:text-green-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg font-semibold">Daily Active Users vs New Registrations</CardTitle>
+                  <CardDescription className="text-xs mt-0.5">Comparing user activity and growth</CardDescription>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="h-96">
+            <CardContent className="h-96 pt-6">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={data.userGrowth}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -272,26 +326,33 @@ export function UserAnalytics() {
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--card))', 
                       border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px',
-                      boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+                      borderRadius: '12px',
+                      boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'
                     }} 
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Line type="monotone" dataKey="new_users" stroke="hsl(var(--primary))" strokeWidth={2} name="New Users" />
-                  <Line type="monotone" dataKey="active_users" stroke="hsl(var(--chart-2))" strokeWidth={2} name="Active Users" />
+                  <Line type="monotone" dataKey="new_users" stroke="hsl(var(--primary))" strokeWidth={2.5} name="New Users" dot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="active_users" stroke="hsl(var(--chart-2))" strokeWidth={2.5} name="Active Users" dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="retention" className="space-y-6">
-          <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur">
-            <CardHeader>
-              <CardTitle>User Retention Cohorts</CardTitle>
-              <CardDescription>Weekly cohorts and their retention rates</CardDescription>
+        <TabsContent value="retention" className="space-y-6 animate-fade-in">
+          <Card className="border-border/40 shadow-xl bg-gradient-to-br from-card via-card/95 to-card/50 backdrop-blur-sm hover:shadow-2xl transition-all duration-300">
+            <CardHeader className="border-b border-border/20">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/10 flex items-center justify-center">
+                  <Users className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg font-semibold">User Retention Cohorts</CardTitle>
+                  <CardDescription className="text-xs mt-0.5">Weekly cohorts and their retention rates</CardDescription>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
               <div className="space-y-4">
                 {Object.entries(data.cohorts).map(([week, cohort]) => {
                   const week1Retained = cohort.retained['week_1'] || 0;
@@ -299,23 +360,26 @@ export function UserAnalytics() {
                   const week4Retained = cohort.retained['week_4'] || 0;
                   
                   return (
-                    <div key={week} className="p-4 border rounded-lg bg-muted/30">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">{week}</span>
-                        <Badge variant="outline">{cohort.total} users</Badge>
+                    <div key={week} className="p-5 border border-border/40 rounded-xl bg-gradient-to-br from-muted/40 to-muted/20 backdrop-blur hover:shadow-md transition-all duration-300">
+                      <div className="flex justify-between items-center mb-4">
+                        <span className="font-semibold text-base">{week}</span>
+                        <Badge variant="outline" className="bg-primary/10 border-primary/20 px-3 py-1">
+                          <Users className="h-3 w-3 mr-1" />
+                          {cohort.total} users
+                        </Badge>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-sm">
-                        <div>
-                          <p className="text-muted-foreground text-xs">Week 1</p>
-                          <p className="font-semibold">{((week1Retained / cohort.total) * 100).toFixed(1)}%</p>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="p-3 rounded-lg bg-card/50 border border-border/30">
+                          <p className="text-muted-foreground text-xs mb-1 font-medium">Week 1</p>
+                          <p className="font-bold text-xl text-primary">{((week1Retained / cohort.total) * 100).toFixed(1)}%</p>
                         </div>
-                        <div>
-                          <p className="text-muted-foreground text-xs">Week 2</p>
-                          <p className="font-semibold">{((week2Retained / cohort.total) * 100).toFixed(1)}%</p>
+                        <div className="p-3 rounded-lg bg-card/50 border border-border/30">
+                          <p className="text-muted-foreground text-xs mb-1 font-medium">Week 2</p>
+                          <p className="font-bold text-xl text-primary">{((week2Retained / cohort.total) * 100).toFixed(1)}%</p>
                         </div>
-                        <div>
-                          <p className="text-muted-foreground text-xs">Week 4</p>
-                          <p className="font-semibold">{((week4Retained / cohort.total) * 100).toFixed(1)}%</p>
+                        <div className="p-3 rounded-lg bg-card/50 border border-border/30">
+                          <p className="text-muted-foreground text-xs mb-1 font-medium">Week 4</p>
+                          <p className="font-bold text-xl text-primary">{((week4Retained / cohort.total) * 100).toFixed(1)}%</p>
                         </div>
                       </div>
                     </div>
@@ -326,34 +390,49 @@ export function UserAnalytics() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="traders" className="space-y-6">
+        <TabsContent value="traders" className="space-y-6 animate-fade-in">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur">
-              <CardHeader>
-                <CardTitle>Top Traders by Volume</CardTitle>
-                <CardDescription>Highest trading volumes on the platform</CardDescription>
+            <Card className="border-border/40 shadow-xl bg-gradient-to-br from-card via-card/95 to-card/50 backdrop-blur-sm hover:shadow-2xl transition-all duration-300">
+              <CardHeader className="border-b border-border/20">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-orange-500/10 flex items-center justify-center">
+                    <DollarSign className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-semibold">Top Traders by Volume</CardTitle>
+                    <CardDescription className="text-xs mt-0.5">Highest trading volumes on the platform</CardDescription>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
+              <CardContent className="pt-6">
+                <div className="space-y-3">
                   {data.topTraders.slice(0, 10).map((trader, idx) => (
-                    <div key={trader.user_id} className="flex items-center justify-between p-3 border rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                    <div key={trader.user_id} className="flex items-center justify-between p-4 border border-border/30 rounded-xl bg-gradient-to-r from-muted/30 to-muted/20 hover:from-muted/50 hover:to-muted/30 transition-all duration-300 hover:shadow-md">
+                      <div className="flex items-center gap-4">
+                        <div className={`flex items-center justify-center w-10 h-10 rounded-xl font-bold text-base ${
+                          idx < 3 
+                            ? 'bg-gradient-to-br from-primary/20 to-primary/10 text-primary' 
+                            : 'bg-muted text-muted-foreground'
+                        }`}>
                           #{idx + 1}
                         </div>
-                        <Avatar className="h-9 w-9">
+                        <Avatar className="h-10 w-10 border-2 border-border/40">
                           <AvatarImage src={trader.avatar_url || undefined} />
-                          <AvatarFallback className="bg-primary/20">
-                            <User className="h-4 w-4" />
+                          <AvatarFallback className="bg-primary/10">
+                            <User className="h-5 w-5 text-primary" />
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium text-sm">{trader.username}</p>
-                          <p className="text-xs text-muted-foreground">{trader.trades} trades</p>
+                          <p className="font-semibold text-sm">{trader.username}</p>
+                          <p className="text-xs text-muted-foreground flex items-center gap-1">
+                            <TrendingUp className="h-3 w-3" />
+                            {trader.trades} trades
+                          </p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">${trader.volume.toFixed(2)}</p>
+                        <p className="font-bold text-lg">${trader.volume.toFixed(2)}</p>
+                        <p className="text-xs text-muted-foreground">volume</p>
                       </div>
                     </div>
                   ))}
@@ -361,12 +440,19 @@ export function UserAnalytics() {
               </CardContent>
             </Card>
 
-            <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur">
-              <CardHeader>
-                <CardTitle>Trade Distribution</CardTitle>
-                <CardDescription>Users by trading activity level</CardDescription>
+            <Card className="border-border/40 shadow-xl bg-gradient-to-br from-card via-card/95 to-card/50 backdrop-blur-sm hover:shadow-2xl transition-all duration-300">
+              <CardHeader className="border-b border-border/20">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/10 flex items-center justify-center">
+                    <BarChart3 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-semibold">Trade Distribution</CardTitle>
+                    <CardDescription className="text-xs mt-0.5">Users by trading activity level</CardDescription>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="h-80">
+              <CardContent className="h-80 pt-6">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -398,13 +484,20 @@ export function UserAnalytics() {
           </div>
         </TabsContent>
 
-        <TabsContent value="geography">
-          <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur">
-            <CardHeader>
-              <CardTitle>User Geographic Distribution</CardTitle>
-              <CardDescription>Where our users are located globally</CardDescription>
+        <TabsContent value="geography" className="animate-fade-in">
+          <Card className="border-border/40 shadow-xl bg-gradient-to-br from-card via-card/95 to-card/50 backdrop-blur-sm">
+            <CardHeader className="border-b border-border/20">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-green-500/20 to-green-500/10 flex items-center justify-center">
+                  <Globe className="h-5 w-5 text-green-600 dark:text-green-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg font-semibold">User Geographic Distribution</CardTitle>
+                  <CardDescription className="text-xs mt-0.5">Where our users are located globally</CardDescription>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
               <UserGeoMap />
             </CardContent>
           </Card>
