@@ -21,7 +21,8 @@ import {
   Users,
   DollarSign,
   Settings,
-  BarChart3
+  BarChart3,
+  ChevronRight
 } from "lucide-react";
 import AdminTopbar from "@/components/admin/AdminTopbar";
 import { UsersTable } from "@/components/admin/UsersTable";
@@ -40,6 +41,14 @@ import { SystemSettings } from "@/components/admin/SystemSettings";
 import { BalanceAdjustments } from "@/components/admin/BalanceAdjustments";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import { PageTransition } from "@/components/admin/PageTransition";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from "@/components/ui/breadcrumb";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -209,6 +218,39 @@ export default function Admin() {
           userRole={adminUser?.role || "ADMIN"}
           networkLabel="Production"
         />
+
+        {/* Breadcrumb Navigation */}
+        <div className="border-b border-border/40 bg-gradient-to-r from-background via-background to-background/95 backdrop-blur-sm">
+          <div className="px-6 py-3">
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink 
+                    onClick={() => setCurrentTab("overview")}
+                    className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Admin
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator>
+                  <ChevronRight className="h-4 w-4" />
+                </BreadcrumbSeparator>
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="font-medium text-foreground">
+                    {currentTab === "overview" && "Overview"}
+                    {currentTab === "markets" && "Market Management"}
+                    {currentTab === "users" && "User Management"}
+                    {currentTab === "analytics" && "User Analytics"}
+                    {currentTab === "finance" && "Finance Dashboard"}
+                    {currentTab === "cms" && "Content Management"}
+                    {currentTab === "disputes" && "Disputes Management"}
+                    {currentTab === "system" && "System Settings"}
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </div>
+        </div>
 
         <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-muted/5">
           <div className="container mx-auto p-8 space-y-8 max-w-[1800px]">
