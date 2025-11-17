@@ -177,81 +177,83 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen flex w-full bg-background">
-      {/* Permanent Sidebar */}
-      <AdminSidebar
-        activeTab={currentTab}
-        onSelectTab={setCurrentTab}
+    <div className="min-h-screen flex flex-col w-full bg-background">
+      {/* Full-width Topbar */}
+      <AdminTopbar
+        onToggleSidebar={() => {}}
+        onSearch={(q) => {
+          console.log("Search query:", q);
+        }}
+        onCreateMarket={() => {
+          setCurrentTab("markets");
+        }}
+        onCreateBanner={() => {
+          setCurrentTab("cms");
+        }}
+        onCreateFlag={() => {
+          setCurrentTab("system");
+        }}
+        onThemeToggle={() => {
+          const html = document.documentElement;
+          html.classList.toggle("dark");
+        }}
+        onSignOut={async () => {
+          await supabase.auth.signOut();
+          navigate("/admin-login");
+        }}
+        goProfile={() => {
+          console.log("Go to profile");
+        }}
+        goSettings={() => {
+          setCurrentTab("system");
+        }}
+        userName={adminUser?.username || "Admin"}
+        userRole={adminUser?.role || "ADMIN"}
+        networkLabel="Production"
       />
-      
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col">
-        <AdminTopbar
-          onToggleSidebar={() => {}}
-          onSearch={(q) => {
-            console.log("Search query:", q);
-          }}
-          onCreateMarket={() => {
-            setCurrentTab("markets");
-          }}
-          onCreateBanner={() => {
-            setCurrentTab("cms");
-          }}
-          onCreateFlag={() => {
-            setCurrentTab("system");
-          }}
-          onThemeToggle={() => {
-            const html = document.documentElement;
-            html.classList.toggle("dark");
-          }}
-          onSignOut={async () => {
-            await supabase.auth.signOut();
-            navigate("/admin-login");
-          }}
-          goProfile={() => {
-            console.log("Go to profile");
-          }}
-          goSettings={() => {
-            setCurrentTab("system");
-          }}
-          userName={adminUser?.username || "Admin"}
-          userRole={adminUser?.role || "ADMIN"}
-          networkLabel="Production"
-        />
 
-        {/* Breadcrumb Navigation */}
-        <div className="border-b border-border/40 bg-gradient-to-r from-background via-background to-background/95 backdrop-blur-sm">
-          <div className="container mx-auto px-8 py-4 max-w-[1800px]">
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink 
-                    onClick={() => setCurrentTab("overview")}
-                    className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    Admin
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator>
-                  <ChevronRight className="h-4 w-4" />
-                </BreadcrumbSeparator>
-                <BreadcrumbItem>
-                  <BreadcrumbPage className="font-medium text-foreground">
-                    {currentTab === "overview" && "Overview"}
-                    {currentTab === "markets" && "Market Management"}
-                    {currentTab === "users" && "User Management"}
-                    {currentTab === "analytics" && "User Analytics"}
-                    {currentTab === "finance" && "Finance Dashboard"}
-                    {currentTab === "cms" && "Content Management"}
-                    {currentTab === "disputes" && "Disputes Management"}
-                    {currentTab === "system" && "System Settings"}
-                  </BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
+      {/* Full-width Breadcrumb */}
+      <div className="border-b border-border/40 bg-gradient-to-r from-background via-background to-background/95 backdrop-blur-sm">
+        <div className="container mx-auto px-8 py-4 max-w-[1800px]">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink 
+                  onClick={() => setCurrentTab("overview")}
+                  className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Admin
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator>
+                <ChevronRight className="h-4 w-4" />
+              </BreadcrumbSeparator>
+              <BreadcrumbItem>
+                <BreadcrumbPage className="font-medium text-foreground">
+                  {currentTab === "overview" && "Overview"}
+                  {currentTab === "markets" && "Market Management"}
+                  {currentTab === "users" && "User Management"}
+                  {currentTab === "analytics" && "User Analytics"}
+                  {currentTab === "finance" && "Finance Dashboard"}
+                  {currentTab === "cms" && "Content Management"}
+                  {currentTab === "disputes" && "Disputes Management"}
+                  {currentTab === "system" && "System Settings"}
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
         </div>
+      </div>
 
+      {/* Sidebar + Main Content Row */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar */}
+        <AdminSidebar
+          activeTab={currentTab}
+          onSelectTab={setCurrentTab}
+        />
+        
+        {/* Main Content Area */}
         <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-muted/5">
           <div className="container mx-auto p-8 space-y-8 max-w-[1800px]">
               {currentTab === "overview" && adminSession && (

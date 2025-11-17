@@ -42,7 +42,7 @@
   border-right: 1px solid hsl(var(--border));
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: auto;
   flex-shrink: 0;
 }
 
