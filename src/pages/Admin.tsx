@@ -64,7 +64,7 @@ function AdminContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/5">
+    <div className="min-h-screen bg-background">
       <AdminHeader
         onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         theme={theme}
@@ -79,7 +79,7 @@ function AdminContent() {
             setSidebarOpen(false);
           }}
         />
-        <main className="flex-1 ml-16">
+        <main className="flex-1 ml-14">
           {renderPage()}
         </main>
       </div>
