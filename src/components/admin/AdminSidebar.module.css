@@ -35,15 +35,17 @@
 }
 
 .sidebarStatic {
-  position: relative;
+  position: sticky;
+  top: 0;
   width: 280px;
   min-width: 280px;
   background: linear-gradient(180deg, hsl(var(--background)), hsl(var(--background) / 0.95));
   border-right: 1px solid hsl(var(--border));
   display: flex;
   flex-direction: column;
-  height: auto;
+  height: 100vh;
   flex-shrink: 0;
+  align-self: flex-start;
 }
 
 /* Header */
