@@ -39,6 +39,7 @@ import { BannersManager } from "@/components/admin/BannersManager";
 import { DisputesManager } from "@/components/admin/DisputesManager";
 import { SystemSettings } from "@/components/admin/SystemSettings";
 import { BalanceAdjustments } from "@/components/admin/BalanceAdjustments";
+import AdminSidebar from "@/components/admin/AdminSidebar";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -50,6 +51,7 @@ export default function Admin() {
   const [merging, setMerging] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
   const [currentTab, setCurrentTab] = React.useState<AdminTab>("overview");
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [confirmResolve, setConfirmResolve] = React.useState<{
     marketId: string;
     resolution: 'YES' | 'NO';
@@ -168,9 +170,15 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen flex flex-col w-full bg-background">
+      <AdminSidebar
+        isOpen={sidebarOpen}
+        activeTab={currentTab}
+        onSelectTab={setCurrentTab}
+        onClose={() => setSidebarOpen(false)}
+      />
       <AdminTopbar
         onToggleSidebar={() => {
-          console.log("Toggle sidebar");
+          setSidebarOpen(!sidebarOpen);
         }}
         onSearch={(q) => {
           console.log("Search query:", q);
