@@ -58,7 +58,7 @@ export function AdminSidebar({ active, onSelect }: AdminSidebarProps) {
       <SidebarContent className="px-3 py-4">
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu className="gap-1">
+            <SidebarMenu className="flex flex-row flex-wrap gap-2">
               {items.map((item) => (
                 <SidebarMenuItem key={item.key}>
                   <SidebarMenuButton 
