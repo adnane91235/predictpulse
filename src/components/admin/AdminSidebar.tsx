@@ -64,10 +64,9 @@ const navSections: NavSection[] = [
 export default function AdminSidebar({ activeTab, onSelectTab }: Props) {
   return (
     <aside
-      className={`${css.sidebar} ${css.sidebarOpen}`}
+      className={css.sidebarStatic}
       role="navigation"
       aria-label="Admin navigation"
-      style={{ position: 'relative', transform: 'none' }}
     >
       {/* Header */}
       <div className={css.header}>

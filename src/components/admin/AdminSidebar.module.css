@@ -34,6 +34,18 @@
   transform: translateX(0);
 }
 
+.sidebarStatic {
+  position: relative;
+  width: 280px;
+  min-width: 280px;
+  background: linear-gradient(180deg, hsl(var(--background)), hsl(var(--background) / 0.95));
+  border-right: 1px solid hsl(var(--border));
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  flex-shrink: 0;
+}
+
 /* Header */
 .header {
   padding: 20px 20px 16px;
