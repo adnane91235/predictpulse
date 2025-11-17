@@ -23,7 +23,7 @@ import {
   Settings,
   BarChart3
 } from "lucide-react";
-import AdminHeaderBar from "@/components/admin/AdminHeaderBar";
+import AdminTopbar from "@/components/admin/AdminTopbar";
 import { AdminTopNav, type AdminTab } from "@/components/admin/AdminTopNav";
 import { UsersTable } from "@/components/admin/UsersTable";
 import { UserAnalytics } from "@/components/admin/UserAnalytics";
@@ -168,14 +168,39 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen flex flex-col w-full bg-background">
-      <AdminHeaderBar 
-        userName={adminUser?.username || "Admin"}
-        networkLabel="Production"
-        onCreateMarket={() => setCurrentTab("markets")}
+      <AdminTopbar
+        onToggleSidebar={() => {
+          console.log("Toggle sidebar");
+        }}
+        onSearch={(q) => {
+          console.log("Search query:", q);
+        }}
+        onCreateMarket={() => {
+          setCurrentTab("markets");
+        }}
+        onCreateBanner={() => {
+          setCurrentTab("cms");
+        }}
+        onCreateFlag={() => {
+          setCurrentTab("system");
+        }}
         onThemeToggle={() => {
           const html = document.documentElement;
           html.classList.toggle("dark");
         }}
+        onSignOut={async () => {
+          await supabase.auth.signOut();
+          navigate("/admin-login");
+        }}
+        goProfile={() => {
+          console.log("Go to profile");
+        }}
+        goSettings={() => {
+          setCurrentTab("system");
+        }}
+        userName={adminUser?.username || "Admin"}
+        userRole={adminUser?.role || "ADMIN"}
+        networkLabel="Production"
       />
       <AdminTopNav active={currentTab} onSelect={setCurrentTab} />
 
