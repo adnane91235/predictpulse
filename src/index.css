@@ -1,10 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap');
 
 :root{
-  /* Modern Premium Base Colors */
-  --pp-bg-primary: #0B0F1A;
-  --pp-bg-secondary: #141824;
-  --pp-bg-tertiary: #1E2636;
+  /* Premium Admin Base Colors */
+  --pp-bg-primary: #0E1117;
+  --pp-bg-secondary: #1C2333;
+  --pp-bg-tertiary: #252D3F;
   --pp-bg-card: #1A2030;
   --pp-glass: rgba(255, 255, 255, 0.03);
   
@@ -59,39 +59,41 @@
   --gradient-card: linear-gradient(135deg, rgba(91, 140, 255, 0.05) 0%, rgba(123, 91, 255, 0.05) 100%);
   --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
 
-  /* shadcn UI tokens (HSL values) - Dark Theme - Premium Admin with Neon */
-  --background: 222 47% 5%;
+  /* Premium Admin Theme - Glassmorphism */
+  --background: 217 33% 7%;
   --foreground: 210 40% 98%;
-  --card: 222 47% 8%;
+  --card: 220 30% 12%;
   --card-foreground: 210 40% 98%;
-  --popover: 222 47% 8%;
+  --popover: 220 30% 12%;
   --popover-foreground: 210 40% 98%;
-  --primary: 180 95% 55%;
-  --primary-foreground: 222 47% 5%;
-  --secondary: 222 47% 12%;
+  --primary: 217 91% 65%;
+  --primary-foreground: 210 40% 10%;
+  --secondary: 220 25% 18%;
   --secondary-foreground: 210 40% 98%;
-  --muted: 222 47% 12%;
-  --muted-foreground: 215 15% 60%;
-  --accent: 270 70% 65%;
+  --muted: 220 20% 15%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 180 84% 57%;
   --accent-foreground: 210 40% 98%;
-  --destructive: 0 84% 60%;
+  --destructive: 0 72% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border: 222 47% 13%;
-  --input: 222 47% 13%;
-  --ring: 180 95% 55%;
-  --radius: 0.75rem;
-  --success: 142 76% 58%;
-  --glass: 222 47% 10%;
-  --glass-border: 222 47% 15%;
+  --border: 220 30% 18%;
+  --input: 220 30% 18%;
+  --ring: 217 91% 65%;
+  --radius: 1rem;
+  --success: 142 71% 45%;
+  --glass: 220 30% 12%;
+  --glass-border: 220 30% 18%;
   
-  /* Neon glow effects */
-  --neon-cyan: 180 95% 55%;
+  /* Neon & Glow Effects */
+  --neon-cyan: 180 84% 57%;
   --neon-purple: 270 70% 65%;
   --neon-pink: 330 80% 60%;
-  --glow-cyan: 0 0 20px hsl(180 95% 55% / 0.4), 0 0 40px hsl(180 95% 55% / 0.2);
-  --glow-purple: 0 0 20px hsl(270 70% 65% / 0.4), 0 0 40px hsl(270 70% 65% / 0.2);
-  --glow-card: 0 0 30px hsl(180 95% 55% / 0.1), 0 0 60px hsl(270 70% 65% / 0.05);
-  --glow-subtle: 0 0 15px hsl(180 95% 55% / 0.15);
+  --neon-blue: 217 91% 65%;
+  --glow-cyan: 0 0 24px hsl(180 84% 57% / 0.35), 0 0 48px hsl(180 84% 57% / 0.15);
+  --glow-purple: 0 0 24px hsl(270 70% 65% / 0.35), 0 0 48px hsl(270 70% 65% / 0.15);
+  --glow-blue: 0 0 24px hsl(217 91% 65% / 0.35), 0 0 48px hsl(217 91% 65% / 0.15);
+  --glow-card: 0 0 32px hsl(217 91% 65% / 0.08), 0 0 64px hsl(180 84% 57% / 0.04);
+  --glow-subtle: 0 0 16px hsl(180 84% 57% / 0.12);
   
   /* Sidebar tokens */
   --sidebar-background: 224 71% 4%;
