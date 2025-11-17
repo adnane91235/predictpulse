@@ -169,27 +169,43 @@ export default function Admin() {
     <div className="min-h-screen flex flex-col w-full bg-background">
       <AdminTopNav active={currentTab} onSelect={setCurrentTab} />
 
-      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-muted/10 to-background">
-        <div className="container mx-auto p-6 space-y-6 max-w-[1600px]">
+      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-muted/5">
+        <div className="container mx-auto p-8 space-y-8 max-w-[1800px]">
               {currentTab === "overview" && adminSession && (
                 <AdminOverview accessToken={adminSession.access_token} />
               )}
 
               {currentTab === "markets" && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-semibold text-foreground">Market Management</h2>
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-2xl font-bold text-foreground tracking-tight">Market Management</h2>
+                      <p className="text-sm text-muted-foreground mt-1">Create, manage, and resolve prediction markets</p>
+                    </div>
                   </div>
                   
-                  <Card className="p-5 border-border/20">
-                    <h3 className="text-base font-semibold mb-4 text-foreground">Create New Market</h3>
+                  <Card className="p-6 border-border/20 shadow-lg">
+                    <div className="flex items-center gap-3 mb-5">
+                      <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                        <TrendingUp className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="text-base font-semibold text-foreground">Create New Market</h3>
+                        <p className="text-xs text-muted-foreground">Add a new prediction market to the platform</p>
+                      </div>
+                    </div>
                     <MarketCreationForm onSuccess={fetchOpenMarkets} />
                   </Card>
 
-                  <Card className="p-5 border-border/20">
-                    <div className="mb-4">
-                      <h3 className="text-base font-semibold text-foreground">Merge Duplicates</h3>
-                      <p className="text-xs text-muted-foreground mt-1">Find and merge duplicate markets</p>
+                  <Card className="p-6 border-border/20 shadow-lg">
+                    <div className="flex items-center gap-3 mb-5">
+                      <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-orange-500/10 flex items-center justify-center">
+                        <Merge className="h-5 w-5 text-orange-500" />
+                      </div>
+                      <div>
+                        <h3 className="text-base font-semibold text-foreground">Merge Duplicates</h3>
+                        <p className="text-xs text-muted-foreground">Find and consolidate duplicate markets</p>
+                      </div>
                     </div>
                     <Button 
                       onClick={mergeDuplicates}
@@ -279,12 +295,12 @@ export default function Admin() {
               )}
 
               {currentTab === "users" && (
-                <div className="space-y-4">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-foreground tracking-tight">User Management</h2>
+                    <p className="text-sm text-muted-foreground mt-1">Comprehensive user analytics and administration</p>
+                  </div>
                   <Tabs defaultValue="analytics" className="w-full">
-                    <div className="mb-4">
-                      <h2 className="text-xl font-semibold text-foreground mb-1">User Management</h2>
-                      <p className="text-xs text-muted-foreground">Comprehensive analytics and user administration</p>
-                    </div>
                     <TabsList>
                       <TabsTrigger value="analytics">Analytics</TabsTrigger>
                       <TabsTrigger value="list">User List</TabsTrigger>
@@ -293,7 +309,7 @@ export default function Admin() {
                       <UserAnalytics />
                     </TabsContent>
                     <TabsContent value="list" className="mt-6">
-                      <Card className="p-5 border-border/20">
+                      <Card className="p-6 border-border/20 shadow-lg">
                         <UsersTable accessToken={adminSession.access_token} />
                       </Card>
                     </TabsContent>
@@ -303,16 +319,22 @@ export default function Admin() {
 
               {currentTab === "analytics" && adminSession && (
                 <div>
-                  <h2 className="text-xl font-semibold text-foreground mb-4">Market Analytics</h2>
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-foreground tracking-tight">Market Analytics</h2>
+                    <p className="text-sm text-muted-foreground mt-1">Deep insights into market performance and trends</p>
+                  </div>
                   <MarketAnalytics accessToken={adminSession.access_token} />
                 </div>
               )}
 
               {currentTab === "finance" && adminSession && (
                 <div>
-                  <h2 className="text-xl font-semibold text-foreground mb-4">Finance Dashboard</h2>
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-foreground tracking-tight">Finance Dashboard</h2>
+                    <p className="text-sm text-muted-foreground mt-1">Monitor platform financials and transaction flows</p>
+                  </div>
                   
-                  <Card className="p-5 mb-4 border-border/20">
+                  <Card className="p-6 mb-6 border-border/20 shadow-lg">
                     <FinanceDashboard accessToken={adminSession.access_token} />
                   </Card>
 
