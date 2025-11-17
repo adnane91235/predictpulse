@@ -37,8 +37,8 @@ const navItems = [
 
 export function AdminSidebar({ currentView, onNavigate }: AdminSidebarProps) {
   return (
-    <aside className="fixed left-0 top-16 z-30 h-[calc(100vh-4rem)] w-16 border-r border-glass-border/30 bg-background/50 backdrop-blur-xl overflow-y-auto">
-      <nav className="flex flex-col items-center gap-1 p-2">
+    <aside className="fixed left-0 top-14 z-30 h-[calc(100vh-3.5rem)] w-14 border-r border-border/30 bg-card overflow-y-auto">
+      <nav className="flex flex-col items-center gap-0.5 p-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentView === item.id;
@@ -47,17 +47,17 @@ export function AdminSidebar({ currentView, onNavigate }: AdminSidebarProps) {
               key={item.id}
               onClick={() => onNavigate(item.id)}
               className={cn(
-                'group relative flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-200',
+                'group relative flex h-10 w-10 items-center justify-center rounded-lg transition-all duration-200',
                 isActive
-                  ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                  : 'text-muted-foreground hover:bg-glass/50 hover:text-foreground'
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
               )}
               title={item.label}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="w-4 h-4" />
               
               {/* Tooltip */}
-              <div className="absolute left-full ml-2 px-2 py-1 bg-card/95 backdrop-blur-xl border border-glass-border/50 rounded-lg text-xs font-medium whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none z-50">
+              <div className="absolute left-full ml-2 px-2 py-1 bg-card border border-border rounded-md text-xs font-medium whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none z-50">
                 {item.label}
               </div>
             </button>
