@@ -23,8 +23,7 @@ import {
   Settings,
   BarChart3
 } from "lucide-react";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AdminSidebar, type AdminTab } from "@/components/admin/AdminSidebar";
+import { AdminTopNav, type AdminTab } from "@/components/admin/AdminTopNav";
 import { UsersTable } from "@/components/admin/UsersTable";
 import { UserAnalytics } from "@/components/admin/UserAnalytics";
 import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
@@ -32,7 +31,6 @@ import { AuditLogsViewer } from "@/components/admin/AuditLogsViewer";
 import { MarketCreationForm } from "@/components/admin/MarketCreationForm";
 import { CreateAdminUser } from "@/components/admin/CreateAdminUser";
 import { MarketResolutionHistory } from "@/components/admin/MarketResolutionHistory";
-import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { MarketAnalytics } from "@/components/admin/MarketAnalytics";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -168,22 +166,11 @@ export default function Admin() {
   }
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
-        <AdminSidebar active={currentTab} onSelect={setCurrentTab} />
-        
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader
-            currentTab={currentTab}
-            onTabChange={setCurrentTab}
-            onRefresh={currentTab === "markets" ? fetchOpenMarkets : undefined}
-            onMerge={currentTab === "markets" ? mergeDuplicates : undefined}
-            merging={merging}
-            refreshing={refreshing}
-          />
+    <div className="min-h-screen flex flex-col w-full bg-background">
+      <AdminTopNav active={currentTab} onSelect={setCurrentTab} />
 
-          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-muted/10 to-background">
-            <div className="container mx-auto p-6 space-y-6 max-w-[1600px]">
+      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-muted/10 to-background">
+        <div className="container mx-auto p-6 space-y-6 max-w-[1600px]">
               {currentTab === "overview" && adminSession && (
                 <AdminOverview accessToken={adminSession.access_token} />
               )}
@@ -383,10 +370,8 @@ export default function Admin() {
                   </Card>
                 </div>
               )}
-            </div>
-          </main>
         </div>
-      </div>
+      </main>
 
       <Dialog open={!!confirmResolve} onOpenChange={() => setConfirmResolve(null)}>
         <DialogContent>
@@ -421,6 +406,6 @@ export default function Admin() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </SidebarProvider>
+    </div>
   );
 }
