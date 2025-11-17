@@ -182,27 +182,27 @@ export default function Admin() {
             refreshing={refreshing}
           />
 
-          <main className="flex-1 overflow-y-auto bg-muted/30">
-            <div className="container mx-auto p-6 space-y-6 max-w-7xl">
+          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-muted/10 to-background">
+            <div className="container mx-auto p-6 space-y-6 max-w-[1600px]">
               {currentTab === "overview" && adminSession && (
                 <AdminOverview accessToken={adminSession.access_token} />
               )}
 
               {currentTab === "markets" && (
-                <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Market Management</h2>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-semibold text-foreground">Market Management</h2>
+                  </div>
                   
-                  <Card className="p-6 mb-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">Create New Market</h3>
+                  <Card className="p-5 border-border/20">
+                    <h3 className="text-base font-semibold mb-4 text-foreground">Create New Market</h3>
                     <MarketCreationForm onSuccess={fetchOpenMarkets} />
                   </Card>
 
-                  <Card className="p-6 mb-6 border-border/50">
-                    <div className="flex items-center justify-between mb-4">
-                      <div>
-                        <h3 className="text-lg font-semibold">Merge Duplicates</h3>
-                        <p className="text-sm text-muted-foreground">Find and merge duplicate markets</p>
-                      </div>
+                  <Card className="p-5 border-border/20">
+                    <div className="mb-4">
+                      <h3 className="text-base font-semibold text-foreground">Merge Duplicates</h3>
+                      <p className="text-xs text-muted-foreground mt-1">Find and merge duplicate markets</p>
                     </div>
                     <Button 
                       onClick={mergeDuplicates}
@@ -223,24 +223,22 @@ export default function Admin() {
                     </Button>
                   </Card>
 
-                  <Card className="p-6 mb-6 border-border/50">
-                    <div className="flex items-center justify-between mb-4">
-                      <div>
-                        <h3 className="text-lg font-semibold">Market Resolution</h3>
-                        <p className="text-sm text-muted-foreground">Resolve open markets</p>
-                      </div>
+                  <Card className="p-5 border-border/20">
+                    <div className="mb-4">
+                      <h3 className="text-base font-semibold text-foreground">Market Resolution</h3>
+                      <p className="text-xs text-muted-foreground mt-1">Resolve open markets</p>
                     </div>
-                    <ScrollArea className="h-96 rounded-md border">
-                      <div className="p-4 space-y-3">
+                    <ScrollArea className="h-96 rounded-lg border border-border/20 bg-muted/20">
+                      <div className="p-4 space-y-2">
                         {markets.length === 0 ? (
                           <p className="text-center text-muted-foreground py-8">No markets to resolve</p>
                         ) : (
                           markets.map((market) => (
-                            <div key={market.id} className="p-4 border rounded-lg bg-card">
-                              <div className="flex items-start justify-between gap-4">
+                            <div key={market.id} className="p-3 border border-border/20 rounded-lg bg-card/50 backdrop-blur-sm hover:bg-card/80 transition-colors">
+                              <div className="flex items-start justify-between gap-3">
                                 <div className="flex-1">
-                                  <h4 className="font-medium text-sm">{market.title}</h4>
-                                  <p className="text-xs text-muted-foreground mt-1">
+                                  <h4 className="font-medium text-sm text-foreground">{market.title}</h4>
+                                  <p className="text-[11px] text-muted-foreground mt-1">
                                     Ends: {new Date(market.ends_at).toLocaleDateString()}
                                   </p>
                                 </div>
@@ -286,19 +284,19 @@ export default function Admin() {
                     </ScrollArea>
                   </Card>
 
-                  <Card className="p-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">Resolution History</h3>
+                  <Card className="p-5 border-border/20">
+                    <h3 className="text-base font-semibold mb-4 text-foreground">Resolution History</h3>
                     <MarketResolutionHistory accessToken={adminSession.access_token} />
                   </Card>
                 </div>
               )}
 
               {currentTab === "users" && (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   <Tabs defaultValue="analytics" className="w-full">
                     <div className="mb-4">
-                      <h2 className="text-2xl font-bold text-foreground mb-2">User Management</h2>
-                      <p className="text-muted-foreground">Comprehensive analytics and user administration</p>
+                      <h2 className="text-xl font-semibold text-foreground mb-1">User Management</h2>
+                      <p className="text-xs text-muted-foreground">Comprehensive analytics and user administration</p>
                     </div>
                     <TabsList>
                       <TabsTrigger value="analytics">Analytics</TabsTrigger>
@@ -308,7 +306,7 @@ export default function Admin() {
                       <UserAnalytics />
                     </TabsContent>
                     <TabsContent value="list" className="mt-6">
-                      <Card className="p-6 border-border/50">
+                      <Card className="p-5 border-border/20">
                         <UsersTable accessToken={adminSession.access_token} />
                       </Card>
                     </TabsContent>
@@ -318,21 +316,21 @@ export default function Admin() {
 
               {currentTab === "analytics" && adminSession && (
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Market Analytics</h2>
+                  <h2 className="text-xl font-semibold text-foreground mb-4">Market Analytics</h2>
                   <MarketAnalytics accessToken={adminSession.access_token} />
                 </div>
               )}
 
               {currentTab === "finance" && adminSession && (
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Finance Dashboard</h2>
+                  <h2 className="text-xl font-semibold text-foreground mb-4">Finance Dashboard</h2>
                   
-                  <Card className="p-6 mb-6 border-border/50">
+                  <Card className="p-5 mb-4 border-border/20">
                     <FinanceDashboard accessToken={adminSession.access_token} />
                   </Card>
 
-                  <Card className="p-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">Audit Logs</h3>
+                  <Card className="p-5 border-border/20">
+                    <h3 className="text-base font-semibold mb-4 text-foreground">Audit Logs</h3>
                     <AuditLogsViewer accessToken={adminSession.access_token} />
                   </Card>
                 </div>
@@ -340,9 +338,9 @@ export default function Admin() {
 
               {currentTab === "cms" && (
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">CMS & Announcements</h2>
+                  <h2 className="text-xl font-semibold text-foreground mb-4">CMS & Announcements</h2>
                   
-                  <Card className="p-6 border-border/50">
+                  <Card className="p-5 border-border/20">
                     <BannersManager />
                   </Card>
                 </div>
@@ -350,37 +348,37 @@ export default function Admin() {
 
               {currentTab === "disputes" && (
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">Market Disputes</h2>
+                  <h2 className="text-xl font-semibold text-foreground mb-4">Market Disputes</h2>
                   
-                  <Card className="p-6 border-border/50">
+                  <Card className="p-5 border-border/20">
                     <DisputesManager />
                   </Card>
                 </div>
               )}
 
               {currentTab === "system" && (
-                <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">System Administration</h2>
+                <div className="space-y-4">
+                  <h2 className="text-xl font-semibold text-foreground mb-4">System Administration</h2>
                   
-                  <Card className="p-6 mb-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">System Settings</h3>
+                  <Card className="p-5 border-border/20">
+                    <h3 className="text-base font-semibold mb-4 text-foreground">System Settings</h3>
                     <SystemSettings />
                   </Card>
 
-                  <Card className="p-6 mb-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">Balance Adjustments</h3>
+                  <Card className="p-5 border-border/20">
+                    <h3 className="text-base font-semibold mb-4 text-foreground">Balance Adjustments</h3>
                     <BalanceAdjustments />
                   </Card>
                   
                   {adminUser?.role === 'OWNER' && (
-                    <Card className="p-6 mb-6 border-border/50">
-                      <h3 className="text-lg font-semibold mb-4">Create Admin User</h3>
+                    <Card className="p-5 border-border/20">
+                      <h3 className="text-base font-semibold mb-4 text-foreground">Create Admin User</h3>
                       <CreateAdminUser />
                     </Card>
                   )}
 
-                  <Card className="p-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">Audit Logs</h3>
+                  <Card className="p-5 border-border/20">
+                    <h3 className="text-base font-semibold mb-4 text-foreground">Audit Logs</h3>
                     <AuditLogsViewer accessToken={adminSession.access_token} />
                   </Card>
                 </div>

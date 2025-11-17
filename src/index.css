@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap');
 
 :root{
-  /* Base colors */
-  --pp-bg:#F9FAFB; 
-  --pp-surface:#FFFFFF; 
-  --pp-surface-elevated:#F3F4F6;
-  --pp-line:#E5E7EB;
-  --pp-line-hover:#D1D5DB;
+  /* Modern Premium Base Colors */
+  --pp-bg-primary: #0B0F1A;
+  --pp-bg-secondary: #141824;
+  --pp-bg-tertiary: #1E2636;
+  --pp-bg-card: #1A2030;
+  --pp-glass: rgba(255, 255, 255, 0.03);
   
   /* Text colors */
   --pp-text:#111827; 
@@ -46,82 +46,88 @@
   --pp-space-1:4px; --pp-space-2:8px; --pp-space-3:12px; --pp-space-4:16px;
   --pp-space-5:24px; --pp-space-6:32px; --pp-space-7:40px; --pp-space-8:48px;
   
-  /* Shadows */
-  --pp-shadow-sm:0 1px 2px rgba(0, 0, 0, 0.03);
-  --pp-shadow-md:0 2px 8px rgba(0, 0, 0, 0.06);
-  --pp-shadow-lg:0 4px 16px rgba(0, 0, 0, 0.08);
-  --pp-shadow-glow:0 0 20px var(--pp-primary-glow);
+  /* Modern Shadows */
+  --pp-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --pp-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.12);
+  --pp-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.25), 0 4px 8px rgba(0, 0, 0, 0.15);
+  --pp-shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.2);
+  --pp-shadow-glow: 0 0 20px rgba(91, 140, 255, 0.15);
+  
+  /* Premium Gradients */
+  --gradient-primary: linear-gradient(135deg, #5B8CFF 0%, #7B5BFF 100%);
+  --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  --gradient-card: linear-gradient(135deg, rgba(91, 140, 255, 0.05) 0%, rgba(123, 91, 255, 0.05) 100%);
+  --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
 
-  /* shadcn UI tokens (HSL values) */
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  --primary: 221 81% 53%; /* approx of #2463EB */
-  --primary-foreground: 210 40% 98%;
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 221 81% 53%;
-  --radius: 0.5rem;
+  /* shadcn UI tokens (HSL values) - Dark Theme */
+  --background: 220 25% 7%;
+  --foreground: 210 30% 96%;
+  --card: 220 20% 10%;
+  --card-foreground: 210 30% 96%;
+  --popover: 220 25% 8%;
+  --popover-foreground: 210 30% 96%;
+  --primary: 221 81% 65%;
+  --primary-foreground: 210 30% 10%;
+  --secondary: 220 15% 18%;
+  --secondary-foreground: 210 30% 96%;
+  --muted: 220 15% 20%;
+  --muted-foreground: 215 15% 65%;
+  --accent: 220 15% 18%;
+  --accent-foreground: 210 30% 96%;
+  --destructive: 0 70% 60%;
+  --destructive-foreground: 210 30% 96%;
+  --border: 220 15% 20%;
+  --input: 220 15% 20%;
+  --ring: 221 81% 65%;
+  --radius: 0.75rem;
   --success: 153 47% 49%;
-  /* Sidebar tokens used by tailwind config */
-  --sidebar-background: 0 0% 100%;
-  --sidebar-foreground: 222.2 84% 4.9%;
-  --sidebar-primary: 221 81% 53%;
-  --sidebar-primary-foreground: 210 40% 98%;
-  --sidebar-accent: 210 40% 96.1%;
-  --sidebar-accent-foreground: 222.2 47.4% 11.2%;
-  --sidebar-border: 214.3 31.8% 91.4%;
-  --sidebar-ring: 221 81% 53%;
+  
+  /* Sidebar tokens */
+  --sidebar-background: 220 25% 7%;
+  --sidebar-foreground: 210 30% 96%;
+  --sidebar-primary: 221 81% 65%;
+  --sidebar-primary-foreground: 210 30% 10%;
+  --sidebar-accent: 220 15% 18%;
+  --sidebar-accent-foreground: 210 30% 96%;
+  --sidebar-border: 220 15% 15%;
+  --sidebar-ring: 221 81% 65%;
   
   /* Chart color tokens */
-  --chart-1: 221 83% 53%;
+  --chart-1: 221 81% 65%;
   --chart-2: 142 71% 45%;
-  --chart-3: 262 83% 58%;
-  --chart-4: 346 77% 50%;
-  --chart-5: 24 95% 53%;
+  --chart-3: 262 83% 65%;
+  --chart-4: 346 77% 60%;
+  --chart-5: 24 95% 60%;
 }
 
-/**** Optional dark theme tokens to avoid transparency in dark mode ****/
 .dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 221 81% 53%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 221 81% 53%;
-  --radius: 0.5rem;
-  --sidebar-background: 222.2 84% 4.9%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 221 81% 53%;
-  --sidebar-primary-foreground: 210 40% 98%;
-  --sidebar-accent: 217.2 32.6% 17.5%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 217.2 32.6% 17.5%;
-  --sidebar-ring: 221 81% 53%;
+  --background: 220 25% 7%;
+  --foreground: 210 30% 96%;
+  --card: 220 20% 10%;
+  --card-foreground: 210 30% 96%;
+  --popover: 220 25% 8%;
+  --popover-foreground: 210 30% 96%;
+  --primary: 221 81% 65%;
+  --primary-foreground: 210 30% 10%;
+  --secondary: 220 15% 18%;
+  --secondary-foreground: 210 30% 96%;
+  --muted: 220 15% 20%;
+  --muted-foreground: 215 15% 65%;
+  --accent: 220 15% 18%;
+  --accent-foreground: 210 30% 96%;
+  --destructive: 0 70% 60%;
+  --destructive-foreground: 210 30% 96%;
+  --border: 220 15% 20%;
+  --input: 220 15% 20%;
+  --ring: 221 81% 65%;
+  --sidebar-background: 220 25% 7%;
+  --sidebar-foreground: 210 30% 96%;
+  --sidebar-primary: 221 81% 65%;
+  --sidebar-primary-foreground: 210 30% 10%;
+  --sidebar-accent: 220 15% 18%;
+  --sidebar-accent-foreground: 210 30% 96%;
+  --sidebar-border: 220 15% 15%;
+  --sidebar-ring: 221 81% 65%;
 }
 
 *{box-sizing:border-box}

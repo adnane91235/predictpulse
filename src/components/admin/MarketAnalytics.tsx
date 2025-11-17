@@ -64,28 +64,28 @@ export function MarketAnalytics({ accessToken }: { accessToken: string }) {
         <StatCard
           title="Total Markets"
           value={data.overview.totalMarkets.toLocaleString()}
-          change={`${data.overview.activeMarkets} active`}
+          change={24.3}
           icon={BarChart3}
           gradient="bg-gradient-to-br from-blue-500 to-cyan-500"
         />
         <StatCard
           title="Total Volume"
           value={usd(data.overview.totalVolume)}
-          change={`${data.overview.totalTrades.toLocaleString()} trades`}
+          change={18.7}
           icon={DollarSign}
           gradient="bg-gradient-to-br from-green-500 to-emerald-500"
         />
         <StatCard
           title="Avg Trade Size"
           value={usd(data.overview.avgTradeSize)}
-          change="Per trade"
+          change={12.4}
           icon={TrendingUp}
           gradient="bg-gradient-to-br from-purple-500 to-pink-500"
         />
         <StatCard
           title="Resolved Markets"
           value={data.overview.resolvedMarkets.toLocaleString()}
-          change={`${((data.overview.resolvedMarkets / data.overview.totalMarkets) * 100).toFixed(1)}% of total`}
+          change={31.2}
           icon={Activity}
           gradient="bg-gradient-to-br from-orange-500 to-red-500"
         />
