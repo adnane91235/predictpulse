@@ -24,7 +24,6 @@ import {
   BarChart3
 } from "lucide-react";
 import AdminTopbar from "@/components/admin/AdminTopbar";
-import { AdminTopNav, type AdminTab } from "@/components/admin/AdminTopNav";
 import { UsersTable } from "@/components/admin/UsersTable";
 import { UserAnalytics } from "@/components/admin/UserAnalytics";
 import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
@@ -51,8 +50,7 @@ export default function Admin() {
   const [resolving, setResolving] = React.useState<string | null>(null);
   const [merging, setMerging] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
-  const [currentTab, setCurrentTab] = React.useState<AdminTab>("overview");
-  const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const [currentTab, setCurrentTab] = React.useState<"overview" | "markets" | "users" | "analytics" | "finance" | "cms" | "disputes" | "system">("overview");
   const [confirmResolve, setConfirmResolve] = React.useState<{
     marketId: string;
     resolution: 'YES' | 'NO';
@@ -170,51 +168,50 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col w-full bg-background">
+    <div className="min-h-screen flex w-full bg-background">
+      {/* Permanent Sidebar */}
       <AdminSidebar
-        isOpen={sidebarOpen}
         activeTab={currentTab}
         onSelectTab={setCurrentTab}
-        onClose={() => setSidebarOpen(false)}
       />
-      <AdminTopbar
-        onToggleSidebar={() => {
-          setSidebarOpen(!sidebarOpen);
-        }}
-        onSearch={(q) => {
-          console.log("Search query:", q);
-        }}
-        onCreateMarket={() => {
-          setCurrentTab("markets");
-        }}
-        onCreateBanner={() => {
-          setCurrentTab("cms");
-        }}
-        onCreateFlag={() => {
-          setCurrentTab("system");
-        }}
-        onThemeToggle={() => {
-          const html = document.documentElement;
-          html.classList.toggle("dark");
-        }}
-        onSignOut={async () => {
-          await supabase.auth.signOut();
-          navigate("/admin-login");
-        }}
-        goProfile={() => {
-          console.log("Go to profile");
-        }}
-        goSettings={() => {
-          setCurrentTab("system");
-        }}
-        userName={adminUser?.username || "Admin"}
-        userRole={adminUser?.role || "ADMIN"}
-        networkLabel="Production"
-      />
-      <AdminTopNav active={currentTab} onSelect={setCurrentTab} />
+      
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col">
+        <AdminTopbar
+          onToggleSidebar={() => {}}
+          onSearch={(q) => {
+            console.log("Search query:", q);
+          }}
+          onCreateMarket={() => {
+            setCurrentTab("markets");
+          }}
+          onCreateBanner={() => {
+            setCurrentTab("cms");
+          }}
+          onCreateFlag={() => {
+            setCurrentTab("system");
+          }}
+          onThemeToggle={() => {
+            const html = document.documentElement;
+            html.classList.toggle("dark");
+          }}
+          onSignOut={async () => {
+            await supabase.auth.signOut();
+            navigate("/admin-login");
+          }}
+          goProfile={() => {
+            console.log("Go to profile");
+          }}
+          goSettings={() => {
+            setCurrentTab("system");
+          }}
+          userName={adminUser?.username || "Admin"}
+          userRole={adminUser?.role || "ADMIN"}
+          networkLabel="Production"
+        />
 
-      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-muted/5">
-        <div className="container mx-auto p-8 space-y-8 max-w-[1800px]">
+        <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-muted/5">
+          <div className="container mx-auto p-8 space-y-8 max-w-[1800px]">
               {currentTab === "overview" && adminSession && (
                 <PageTransition key="overview">
                   <AdminOverview accessToken={adminSession.access_token} />
@@ -509,6 +506,7 @@ export default function Admin() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }
