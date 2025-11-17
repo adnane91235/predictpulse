@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import { 
   Table, 
   TableBody, 
@@ -29,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Search, Ban, UserCheck, DollarSign, Shield, Loader2, Download } from "lucide-react";
+import { Search, Ban, UserCheck, DollarSign, Shield, Loader2, Download, Users } from "lucide-react";
 import { usd } from "@/lib/format";
 
 interface User {
@@ -155,7 +156,7 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
 
   const handleAdjustBalance = async () => {
     if (!selectedUser || !balanceAmount || !balanceReason) return;
-    
+
     setActionLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('admin-adjust-balance', {
@@ -186,13 +187,13 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
 
   const handleChangeRole = async () => {
     if (!selectedUser || !newRole) return;
-    
+
     setActionLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('admin-change-role', {
         body: {
           userId: selectedUser.id,
-          role: newRole
+          newRole: newRole
         },
         headers: {
           Authorization: `Bearer ${accessToken}`
@@ -213,215 +214,254 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
     }
   };
 
-  const getRoleBadgeVariant = (role: string) => {
-    switch (role) {
-      case 'OWNER': return 'default';
-      case 'ADMIN': return 'default';
-      case 'MOD': return 'secondary';
-      default: return 'outline';
-    }
-  };
-
-  const exportToCSV = () => {
-    const headers = ['Username', 'Wallet Address', 'Balance', 'Role', 'Status', 'Created At'];
-    const csvData = users.map(user => [
-      user.username,
-      user.wallet_address,
-      usd(user.balance_usd),
-      user.role,
-      user.active_ban ? `Banned: ${user.active_ban.reason}` : 'Active',
-      new Date(user.created_at).toLocaleDateString()
-    ]);
-
-    const csvContent = [
-      headers.join(','),
-      ...csvData.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `users_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-    toast.success('Users exported to CSV');
+  const exportUsers = () => {
+    const csv = [
+      ['Username', 'Wallet', 'Balance', 'Role', 'Joined', 'Status'],
+      ...users.map(u => [
+        u.username,
+        u.wallet_address,
+        u.balance_usd.toString(),
+        u.role,
+        new Date(u.created_at).toISOString(),
+        u.active_ban ? 'Banned' : 'Active'
+      ])
+    ].map(row => row.join(',')).join('\n');
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `users-${new Date().toISOString()}.csv`;
+    a.click();
   };
 
   return (
-    <div className="space-y-4">
-      {/* Search */}
-      <form onSubmit={handleSearch} className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-          <Input
-            placeholder="Search by username or wallet address..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <Button type="submit" variant="default">Search</Button>
-        <Button type="button" onClick={exportToCSV} variant="outline" disabled={users.length === 0}>
-          <Download className="h-4 w-4" />
-          <span className="hidden sm:inline">Export CSV</span>
-        </Button>
-      </form>
+    <div className="space-y-6">
+      {/* Premium Search Bar */}
+      <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur p-6">
+        <form onSubmit={handleSearch} className="flex gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              placeholder="Search users by username or wallet address..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-12 h-12 border-border/40 bg-background/50 backdrop-blur rounded-xl focus-visible:ring-primary/30"
+            />
+          </div>
+          <Button type="submit" size="lg" className="rounded-xl px-6">
+            Search
+          </Button>
+          <Button 
+            type="button" 
+            variant="outline" 
+            size="lg"
+            onClick={exportUsers}
+            className="rounded-xl px-6"
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Export
+          </Button>
+        </form>
+      </Card>
 
-      {/* Table */}
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="animate-spin text-muted-foreground" size={32} />
-        </div>
-      ) : (
-        <>
-          <div className="border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Username</TableHead>
-                  <TableHead>Wallet</TableHead>
-                  <TableHead>Balance</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Actions</TableHead>
+      {/* Premium Table Card */}
+      <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-border/40 bg-muted/20 hover:bg-muted/30">
+              <TableHead className="font-semibold text-foreground/90">User</TableHead>
+              <TableHead className="font-semibold text-foreground/90">Wallet</TableHead>
+              <TableHead className="font-semibold text-foreground/90">Balance</TableHead>
+              <TableHead className="font-semibold text-foreground/90">Role</TableHead>
+              <TableHead className="font-semibold text-foreground/90">Joined</TableHead>
+              <TableHead className="font-semibold text-foreground/90">Status</TableHead>
+              <TableHead className="text-right font-semibold text-foreground/90">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center py-16">
+                  <div className="flex flex-col items-center gap-3">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="text-sm text-muted-foreground">Loading users...</p>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : users.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center py-16">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="h-16 w-16 rounded-2xl bg-muted/50 flex items-center justify-center">
+                      <Users className="h-8 w-8 text-muted-foreground/50" />
+                    </div>
+                    <p className="text-muted-foreground">No users found</p>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              users.map((user) => (
+                <TableRow key={user.id} className="border-border/30 hover:bg-muted/30 transition-colors">
+                  <TableCell className="font-medium">{user.username}</TableCell>
+                  <TableCell>
+                    <code className="px-2 py-1 rounded-md bg-muted/50 text-xs font-mono">
+                      {user.wallet_address.slice(0, 6)}...{user.wallet_address.slice(-4)}
+                    </code>
+                  </TableCell>
+                  <TableCell className="font-semibold">{usd(user.balance_usd)}</TableCell>
+                  <TableCell>
+                    <Badge 
+                      variant={user.role === 'OWNER' ? 'default' : 'secondary'}
+                      className="rounded-lg"
+                    >
+                      {user.role}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm">
+                    {new Date(user.created_at).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    {user.active_ban ? (
+                      <Badge variant="destructive" className="rounded-lg">Banned</Badge>
+                    ) : (
+                      <Badge variant="outline" className="bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20 rounded-lg">
+                        Active
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right space-x-2">
+                    {user.active_ban ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleUnbanUser(user)}
+                        disabled={actionLoading}
+                        className="rounded-lg"
+                      >
+                        <UserCheck className="mr-1 h-3 w-3" />
+                        Unban
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedUser(user);
+                          setBanDialogOpen(true);
+                        }}
+                        disabled={actionLoading}
+                        className="rounded-lg"
+                      >
+                        <Ban className="mr-1 h-3 w-3" />
+                        Ban
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedUser(user);
+                        setBalanceDialogOpen(true);
+                      }}
+                      disabled={actionLoading}
+                      className="rounded-lg"
+                    >
+                      <DollarSign className="mr-1 h-3 w-3" />
+                      Balance
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedUser(user);
+                        setRoleDialogOpen(true);
+                      }}
+                      disabled={actionLoading}
+                      className="rounded-lg"
+                    >
+                      <Shield className="mr-1 h-3 w-3" />
+                      Role
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.username}</TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {user.wallet_address.slice(0, 8)}...{user.wallet_address.slice(-6)}
-                    </TableCell>
-                    <TableCell>${user.balance_usd.toFixed(2)}</TableCell>
-                    <TableCell>
-                      <Badge variant={getRoleBadgeVariant(user.role)}>{user.role}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {user.active_ban ? (
-                        <Badge variant="destructive">Banned</Badge>
-                      ) : (
-                        <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">Active</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex gap-1">
-                        {user.active_ban ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleUnbanUser(user)}
-                            disabled={actionLoading}
-                            className="gap-1"
-                          >
-                            <UserCheck size={14} />
-                            Unban
-                          </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedUser(user);
-                              setBanDialogOpen(true);
-                            }}
-                            className="gap-1"
-                          >
-                            <Ban size={14} />
-                            Ban
-                          </Button>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSelectedUser(user);
-                            setBalanceDialogOpen(true);
-                          }}
-                          className="gap-1"
-                        >
-                          <DollarSign size={14} />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSelectedUser(user);
-                            setNewRole(user.role);
-                            setRoleDialogOpen(true);
-                          }}
-                          className="gap-1"
-                        >
-                          <Shield size={14} />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </Card>
 
-          {/* Pagination */}
-          <div className="flex justify-between items-center">
-            <p className="text-sm text-muted-foreground">
-              Showing {users.length} of {total} users
-            </p>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-                disabled={page === 1}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage(p => p + 1)}
-                disabled={users.length < 20}
-              >
-                Next
-              </Button>
-            </div>
+      {/* Premium Pagination */}
+      <Card className="border-border/40 shadow-lg bg-gradient-to-br from-card to-card/50 backdrop-blur p-4">
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">
+            Showing <span className="font-semibold text-foreground">{(page - 1) * 20 + 1}</span> to{' '}
+            <span className="font-semibold text-foreground">{Math.min(page * 20, total)}</span> of{' '}
+            <span className="font-semibold text-foreground">{total}</span> users
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="rounded-xl"
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setPage(p => p + 1)}
+              disabled={page * 20 >= total}
+              className="rounded-xl"
+            >
+              Next
+            </Button>
           </div>
-        </>
-      )}
+        </div>
+      </Card>
 
       {/* Ban Dialog */}
       <Dialog open={banDialogOpen} onOpenChange={setBanDialogOpen}>
-        <DialogContent>
+        <DialogContent className="border-border/40">
           <DialogHeader>
             <DialogTitle>Ban User</DialogTitle>
             <DialogDescription>
-              Ban {selectedUser?.username}. This will prevent them from logging in and trading.
+              Restrict {selectedUser?.username} from accessing the platform
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="reason">Reason</Label>
+              <Label htmlFor="ban-reason">Reason</Label>
               <Textarea
-                id="reason"
+                id="ban-reason"
+                placeholder="Enter reason for ban..."
                 value={banReason}
                 onChange={(e) => setBanReason(e.target.value)}
-                placeholder="Enter reason for ban..."
+                className="mt-1.5"
               />
             </div>
             <div>
-              <Label htmlFor="expiry">Expiry (optional)</Label>
+              <Label htmlFor="ban-expiry">Expiry (Optional)</Label>
               <Input
-                id="expiry"
+                id="ban-expiry"
                 type="datetime-local"
                 value={banExpiry}
                 onChange={(e) => setBanExpiry(e.target.value)}
+                className="mt-1.5"
               />
-              <p className="text-xs text-muted-foreground mt-1">Leave empty for permanent ban</p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setBanDialogOpen(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleBanUser} disabled={actionLoading || !banReason}>
-              {actionLoading ? <Loader2 className="animate-spin" size={16} /> : 'Ban User'}
+            <Button variant="outline" onClick={() => setBanDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={handleBanUser}
+              disabled={!banReason || actionLoading}
+            >
+              {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Ban User
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -429,39 +469,47 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
 
       {/* Balance Dialog */}
       <Dialog open={balanceDialogOpen} onOpenChange={setBalanceDialogOpen}>
-        <DialogContent>
+        <DialogContent className="border-border/40">
           <DialogHeader>
             <DialogTitle>Adjust Balance</DialogTitle>
             <DialogDescription>
-              Adjust balance for {selectedUser?.username}. Current: ${selectedUser?.balance_usd.toFixed(2)}
+              Modify {selectedUser?.username}'s account balance
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="amount">Amount (use negative to subtract)</Label>
+              <Label htmlFor="balance-amount">Amount (USD)</Label>
               <Input
-                id="amount"
+                id="balance-amount"
                 type="number"
                 step="0.01"
+                placeholder="Enter amount (positive or negative)"
                 value={balanceAmount}
                 onChange={(e) => setBalanceAmount(e.target.value)}
-                placeholder="e.g. 100 or -50"
+                className="mt-1.5"
               />
             </div>
             <div>
               <Label htmlFor="balance-reason">Reason</Label>
               <Textarea
                 id="balance-reason"
+                placeholder="Enter reason for adjustment..."
                 value={balanceReason}
                 onChange={(e) => setBalanceReason(e.target.value)}
-                placeholder="Enter reason for adjustment..."
+                className="mt-1.5"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setBalanceDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleAdjustBalance} disabled={actionLoading || !balanceAmount || !balanceReason}>
-              {actionLoading ? <Loader2 className="animate-spin" size={16} /> : 'Adjust Balance'}
+            <Button variant="outline" onClick={() => setBalanceDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleAdjustBalance}
+              disabled={!balanceAmount || !balanceReason || actionLoading}
+            >
+              {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Adjust Balance
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -469,34 +517,39 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
 
       {/* Role Dialog */}
       <Dialog open={roleDialogOpen} onOpenChange={setRoleDialogOpen}>
-        <DialogContent>
+        <DialogContent className="border-border/40">
           <DialogHeader>
             <DialogTitle>Change Role</DialogTitle>
             <DialogDescription>
-              Change role for {selectedUser?.username}. Current: {selectedUser?.role}
+              Update {selectedUser?.username}'s platform role
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
               <Label htmlFor="role">New Role</Label>
               <Select value={newRole} onValueChange={setNewRole}>
-                <SelectTrigger id="role">
-                  <SelectValue placeholder="Select role" />
+                <SelectTrigger className="mt-1.5">
+                  <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="USER">USER</SelectItem>
-                  <SelectItem value="MOD">MOD</SelectItem>
-                  <SelectItem value="ADMIN">ADMIN</SelectItem>
-                  <SelectItem value="OWNER">OWNER</SelectItem>
+                  <SelectItem value="USER">User</SelectItem>
+                  <SelectItem value="MOD">Moderator</SelectItem>
+                  <SelectItem value="ADMIN">Admin</SelectItem>
+                  <SelectItem value="OWNER">Owner</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground mt-1">Only OWNER can change roles</p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRoleDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleChangeRole} disabled={actionLoading || !newRole || newRole === selectedUser?.role}>
-              {actionLoading ? <Loader2 className="animate-spin" size={16} /> : 'Change Role'}
+            <Button variant="outline" onClick={() => setRoleDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleChangeRole}
+              disabled={!newRole || actionLoading}
+            >
+              {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Change Role
             </Button>
           </DialogFooter>
         </DialogContent>

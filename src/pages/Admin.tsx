@@ -344,23 +344,44 @@ export default function Admin() {
 
               {currentTab === "users" && (
                 <PageTransition key="users">
-                  <div className="space-y-6">
-                  <div>
-                    <h2 className="text-2xl font-bold text-foreground tracking-tight">User Management</h2>
-                    <p className="text-sm text-muted-foreground mt-1">Comprehensive user analytics and administration</p>
+                  <div className="space-y-8">
+                  {/* Modern Header */}
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-8 border border-primary/20">
+                    <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10" />
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-3">
+                          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/25">
+                            <Users className="h-6 w-6 text-primary-foreground" />
+                          </div>
+                          <div>
+                            <h2 className="text-3xl font-bold tracking-tight bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent">
+                              User Management
+                            </h2>
+                            <p className="text-muted-foreground mt-1">Comprehensive analytics and user administration</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
+
+                  {/* Premium Tabs */}
                   <Tabs defaultValue="analytics" className="w-full">
-                    <TabsList>
-                      <TabsTrigger value="analytics">Analytics</TabsTrigger>
-                      <TabsTrigger value="list">User List</TabsTrigger>
+                    <TabsList className="bg-muted/30 p-1.5 h-auto">
+                      <TabsTrigger value="analytics" className="data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg px-6 py-2.5">
+                        <TrendingUp className="h-4 w-4 mr-2" />
+                        Analytics
+                      </TabsTrigger>
+                      <TabsTrigger value="list" className="data-[state=active]:bg-background data-[state=active]:shadow-md rounded-lg px-6 py-2.5">
+                        <Users className="h-4 w-4 mr-2" />
+                        User List
+                      </TabsTrigger>
                     </TabsList>
-                    <TabsContent value="analytics" className="mt-6">
+                    <TabsContent value="analytics" className="mt-8">
                       <UserAnalytics />
                     </TabsContent>
-                    <TabsContent value="list" className="mt-6">
-                      <Card className="p-6 border-border/20 shadow-lg">
-                        <UsersTable accessToken={adminSession.access_token} />
-                      </Card>
+                    <TabsContent value="list" className="mt-8">
+                      <UsersTable accessToken={adminSession.access_token} />
                     </TabsContent>
                   </Tabs>
                   </div>
