@@ -97,9 +97,9 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           <button
             onClick={fetchStats}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-1.5 text-xs bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-muted/30 hover:bg-muted/50 text-foreground border border-border rounded-xl transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
