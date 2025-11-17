@@ -54,6 +54,12 @@
   border-bottom: 1px solid hsl(var(--border) / 0.5);
 }
 
+.breadcrumbSection {
+  padding: 12px 20px;
+  border-bottom: 1px solid hsl(var(--border) / 0.3);
+  background: hsl(var(--muted) / 0.3);
+}
+
 .brand {
   display: flex;
   align-items: center;

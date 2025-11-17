@@ -212,39 +212,6 @@ export default function Admin() {
         networkLabel="Production"
       />
 
-      {/* Full-width Breadcrumb */}
-      <div className="border-b border-border/40 bg-gradient-to-r from-background via-background to-background/95 backdrop-blur-sm">
-        <div className="container mx-auto px-8 py-4 max-w-[1800px]">
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink 
-                  onClick={() => setCurrentTab("overview")}
-                  className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Admin
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator>
-                <ChevronRight className="h-4 w-4" />
-              </BreadcrumbSeparator>
-              <BreadcrumbItem>
-                <BreadcrumbPage className="font-medium text-foreground">
-                  {currentTab === "overview" && "Overview"}
-                  {currentTab === "markets" && "Market Management"}
-                  {currentTab === "users" && "User Management"}
-                  {currentTab === "analytics" && "User Analytics"}
-                  {currentTab === "finance" && "Finance Dashboard"}
-                  {currentTab === "cms" && "Content Management"}
-                  {currentTab === "disputes" && "Disputes Management"}
-                  {currentTab === "system" && "System Settings"}
-                </BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </div>
-      </div>
-
       {/* Sidebar + Main Content Row */}
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
