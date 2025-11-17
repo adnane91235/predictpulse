@@ -177,7 +177,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col w-full bg-background" style={{ height: '100vh', overflow: 'hidden' }}>
+    <div className="min-h-screen flex flex-col w-full bg-background overflow-hidden">
       {/* Full-width Topbar */}
       <AdminTopbar
         onToggleSidebar={() => {}}
@@ -213,7 +213,7 @@ export default function Admin() {
       />
 
       {/* Sidebar + Main Content Row */}
-      <div className="flex flex-1 w-full" style={{ height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+      <div className="flex flex-1 min-h-0 w-full overflow-hidden">
         {/* Sidebar */}
         <AdminSidebar
           activeTab={currentTab}
@@ -221,7 +221,7 @@ export default function Admin() {
         />
         
         {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden bg-gradient-to-br from-background via-background to-muted/5">
+        <main className="flex-1 min-h-0 overflow-auto bg-gradient-to-br from-background via-background to-muted/5">
           <div className="container mx-auto p-8 space-y-8 max-w-[1800px]">
               {currentTab === "overview" && adminSession && (
                 <PageTransition key="overview">
