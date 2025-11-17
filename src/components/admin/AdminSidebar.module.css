@@ -36,7 +36,7 @@
 
 .sidebarStatic {
   position: sticky;
-  top: 0;
+  top: var(--topbar-height, 64px);
   width: 280px;
   min-width: 280px;
   background: linear-gradient(180deg, hsl(var(--background)), hsl(var(--background) / 0.95));
@@ -48,6 +48,7 @@
   flex-shrink: 0;
   align-self: flex-start;
   overflow: hidden;
+  z-index: 40; /* below topbar */
 }
 
 /* Header */

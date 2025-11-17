@@ -213,7 +213,7 @@ export default function Admin() {
       />
 
       {/* Sidebar + Main Content Row */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Sidebar */}
         <AdminSidebar
           activeTab={currentTab}
