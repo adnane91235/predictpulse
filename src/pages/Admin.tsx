@@ -24,7 +24,7 @@ import {
   BarChart3
 } from "lucide-react";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminSidebar, type AdminTab } from "@/components/admin/AdminSidebar";
 import { UsersTable } from "@/components/admin/UsersTable";
 import { UserAnalytics } from "@/components/admin/UserAnalytics";
 import { FinanceDashboard } from "@/components/admin/FinanceDashboard";
@@ -36,6 +36,10 @@ import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { MarketAnalytics } from "@/components/admin/MarketAnalytics";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BannersManager } from "@/components/admin/BannersManager";
+import { DisputesManager } from "@/components/admin/DisputesManager";
+import { SystemSettings } from "@/components/admin/SystemSettings";
+import { BalanceAdjustments } from "@/components/admin/BalanceAdjustments";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -46,7 +50,7 @@ export default function Admin() {
   const [resolving, setResolving] = React.useState<string | null>(null);
   const [merging, setMerging] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
-  const [currentTab, setCurrentTab] = React.useState<"overview" | "markets" | "users" | "analytics" | "finance" | "system">("overview");
+  const [currentTab, setCurrentTab] = React.useState<AdminTab>("overview");
   const [confirmResolve, setConfirmResolve] = React.useState<{
     marketId: string;
     resolution: 'YES' | 'NO';
@@ -334,9 +338,39 @@ export default function Admin() {
                 </div>
               )}
 
+              {currentTab === "cms" && (
+                <div>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">CMS & Announcements</h2>
+                  
+                  <Card className="p-6 border-border/50">
+                    <BannersManager />
+                  </Card>
+                </div>
+              )}
+
+              {currentTab === "disputes" && (
+                <div>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">Market Disputes</h2>
+                  
+                  <Card className="p-6 border-border/50">
+                    <DisputesManager />
+                  </Card>
+                </div>
+              )}
+
               {currentTab === "system" && (
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-6">System Settings</h2>
+                  <h2 className="text-2xl font-bold text-foreground mb-6">System Administration</h2>
+                  
+                  <Card className="p-6 mb-6 border-border/50">
+                    <h3 className="text-lg font-semibold mb-4">System Settings</h3>
+                    <SystemSettings />
+                  </Card>
+
+                  <Card className="p-6 mb-6 border-border/50">
+                    <h3 className="text-lg font-semibold mb-4">Balance Adjustments</h3>
+                    <BalanceAdjustments />
+                  </Card>
                   
                   {adminUser?.role === 'OWNER' && (
                     <Card className="p-6 mb-6 border-border/50">
@@ -346,26 +380,8 @@ export default function Admin() {
                   )}
 
                   <Card className="p-6 border-border/50">
-                    <h3 className="text-lg font-semibold mb-4">System Configuration</h3>
-                    <div className="space-y-4">
-                      <div className="p-4 bg-muted/30 rounded-lg border">
-                        <h4 className="font-medium mb-1">Feature Flags</h4>
-                        <p className="text-sm text-muted-foreground">Manage feature flags</p>
-                        <Badge variant="secondary" className="mt-2">Coming Soon</Badge>
-                      </div>
-                      
-                      <div className="p-4 bg-muted/30 rounded-lg border">
-                        <h4 className="font-medium mb-1">API Configuration</h4>
-                        <p className="text-sm text-muted-foreground">Configure API integrations</p>
-                        <Badge variant="secondary" className="mt-2">Coming Soon</Badge>
-                      </div>
-                      
-                      <div className="p-4 bg-muted/30 rounded-lg border">
-                        <h4 className="font-medium mb-1">Email Settings</h4>
-                        <p className="text-sm text-muted-foreground">Configure email templates</p>
-                        <Badge variant="secondary" className="mt-2">Coming Soon</Badge>
-                      </div>
-                    </div>
+                    <h3 className="text-lg font-semibold mb-4">Audit Logs</h3>
+                    <AuditLogsViewer accessToken={adminSession.access_token} />
                   </Card>
                 </div>
               )}
