@@ -1,88 +1,148 @@
 import React from "react";
-import { useLocation } from "react-router-dom";
-import { TrendingUp, Users, DollarSign, Settings, BarChart3, LineChart, FileText, AlertCircle } from "lucide-react";
+import css from "./AdminSidebar.module.css";
+import { AdminTab } from "./AdminTopNav";
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarTrigger,
-  useSidebar,
-} from "@/components/ui/sidebar";
+  TrendingUp,
+  Users,
+  DollarSign,
+  Settings,
+  BarChart3,
+  LineChart,
+  FileText,
+  AlertCircle,
+  ChevronRight,
+} from "lucide-react";
 
-export type AdminTab = "overview" | "markets" | "users" | "analytics" | "finance" | "system" | "cms" | "disputes";
+type Props = {
+  isOpen: boolean;
+  activeTab: AdminTab;
+  onSelectTab: (tab: AdminTab) => void;
+  onClose: () => void;
+};
 
-interface AdminSidebarProps {
-  active: AdminTab;
-  onSelect: (tab: AdminTab) => void;
-}
+type NavItem = {
+  key: AdminTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
 
-const items: { title: string; key: AdminTab; icon: any }[] = [
-  { title: "Overview", key: "overview", icon: BarChart3 },
-  { title: "Markets", key: "markets", icon: TrendingUp },
-  { title: "Users", key: "users", icon: Users },
-  { title: "Analytics", key: "analytics", icon: LineChart },
-  { title: "Finance", key: "finance", icon: DollarSign },
-  { title: "CMS", key: "cms", icon: FileText },
-  { title: "Disputes", key: "disputes", icon: AlertCircle },
-  { title: "System", key: "system", icon: Settings },
+type NavSection = {
+  title: string;
+  items: NavItem[];
+};
+
+const navSections: NavSection[] = [
+  {
+    title: "Overview",
+    items: [
+      { key: "overview", label: "Dashboard", icon: BarChart3 },
+    ],
+  },
+  {
+    title: "Management",
+    items: [
+      { key: "markets", label: "Markets", icon: TrendingUp },
+      { key: "users", label: "Users", icon: Users },
+      { key: "analytics", label: "Analytics", icon: LineChart },
+    ],
+  },
+  {
+    title: "Operations",
+    items: [
+      { key: "finance", label: "Finance", icon: DollarSign },
+      { key: "cms", label: "CMS", icon: FileText },
+      { key: "disputes", label: "Disputes", icon: AlertCircle },
+    ],
+  },
+  {
+    title: "System",
+    items: [
+      { key: "system", label: "Settings", icon: Settings },
+    ],
+  },
 ];
 
-export function AdminSidebar({ active, onSelect }: AdminSidebarProps) {
-  const { state } = useSidebar();
-  const collapsed = state === "collapsed";
-  const location = useLocation();
-  void location;
+export default function AdminSidebar({ isOpen, activeTab, onSelectTab, onClose }: Props) {
+  React.useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
   return (
-    <Sidebar 
-      className={`${collapsed ? "w-16" : "w-64"} border-r border-border/40 bg-gradient-to-b from-background via-background to-muted/20`}
-    >
-      <div className="p-4 flex items-center justify-between border-b border-border/30">
-        {!collapsed && (
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-              <BarChart3 className="h-4 w-4 text-primary-foreground" />
+    <>
+      {/* Backdrop */}
+      <div
+        className={`${css.backdrop} ${isOpen ? css.backdropVisible : ""}`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* Sidebar */}
+      <aside
+        className={`${css.sidebar} ${isOpen ? css.sidebarOpen : ""}`}
+        role="navigation"
+        aria-label="Admin navigation"
+      >
+        {/* Header */}
+        <div className={css.header}>
+          <div className={css.brand}>
+            <div className={css.brandIcon}>
+              <BarChart3 className={css.icon} />
             </div>
-            <div>
-              <div className="font-semibold text-sm text-foreground">PredictPlus</div>
-              <div className="text-[10px] text-muted-foreground">Admin</div>
+            <div className={css.brandText}>
+              <span className={css.brandName}>PredictPulse</span>
+              <span className={css.brandLabel}>Admin Panel</span>
             </div>
           </div>
-        )}
-        <SidebarTrigger className="h-8 w-8" />
-      </div>
-      <SidebarContent className="px-3 py-4">
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu className="flex flex-row flex-wrap gap-2">
-              {items.map((item) => (
-                <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton 
-                    asChild 
-                    onClick={() => onSelect(item.key)}
-                    className={`
-                      group relative overflow-hidden transition-all duration-200
-                      ${active === item.key
-                        ? "bg-gradient-to-r from-primary/10 to-primary/5 text-primary border-l-2 border-primary shadow-sm"
-                        : "hover:bg-muted/50 text-muted-foreground hover:text-foreground border-l-2 border-transparent"
-                      }
-                    `}
-                  >
-                    <button className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium">
-                      <item.icon className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${active === item.key ? 'text-primary' : ''}`} />
-                      {!collapsed && <span className="truncate">{item.title}</span>}
+        </div>
+
+        {/* Navigation */}
+        <nav className={css.nav}>
+          {navSections.map((section) => (
+            <div key={section.title} className={css.section}>
+              <div className={css.sectionTitle}>{section.title}</div>
+              <div className={css.items}>
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      className={`${css.item} ${isActive ? css.itemActive : ""}`}
+                      onClick={() => {
+                        onSelectTab(item.key);
+                        onClose();
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      <Icon className={css.itemIcon} />
+                      <span className={css.itemLabel}>{item.label}</span>
+                      {isActive && <ChevronRight className={css.itemChevron} />}
                     </button>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-    </Sidebar>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* Footer */}
+        <div className={css.footer}>
+          <div className={css.footerCard}>
+            <div className={css.footerIcon}>💡</div>
+            <div className={css.footerText}>
+              <div className={css.footerTitle}>Need Help?</div>
+              <div className={css.footerDesc}>Check our documentation</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

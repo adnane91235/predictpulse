@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { type AdminTab } from "./AdminSidebar";
+import { type AdminTab } from "./AdminTopNav";
 
 interface AdminHeaderProps {
   currentTab: AdminTab;
