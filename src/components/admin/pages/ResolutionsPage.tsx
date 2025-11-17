@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, Clock } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, AlertTriangle } from 'lucide-react';
 
 const pendingResolutions = [
   { id: '1', market: 'Bitcoin above $100K by EOY', category: 'Crypto', ended: '2023-12-31', participants: 145, oi: '$320K' },
@@ -15,34 +15,34 @@ const disputes = [
 
 export function ResolutionsPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-3xl font-bold mb-2">Resolutions & Disputes</h1>
-        <p className="text-muted-foreground">Resolve markets and handle disputes</p>
+        <h1 className="text-2xl font-bold mb-1">Resolutions & Disputes</h1>
+        <p className="text-sm text-muted-foreground">Resolve markets and handle disputes</p>
       </div>
 
       {/* Pending Resolutions */}
-      <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Clock className="w-5 h-5" />
+      <Card className="bg-card/30 backdrop-blur-md border-white/5">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Clock className="w-4 h-4" />
             Markets Awaiting Resolution
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           {pendingResolutions.map((market) => (
-            <div key={market.id} className="flex items-center justify-between p-4 rounded-lg border border-border/50 bg-muted/20">
+            <div key={market.id} className="flex items-center justify-between p-3 rounded-lg bg-black/20 border border-white/5">
               <div className="space-y-1">
-                <h3 className="font-medium">{market.market}</h3>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <Badge variant="outline">{market.category}</Badge>
+                <h3 className="font-medium text-sm">{market.market}</h3>
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <Badge variant="outline" className="text-xs h-5">{market.category}</Badge>
                   <span>Ended: {market.ended}</span>
                   <span>{market.participants} participants</span>
                   <span className="font-medium">OI: {market.oi}</span>
                 </div>
               </div>
-              <Button className="gap-2">
-                <CheckCircle className="w-4 h-4" />
+              <Button size="sm" className="gap-2">
+                <CheckCircle className="w-3 h-3" />
                 Resolve
               </Button>
             </div>
@@ -51,24 +51,24 @@ export function ResolutionsPage() {
       </Card>
 
       {/* Disputes */}
-      <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <XCircle className="w-5 h-5" />
+      <Card className="bg-card/30 backdrop-blur-md border-white/5">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4" />
             Active Disputes
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           {disputes.map((dispute) => (
-            <div key={dispute.id} className="flex items-center justify-between p-4 rounded-lg border border-border/50 bg-muted/20">
-              <div className="space-y-2">
+            <div key={dispute.id} className="flex items-center justify-between p-3 rounded-lg bg-black/20 border border-white/5">
+              <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-medium">{dispute.market}</h3>
-                  <Badge variant={dispute.status === 'Open' ? 'destructive' : 'secondary'}>
+                  <h3 className="font-medium text-sm">{dispute.market}</h3>
+                  <Badge variant={dispute.status === 'Open' ? 'destructive' : 'secondary'} className="text-xs h-5">
                     {dispute.status}
                   </Badge>
                 </div>
-                <div className="text-sm text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   <p>Reason: {dispute.reason}</p>
                   <p>Filed by: {dispute.user} on {dispute.created}</p>
                 </div>
