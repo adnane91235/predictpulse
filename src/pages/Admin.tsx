@@ -23,6 +23,7 @@ import {
   Settings,
   BarChart3
 } from "lucide-react";
+import AdminHeaderBar from "@/components/admin/AdminHeaderBar";
 import { AdminTopNav, type AdminTab } from "@/components/admin/AdminTopNav";
 import { UsersTable } from "@/components/admin/UsersTable";
 import { UserAnalytics } from "@/components/admin/UserAnalytics";
@@ -167,6 +168,15 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen flex flex-col w-full bg-background">
+      <AdminHeaderBar 
+        userName={adminUser?.username || "Admin"}
+        networkLabel="Production"
+        onCreateMarket={() => setCurrentTab("markets")}
+        onThemeToggle={() => {
+          const html = document.documentElement;
+          html.classList.toggle("dark");
+        }}
+      />
       <AdminTopNav active={currentTab} onSelect={setCurrentTab} />
 
       <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-muted/5">
