@@ -59,7 +59,7 @@
   --gradient-card: linear-gradient(135deg, rgba(91, 140, 255, 0.05) 0%, rgba(123, 91, 255, 0.05) 100%);
   --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
 
-  /* shadcn UI tokens (HSL values) - Dark Theme - Premium Admin */
+  /* shadcn UI tokens (HSL values) - Dark Theme - Premium Admin with Neon */
   --background: 222 47% 5%;
   --foreground: 210 40% 98%;
   --card: 222 47% 8%;
@@ -72,7 +72,7 @@
   --secondary-foreground: 210 40% 98%;
   --muted: 222 47% 12%;
   --muted-foreground: 215 15% 60%;
-  --accent: 222 47% 12%;
+  --accent: 270 70% 65%;
   --accent-foreground: 210 40% 98%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
@@ -83,6 +83,15 @@
   --success: 142 76% 58%;
   --glass: 222 47% 10%;
   --glass-border: 222 47% 15%;
+  
+  /* Neon glow effects */
+  --neon-cyan: 180 95% 55%;
+  --neon-purple: 270 70% 65%;
+  --neon-pink: 330 80% 60%;
+  --glow-cyan: 0 0 20px hsl(180 95% 55% / 0.4), 0 0 40px hsl(180 95% 55% / 0.2);
+  --glow-purple: 0 0 20px hsl(270 70% 65% / 0.4), 0 0 40px hsl(270 70% 65% / 0.2);
+  --glow-card: 0 0 30px hsl(180 95% 55% / 0.1), 0 0 60px hsl(270 70% 65% / 0.05);
+  --glow-subtle: 0 0 15px hsl(180 95% 55% / 0.15);
   
   /* Sidebar tokens */
   --sidebar-background: 224 71% 4%;
@@ -176,6 +185,17 @@
   }
 }
 
+@keyframes neon-pulse {
+  0%, 100% {
+    box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 20px currentColor, 0 0 40px currentColor;
+    opacity: 0.85;
+  }
+}
+
 @keyframes fade-slide-up {
   from {
     opacity: 0;
@@ -231,6 +251,26 @@
 
 .animate-scale-in {
   animation: scale-in 0.3s ease-out;
+}
+
+.animate-neon-pulse {
+  animation: neon-pulse 2s ease-in-out infinite;
+}
+
+.gradient-teal-purple {
+  background: linear-gradient(135deg, hsl(var(--neon-cyan)) 0%, hsl(var(--neon-purple)) 100%);
+}
+
+.glow-cyan {
+  box-shadow: var(--glow-cyan);
+}
+
+.glow-purple {
+  box-shadow: var(--glow-purple);
+}
+
+.glow-card {
+  box-shadow: var(--glow-card);
 }
 html,body,#root{height:100%;min-height:100vh}
 body{

@@ -123,7 +123,7 @@ function AdminContent() {
               <Activity className="w-3.5 h-3.5" />
               Overview
               {currentView === 'overview' && (
-                <Badge className="h-4 px-1.5 text-[10px] bg-emerald-500 hover:bg-emerald-500 animate-pulse">
+                <Badge className="h-4 px-1.5 text-[10px] bg-emerald-500 hover:bg-emerald-500 animate-[neon-pulse_2s_ease-in-out_infinite] shadow-[0_0_10px_rgb(16,185,129),0_0_20px_rgb(16,185,129)]">
                   Live
                 </Badge>
               )}
