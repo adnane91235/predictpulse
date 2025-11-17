@@ -89,7 +89,7 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           title="Total Volume"
           value={`$${stats?.totalVolume?.toFixed(0) || '0'}`}
           icon={DollarSign}
-          change="update: 2:15 am"
+          change={12.5}
           gradient="bg-gradient-to-br from-orange-400 to-orange-500"
           chartData={[0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 0.9]}
         />
@@ -97,7 +97,7 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           title="Active Users"
           value={stats?.totalUsers || '0'}
           icon={Users}
-          change="update: 2:15 am"
+          change={8.3}
           gradient="bg-gradient-to-br from-emerald-400 to-emerald-500"
           chartData={[0.4, 0.6, 0.5, 0.8, 0.7, 0.6, 0.9]}
         />
@@ -105,7 +105,7 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           title="Markets Resolved"
           value={stats?.resolvedMarkets || '0'}
           icon={CheckCircle2}
-          change="update: 2:15 am"
+          change={15.2}
           gradient="bg-gradient-to-br from-pink-400 to-pink-500"
           chartData={[0.2, 0.4, 0.6, 0.5, 0.7, 0.8, 0.85]}
         />
@@ -113,7 +113,7 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           title="Platform Revenue"
           value={`$${stats?.platformRevenue?.toFixed(0) || '0'}`}
           icon={TrendingUp}
-          change="update: 2:15 am"
+          change={-3.1}
           gradient="bg-gradient-to-br from-cyan-400 to-cyan-500"
           chartData={[0.5, 0.4, 0.6, 0.7, 0.8, 0.9, 1.0]}
         />
