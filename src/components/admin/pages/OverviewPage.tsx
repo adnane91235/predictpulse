@@ -26,6 +26,8 @@ import {
 import { useRealtimeUsers } from '@/hooks/useRealtimeUsers';
 import { useRealtimeMarkets } from '@/hooks/useRealtimeMarkets';
 import { LiveActivityFeed } from '../LiveActivityFeed';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useState } from 'react';
 
 const volumeData = [
   { time: '6h ago', volume: 185000 },
@@ -86,6 +88,9 @@ const heatmapData = [
 export function OverviewPage() {
   const { stats: userStats, loading: loadingUsers } = useRealtimeUsers();
   const { stats: marketStats, loading: loadingMarkets } = useRealtimeMarkets();
+  const [volumeRange, setVolumeRange] = useState<'1h' | '24h' | '7d'>('1h');
+  const [usersRange, setUsersRange] = useState<'1h' | '24h' | '7d'>('1h');
+
 
   return (
     <div className="space-y-4">
@@ -211,6 +216,25 @@ export function OverviewPage() {
                 />
               </AreaChart>
             </ResponsiveContainer>
+            <div className="mt-3 flex items-center justify-between">
+              <div className="text-[10px] text-muted-foreground">1 Hour</div>
+              <ToggleGroup
+                type="single"
+                value={volumeRange}
+                onValueChange={(v) => v && setVolumeRange(v as '1h' | '24h' | '7d')}
+                className="h-7 rounded-md bg-black/20 border border-white/5 px-1"
+              >
+                <ToggleGroupItem value="1h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
+                  1 Hour
+                </ToggleGroupItem>
+                <ToggleGroupItem value="24h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
+                  24 Hours
+                </ToggleGroupItem>
+                <ToggleGroupItem value="7d" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
+                  7 Days
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
           </CardContent>
         </Card>
 
@@ -248,6 +272,25 @@ export function OverviewPage() {
                 />
               </AreaChart>
             </ResponsiveContainer>
+            <div className="mt-3 flex items-center justify-between">
+              <div className="text-[10px] text-muted-foreground">1 Hour</div>
+              <ToggleGroup
+                type="single"
+                value={usersRange}
+                onValueChange={(v) => v && setUsersRange(v as '1h' | '24h' | '7d')}
+                className="h-7 rounded-md bg-black/20 border border-white/5 px-1"
+              >
+                <ToggleGroupItem value="1h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
+                  1 Hour
+                </ToggleGroupItem>
+                <ToggleGroupItem value="24h" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
+                  24 Hours
+                </ToggleGroupItem>
+                <ToggleGroupItem value="7d" className="h-5 text-[11px] data-[state=on]:bg-primary/20">
+                  7 Days
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
           </CardContent>
         </Card>
 
