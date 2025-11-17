@@ -40,6 +40,7 @@ import { DisputesManager } from "@/components/admin/DisputesManager";
 import { SystemSettings } from "@/components/admin/SystemSettings";
 import { BalanceAdjustments } from "@/components/admin/BalanceAdjustments";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import { PageTransition } from "@/components/admin/PageTransition";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -215,11 +216,14 @@ export default function Admin() {
       <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-muted/5">
         <div className="container mx-auto p-8 space-y-8 max-w-[1800px]">
               {currentTab === "overview" && adminSession && (
-                <AdminOverview accessToken={adminSession.access_token} />
+                <PageTransition key="overview">
+                  <AdminOverview accessToken={adminSession.access_token} />
+                </PageTransition>
               )}
 
               {currentTab === "markets" && (
-                <div className="space-y-6">
+                <PageTransition key="markets">
+                  <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="text-2xl font-bold text-foreground tracking-tight">Market Management</h2>
@@ -334,11 +338,13 @@ export default function Admin() {
                     <h3 className="text-base font-semibold mb-4 text-foreground">Resolution History</h3>
                     <MarketResolutionHistory accessToken={adminSession.access_token} />
                   </Card>
-                </div>
+                  </div>
+                </PageTransition>
               )}
 
               {currentTab === "users" && (
-                <div className="space-y-6">
+                <PageTransition key="users">
+                  <div className="space-y-6">
                   <div>
                     <h2 className="text-2xl font-bold text-foreground tracking-tight">User Management</h2>
                     <p className="text-sm text-muted-foreground mt-1">Comprehensive user analytics and administration</p>
@@ -357,21 +363,25 @@ export default function Admin() {
                       </Card>
                     </TabsContent>
                   </Tabs>
-                </div>
+                  </div>
+                </PageTransition>
               )}
 
               {currentTab === "analytics" && adminSession && (
-                <div>
+                <PageTransition key="analytics">
+                  <div>
                   <div className="mb-6">
                     <h2 className="text-2xl font-bold text-foreground tracking-tight">Market Analytics</h2>
                     <p className="text-sm text-muted-foreground mt-1">Deep insights into market performance and trends</p>
                   </div>
                   <MarketAnalytics accessToken={adminSession.access_token} />
-                </div>
+                  </div>
+                </PageTransition>
               )}
 
               {currentTab === "finance" && adminSession && (
-                <div>
+                <PageTransition key="finance">
+                  <div>
                   <div className="mb-6">
                     <h2 className="text-2xl font-bold text-foreground tracking-tight">Finance Dashboard</h2>
                     <p className="text-sm text-muted-foreground mt-1">Monitor platform financials and transaction flows</p>
@@ -385,31 +395,37 @@ export default function Admin() {
                     <h3 className="text-base font-semibold mb-4 text-foreground">Audit Logs</h3>
                     <AuditLogsViewer accessToken={adminSession.access_token} />
                   </Card>
-                </div>
+                  </div>
+                </PageTransition>
               )}
 
               {currentTab === "cms" && (
-                <div>
+                <PageTransition key="cms">
+                  <div>
                   <h2 className="text-xl font-semibold text-foreground mb-4">CMS & Announcements</h2>
                   
                   <Card className="p-5 border-border/20">
                     <BannersManager />
                   </Card>
-                </div>
+                  </div>
+                </PageTransition>
               )}
 
               {currentTab === "disputes" && (
-                <div>
+                <PageTransition key="disputes">
+                  <div>
                   <h2 className="text-xl font-semibold text-foreground mb-4">Market Disputes</h2>
                   
                   <Card className="p-5 border-border/20">
                     <DisputesManager />
                   </Card>
-                </div>
+                  </div>
+                </PageTransition>
               )}
 
               {currentTab === "system" && (
-                <div className="space-y-4">
+                <PageTransition key="system">
+                  <div className="space-y-4">
                   <h2 className="text-xl font-semibold text-foreground mb-4">System Administration</h2>
                   
                   <Card className="p-5 border-border/20">
@@ -434,6 +450,7 @@ export default function Admin() {
                     <AuditLogsViewer accessToken={adminSession.access_token} />
                   </Card>
                 </div>
+              </PageTransition>
               )}
         </div>
       </main>
