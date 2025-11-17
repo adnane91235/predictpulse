@@ -9,7 +9,8 @@ import {
   Activity,
   Clock,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  RefreshCw
 } from "lucide-react";
 import {
   LineChart,
@@ -31,10 +32,12 @@ import {
   RadialBar
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
+import { formatDistanceToNow } from "date-fns";
 
 export function AdminOverview({ accessToken }: { accessToken: string }) {
   const [stats, setStats] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
+  const [lastUpdated, setLastUpdated] = React.useState<Date>(new Date());
 
   React.useEffect(() => {
     fetchStats();
@@ -47,6 +50,7 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
       });
       if (error) throw error;
       setStats(data);
+      setLastUpdated(new Date());
     } catch (error) {
       console.error('Error:', error);
     } finally {
@@ -89,9 +93,19 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           <h1 className="text-3xl font-bold text-foreground tracking-tight">Dashboard Overview</h1>
           <p className="text-sm text-muted-foreground mt-1.5">Monitor your platform's key performance metrics</p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></div>
-          Live Data
+        <div className="flex items-center gap-4">
+          <button
+            onClick={fetchStats}
+            disabled={loading}
+            className="flex items-center gap-2 px-3 py-1.5 text-xs bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Clock className="h-3.5 w-3.5" />
+            <span>Updated {formatDistanceToNow(lastUpdated, { addSuffix: true })}</span>
+          </div>
         </div>
       </div>
 
@@ -100,12 +114,15 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
         {/* Trading Volume Chart */}
         <Card className="border-border/20 shadow-lg">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
-                <TrendingUp className="h-4 w-4 text-primary" />
-              </div>
-              Trading Analytics
-            </CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                  <TrendingUp className="h-4 w-4 text-primary" />
+                </div>
+                Trading Analytics
+              </CardTitle>
+              <span className="text-xs text-muted-foreground">{formatDistanceToNow(lastUpdated, { addSuffix: true })}</span>
+            </div>
             <div className="text-xs text-muted-foreground ml-10">Last 7 days performance</div>
           </CardHeader>
           <CardContent className="pt-2">
@@ -156,7 +173,10 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
         {/* System Health Radial */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">System Health</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base">System Health</CardTitle>
+              <span className="text-xs text-muted-foreground">{formatDistanceToNow(lastUpdated, { addSuffix: true })}</span>
+            </div>
           </CardHeader>
           <CardContent className="flex items-center justify-center pt-2">
             <ResponsiveContainer width="100%" height={180}>
@@ -203,7 +223,10 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
         {/* Activity Chart */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">User Activity (24h)</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base">User Activity (24h)</CardTitle>
+              <span className="text-xs text-muted-foreground">{formatDistanceToNow(lastUpdated, { addSuffix: true })}</span>
+            </div>
           </CardHeader>
           <CardContent className="pt-2">
             <ResponsiveContainer width="100%" height={180}>
@@ -229,7 +252,10 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
         {/* Category Distribution */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Market Categories</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base">Market Categories</CardTitle>
+              <span className="text-xs text-muted-foreground">{formatDistanceToNow(lastUpdated, { addSuffix: true })}</span>
+            </div>
           </CardHeader>
           <CardContent className="flex items-center justify-center pt-2">
             <ResponsiveContainer width="100%" height={180}>
