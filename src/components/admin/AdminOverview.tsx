@@ -91,7 +91,6 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           icon={DollarSign}
           change={12.5}
           gradient="bg-gradient-to-br from-orange-400 to-orange-500"
-          chartData={[0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 0.9]}
         />
         <StatCard
           title="Active Users"
@@ -99,7 +98,6 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           icon={Users}
           change={8.3}
           gradient="bg-gradient-to-br from-emerald-400 to-emerald-500"
-          chartData={[0.4, 0.6, 0.5, 0.8, 0.7, 0.6, 0.9]}
         />
         <StatCard
           title="Markets Resolved"
@@ -107,7 +105,6 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           icon={CheckCircle2}
           change={15.2}
           gradient="bg-gradient-to-br from-pink-400 to-pink-500"
-          chartData={[0.2, 0.4, 0.6, 0.5, 0.7, 0.8, 0.85]}
         />
         <StatCard
           title="Platform Revenue"
@@ -115,7 +112,6 @@ export function AdminOverview({ accessToken }: { accessToken: string }) {
           icon={TrendingUp}
           change={-3.1}
           gradient="bg-gradient-to-br from-cyan-400 to-cyan-500"
-          chartData={[0.5, 0.4, 0.6, 0.7, 0.8, 0.9, 1.0]}
         />
       </div>
 
