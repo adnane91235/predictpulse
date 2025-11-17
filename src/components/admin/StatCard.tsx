@@ -43,7 +43,7 @@ function generatePath(data: number[], width: number, height: number, closePath: 
 export function StatCard({ title, value, icon: Icon, change, gradient, chartData }: StatCardProps) {
   return (
     <Card 
-      className="group relative overflow-hidden border-border/20 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:border-primary/20 hover:scale-[1.02]"
+      className="group relative overflow-hidden border-border/20 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:border-primary/20 hover:scale-[1.02] min-w-[280px]"
     >
       <div 
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
