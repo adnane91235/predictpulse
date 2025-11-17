@@ -30,62 +30,62 @@ export function AuditPage() {
       BAN_USER: 'destructive',
       ADJUST_BALANCE: 'secondary',
     };
-    return <Badge variant={variants[action] || 'default'}>{action}</Badge>;
+    return <Badge variant={variants[action] || 'default'} className="text-xs">{action}</Badge>;
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Audit Logs</h1>
-          <p className="text-muted-foreground">Track all admin actions</p>
+          <h1 className="text-2xl font-bold mb-1">Audit Logs</h1>
+          <p className="text-sm text-muted-foreground">Track all admin actions</p>
         </div>
-        <Button variant="outline" className="gap-2">
-          <Download className="w-4 h-4" />
+        <Button variant="outline" size="sm" className="gap-2">
+          <Download className="w-3 h-3" />
           Export CSV
         </Button>
       </div>
 
       {/* Search */}
-      <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-        <CardContent className="p-4">
+      <Card className="bg-card/30 backdrop-blur-md border-white/5">
+        <CardContent className="p-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input
               placeholder="Search logs by user, action, or entity..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
+              className="pl-9 h-9 text-sm bg-black/20 border-white/5"
             />
           </div>
         </CardContent>
       </Card>
 
       {/* Audit Logs Table */}
-      <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+      <Card className="bg-card/30 backdrop-blur-md border-white/5">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Timestamp</TableHead>
-                <TableHead>Admin User</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead>Entity</TableHead>
-                <TableHead>Details</TableHead>
-                <TableHead className="text-right">View</TableHead>
+              <TableRow className="border-white/5 hover:bg-transparent">
+                <TableHead className="text-xs">Timestamp</TableHead>
+                <TableHead className="text-xs">Admin User</TableHead>
+                <TableHead className="text-xs">Action</TableHead>
+                <TableHead className="text-xs">Entity</TableHead>
+                <TableHead className="text-xs">Details</TableHead>
+                <TableHead className="text-right text-xs">View</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {mockLogs.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="font-mono text-sm">{log.timestamp}</TableCell>
-                  <TableCell>{log.user}</TableCell>
+                <TableRow key={log.id} className="border-white/5">
+                  <TableCell className="font-mono text-xs">{log.timestamp}</TableCell>
+                  <TableCell className="text-xs">{log.user}</TableCell>
                   <TableCell>{getActionBadge(log.action)}</TableCell>
-                  <TableCell className="font-medium">{log.entity}</TableCell>
-                  <TableCell className="max-w-xs truncate">{log.details}</TableCell>
+                  <TableCell className="font-medium text-xs">{log.entity}</TableCell>
+                  <TableCell className="max-w-xs truncate text-xs">{log.details}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
-                      <FileText className="w-4 h-4" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <FileText className="w-3.5 h-3.5" />
                     </Button>
                   </TableCell>
                 </TableRow>
