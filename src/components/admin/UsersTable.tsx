@@ -259,10 +259,10 @@ export function UsersTable({ accessToken }: { accessToken: string }) {
             className="pl-10"
           />
         </div>
-        <Button type="submit">Search</Button>
+        <Button type="submit" variant="default">Search</Button>
         <Button type="button" onClick={exportToCSV} variant="outline" disabled={users.length === 0}>
-          <Download className="h-4 w-4 mr-2" />
-          Export CSV
+          <Download className="h-4 w-4" />
+          <span className="hidden sm:inline">Export CSV</span>
         </Button>
       </form>
 

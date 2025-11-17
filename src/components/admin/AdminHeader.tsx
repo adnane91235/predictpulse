@@ -50,27 +50,25 @@ export function AdminHeader({
         <div className="flex items-center gap-2">
           {onRefresh && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={onRefresh}
               disabled={refreshing}
-              className="h-8 gap-2 text-muted-foreground hover:text-foreground"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline text-xs">Refresh</span>
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
             </Button>
           )}
 
           {onMerge && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={onMerge}
               disabled={merging}
-              className="h-8 gap-2 text-muted-foreground hover:text-foreground"
             >
-              {merging ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Merge className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline text-xs">Merge</span>
+              {merging ? <Loader2 className="h-4 w-4 animate-spin" /> : <Merge className="h-4 w-4" />}
+              <span className="hidden sm:inline">Merge</span>
             </Button>
           )}
         </div>
