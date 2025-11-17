@@ -221,7 +221,7 @@ export default function Admin() {
 
         {/* Breadcrumb Navigation */}
         <div className="border-b border-border/40 bg-gradient-to-r from-background via-background to-background/95 backdrop-blur-sm">
-          <div className="px-6 py-3">
+          <div className="container mx-auto px-8 py-4 max-w-[1800px]">
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
