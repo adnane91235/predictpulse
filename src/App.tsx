@@ -15,6 +15,8 @@ import About from "./pages/About";
 import Faq from "./pages/Faq";
 import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
+import Admin from "./pages/Admin";
+import AdminLogin from "./pages/AdminLogin";
 
 function Layout() {
   return (
@@ -75,6 +77,14 @@ const router = createBrowserRouter([
         element: <Legal />,
       },
     ],
+  },
+  {
+    path: "/admin",
+    element: <Admin />,
+  },
+  {
+    path: "/admin-login",
+    element: <AdminLogin />,
   },
   {
     path: "*",
