@@ -11,6 +11,14 @@ import {
   AlertCircle,
   ChevronRight,
 } from "lucide-react";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from "@/components/ui/breadcrumb";
 
 type AdminTab = "overview" | "markets" | "users" | "analytics" | "finance" | "cms" | "disputes" | "system";
 
@@ -79,6 +87,37 @@ export default function AdminSidebar({ activeTab, onSelectTab }: Props) {
             <span className={css.brandLabel}>Admin Panel</span>
           </div>
         </div>
+      </div>
+
+      {/* Breadcrumb */}
+      <div className={css.breadcrumbSection}>
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink 
+                onClick={() => onSelectTab("overview")}
+                className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors text-xs"
+              >
+                Admin
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator>
+              <ChevronRight className="h-3 w-3" />
+            </BreadcrumbSeparator>
+            <BreadcrumbItem>
+              <BreadcrumbPage className="font-medium text-foreground text-xs">
+                {activeTab === "overview" && "Overview"}
+                {activeTab === "markets" && "Market Management"}
+                {activeTab === "users" && "User Management"}
+                {activeTab === "analytics" && "User Analytics"}
+                {activeTab === "finance" && "Finance Dashboard"}
+                {activeTab === "cms" && "Content Management"}
+                {activeTab === "disputes" && "Disputes Management"}
+                {activeTab === "system" && "System Settings"}
+              </BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
       </div>
 
       {/* Navigation */}
