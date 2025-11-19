@@ -51,21 +51,22 @@ const menuItems = [
 
 export function AdminHeader({ currentView, onViewChange, onLogout, userName }: AdminHeaderProps) {
   return (
-    <header className="fixed top-0 left-0 right-0 z-[100] border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="h-14 px-6 flex items-center justify-between gap-6 max-w-[2000px] mx-auto">
+    <header className="fixed top-0 left-0 right-0 z-[100] border-b border-border/30 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 shadow-sm">
+      <div className="h-16 px-8 flex items-center justify-between gap-8 max-w-[2000px] mx-auto">
         {/* Left - Logo */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-sm">
-            <div className="w-3.5 h-3.5 rounded-sm bg-background" />
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="w-5 h-5 rounded-lg bg-background/95 backdrop-blur" />
+            <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md -z-10" />
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold leading-none tracking-tight">PredictPlus</span>
-            <span className="text-[10px] text-muted-foreground font-medium leading-none mt-0.5">Admin</span>
+            <span className="text-base font-bold leading-none tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">PredictPlus</span>
+            <span className="text-xs text-muted-foreground font-semibold leading-none mt-1 tracking-wide">ADMIN PANEL</span>
           </div>
         </div>
 
         {/* Center - Navigation */}
-        <nav className="flex flex-row items-center gap-1 overflow-x-auto hide-scrollbar">
+        <nav className="flex flex-row items-center gap-1.5 overflow-x-auto hide-scrollbar">
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = currentView === item.id;
@@ -78,15 +79,22 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
                 size="sm"
                 onClick={() => onViewChange(item.id)}
                 className={cn(
-                  "h-8 px-3 gap-2 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
+                  "h-9 px-4 gap-2 text-xs font-semibold rounded-xl transition-all duration-300 whitespace-nowrap shrink-0 relative overflow-hidden",
                   isActionButton 
-                    ? "shadow-sm" 
+                    ? "shadow-lg shadow-primary/30 hover:shadow-primary/40" 
                     : isActive 
-                      ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90" 
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      ? "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15 shadow-sm" 
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/10 border border-transparent"
                 )}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                {isActive && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 bg-primary/5 rounded-xl -z-10"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <Icon className="w-4 h-4 shrink-0" />
                 <span className="hidden md:inline">{item.label}</span>
               </Button>
             );
@@ -95,13 +103,13 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="h-8 gap-2 pl-1.5 pr-2.5 rounded-lg hover:bg-muted/50 shrink-0"
+                  className="h-9 gap-2.5 pl-2 pr-3 rounded-xl hover:bg-accent/10 border border-transparent hover:border-border/50 shrink-0 transition-all duration-300"
                 >
-                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-[10px] font-bold text-primary-foreground">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary via-primary to-accent flex items-center justify-center text-xs font-bold text-primary-foreground shadow-sm ring-2 ring-background">
                     {userName?.[0]?.toUpperCase() || 'A'}
                   </div>
                   <span className="text-xs font-medium hidden md:inline">{userName || 'Admin'}</span>
