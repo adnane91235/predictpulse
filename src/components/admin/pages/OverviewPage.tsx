@@ -75,9 +75,9 @@ export function OverviewPage() {
   const { stats: marketStats } = useRealtimeMarkets();
 
   return (
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-6 animate-fadeIn">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Volume"
           value="$9.23M"
@@ -109,7 +109,7 @@ export function OverviewPage() {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         {/* Volume Over Time */}
         <ChartCard
           title="Volume Over Time"
@@ -312,7 +312,7 @@ export function OverviewPage() {
       </div>
 
       {/* System Health & Live Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* System Health Cards */}
         <StatCard
           title="Worker Heartbeat"
