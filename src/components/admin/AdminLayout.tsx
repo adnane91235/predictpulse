@@ -12,8 +12,8 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children, currentView, onViewChange, onLogout, userName }: AdminLayoutProps) {
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
-      {/* Admin Header with Navigation */}
+    <div className="min-h-screen bg-background">
+      {/* Admin Header with Navigation - Fixed */}
       <AdminHeader 
         currentView={currentView} 
         onViewChange={onViewChange}
@@ -21,8 +21,8 @@ export function AdminLayout({ children, currentView, onViewChange, onLogout, use
         userName={userName}
       />
       
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto">
+      {/* Main Content - Add top padding to account for fixed header */}
+      <main className="pt-14">
         <div className="p-8 max-w-[1800px] mx-auto w-full">
           {children}
         </div>
