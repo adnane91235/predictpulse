@@ -89,8 +89,43 @@ export function OverviewPage() {
   const [topMarketsData, setTopMarketsData] = useState(topMarketsDataDefault);
   const [isLoadingTopMarkets, setIsLoadingTopMarkets] = useState(true);
   
+  const [volumeData, setVolumeData] = useState(volumeChartData);
+  const [totalVolume, setTotalVolume] = useState('$9.23M');
+  const [openMarketsData, setOpenMarketsData] = useState(marketsChartData);
+  const [totalMarketsData, setTotalMarketsData] = useState(totalMarketsChartData);
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+  
   const { stats: userStats } = useRealtimeUsers();
   const { stats: marketStats } = useRealtimeMarkets();
+
+  useEffect(() => {
+    const fetchAllStats = async () => {
+      try {
+        setIsLoadingStats(true);
+        
+        // Fetch volume stats
+        const volumeResponse = await supabase.functions.invoke('admin-volume-stats');
+        if (volumeResponse.data?.volumeData) {
+          setVolumeData(volumeResponse.data.volumeData);
+          setTotalVolume(`$${(Number(volumeResponse.data.totalVolume) / 1000000).toFixed(2)}M`);
+        }
+        
+        // Fetch markets stats
+        const marketsResponse = await supabase.functions.invoke('admin-markets-stats');
+        if (marketsResponse.data?.openMarketsData) {
+          setOpenMarketsData(marketsResponse.data.openMarketsData);
+          setTotalMarketsData(marketsResponse.data.totalMarketsData);
+        }
+        
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+      } finally {
+        setIsLoadingStats(false);
+      }
+    };
+
+    fetchAllStats();
+  }, []);
 
   useEffect(() => {
     const fetchTopMarkets = async () => {
@@ -125,35 +160,27 @@ export function OverviewPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Volume"
-          value="$9.23M"
-          change="+15.3%"
-          changeType="positive"
+          value={totalVolume}
           icon={DollarSign}
-          chartData={volumeChartData}
+          chartData={volumeData}
         />
         <StatCard
           title="Active Users"
           value={userStats.activeUsers.toLocaleString()}
-          change="+9.2%"
-          changeType="positive"
           icon={Users}
           chartData={usersChartData}
         />
         <StatCard
           title="Open Markets"
           value={marketStats.openMarkets}
-          change="+4.7%"
-          changeType="positive"
           icon={TrendingUp}
-          chartData={marketsChartData}
+          chartData={openMarketsData.map(d => ({ value: d.value }))}
         />
         <StatCard
           title="Total Markets"
           value={marketStats.totalMarkets}
-          change="+2.1%"
-          changeType="positive"
           icon={Activity}
-          chartData={totalMarketsChartData}
+          chartData={totalMarketsData.map(d => ({ value: d.value }))}
         />
       </div>
 
@@ -271,6 +298,104 @@ export function OverviewPage() {
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>
+        </motion.div>
+
+        {/* Open Markets Over Time */}
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
+            title="Open Markets Trend"
+            value={marketStats.openMarkets.toString()}
+            timeRange="24h"
+            onTimeRangeChange={() => {}}
+          >
+            <ResponsiveContainer width="100%" height={240}>
+              <LineChart data={openMarketsData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} />
+                <XAxis 
+                  dataKey="time" 
+                  stroke="hsl(var(--muted-foreground))" 
+                  fontSize={12}
+                  tickLine={false}
+                />
+                <YAxis 
+                  stroke="hsl(var(--muted-foreground))" 
+                  fontSize={12}
+                  tickLine={false}
+                />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="value" 
+                  stroke="#16C784" 
+                  strokeWidth={2}
+                  dot={{ fill: '#16C784', r: 4 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartCard>
+        </motion.div>
+
+        {/* Total Markets Over Time */}
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
+            title="Total Markets Growth"
+            value={marketStats.totalMarkets.toString()}
+            timeRange="24h"
+            onTimeRangeChange={() => {}}
+          >
+            <ResponsiveContainer width="100%" height={240}>
+              <AreaChart data={totalMarketsData}>
+                <defs>
+                  <linearGradient id="totalMarketsGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#A78BFA" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#A78BFA" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} />
+                <XAxis 
+                  dataKey="time" 
+                  stroke="hsl(var(--muted-foreground))" 
+                  fontSize={12}
+                  tickLine={false}
+                />
+                <YAxis 
+                  stroke="hsl(var(--muted-foreground))" 
+                  fontSize={12}
+                  tickLine={false}
+                />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="value" 
+                  stroke="#A78BFA" 
+                  strokeWidth={2}
+                  fill="url(#totalMarketsGradient)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartCard>
         </motion.div>
 
         {/* Category Share */}
