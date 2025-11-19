@@ -59,58 +59,123 @@
   --gradient-card: linear-gradient(135deg, rgba(91, 140, 255, 0.05) 0%, rgba(123, 91, 255, 0.05) 100%);
   --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
 
-  /* Premium Admin Theme - Glassmorphism */
-  --background: 217 33% 7%;
-  --foreground: 210 40% 98%;
-  --card: 220 30% 12%;
-  --card-foreground: 210 40% 98%;
-  --popover: 220 30% 12%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 217 91% 65%;
-  --primary-foreground: 210 40% 10%;
-  --secondary: 220 25% 18%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 220 20% 15%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 180 84% 57%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 72% 60%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 220 30% 18%;
-  --input: 220 30% 18%;
-  --ring: 217 91% 65%;
+  /* 🎨 VIBRANT COLOR SYSTEM - Breaking the Rules! */
+  
+  /* Base - Deep space background with subtle color hints */
+  --background: 220 30% 6%;
+  --foreground: 210 20% 98%;
+  
+  /* Cards - Glassmorphic with color bleeding */
+  --card: 220 25% 11%;
+  --card-foreground: 210 20% 98%;
+  
+  /* Popovers & Dropdowns */
+  --popover: 220 25% 11%;
+  --popover-foreground: 210 20% 98%;
+  
+  /* Primary - Electric Blue to Cyan gradient vibe */
+  --primary: 200 100% 60%;
+  --primary-foreground: 220 30% 10%;
+  --primary-glow: 200 100% 60%;
+  
+  /* Secondary - Deep purple undertones */
+  --secondary: 260 50% 25%;
+  --secondary-foreground: 210 20% 98%;
+  
+  /* Muted - Subtle with purple hint */
+  --muted: 240 20% 18%;
+  --muted-foreground: 240 10% 65%;
+  
+  /* Accent - Vibrant Cyan */
+  --accent: 180 100% 50%;
+  --accent-foreground: 220 30% 10%;
+  
+  /* Success - Neon Green */
+  --success: 142 85% 55%;
+  --success-foreground: 220 30% 10%;
+  
+  /* Destructive - Hot Pink/Red */
+  --destructive: 350 85% 60%;
+  --destructive-foreground: 210 20% 98%;
+  
+  /* Warning - Electric Orange */
+  --warning: 30 95% 60%;
+  --warning-foreground: 220 30% 10%;
+  
+  /* Borders & Inputs */
+  --border: 240 30% 20%;
+  --input: 240 30% 20%;
+  --ring: 200 100% 60%;
+  
+  /* Glass effects */
+  --glass: 220 25% 11%;
+  --glass-border: 240 30% 20%;
+  
+  /* Border radius */
   --radius: 1rem;
-  --success: 142 71% 45%;
-  --glass: 220 30% 12%;
-  --glass-border: 220 30% 18%;
   
-  /* Neon & Glow Effects */
-  --neon-cyan: 180 84% 57%;
-  --neon-purple: 270 70% 65%;
-  --neon-pink: 330 80% 60%;
-  --neon-blue: 217 91% 65%;
-  --glow-cyan: 0 0 24px hsl(180 84% 57% / 0.35), 0 0 48px hsl(180 84% 57% / 0.15);
-  --glow-purple: 0 0 24px hsl(270 70% 65% / 0.35), 0 0 48px hsl(270 70% 65% / 0.15);
-  --glow-blue: 0 0 24px hsl(217 91% 65% / 0.35), 0 0 48px hsl(217 91% 65% / 0.15);
-  --glow-card: 0 0 32px hsl(217 91% 65% / 0.08), 0 0 64px hsl(180 84% 57% / 0.04);
-  --glow-subtle: 0 0 16px hsl(180 84% 57% / 0.12);
+  /* 💎 NEON SPECTRUM - Vibrant accent colors */
+  --neon-cyan: 180 100% 50%;
+  --neon-purple: 270 85% 65%;
+  --neon-pink: 330 90% 60%;
+  --neon-blue: 210 100% 60%;
+  --neon-green: 142 85% 55%;
+  --neon-orange: 30 95% 60%;
+  --neon-yellow: 50 100% 60%;
   
-  /* Sidebar tokens */
-  --sidebar-background: 224 71% 4%;
-  --sidebar-foreground: 213 31% 91%;
-  --sidebar-primary: 210 100% 56%;
-  --sidebar-primary-foreground: 224 71% 4%;
-  --sidebar-accent: 216 34% 17%;
-  --sidebar-accent-foreground: 213 31% 91%;
-  --sidebar-border: 216 34% 17%;
-  --sidebar-ring: 210 100% 56%;
+  /* ✨ GLOW EFFECTS - Color-specific glows */
+  --glow-cyan: 0 0 20px hsl(180 100% 50% / 0.4), 0 0 40px hsl(180 100% 50% / 0.2), 0 0 60px hsl(180 100% 50% / 0.1);
+  --glow-purple: 0 0 20px hsl(270 85% 65% / 0.4), 0 0 40px hsl(270 85% 65% / 0.2), 0 0 60px hsl(270 85% 65% / 0.1);
+  --glow-pink: 0 0 20px hsl(330 90% 60% / 0.4), 0 0 40px hsl(330 90% 60% / 0.2), 0 0 60px hsl(330 90% 60% / 0.1);
+  --glow-blue: 0 0 20px hsl(210 100% 60% / 0.4), 0 0 40px hsl(210 100% 60% / 0.2), 0 0 60px hsl(210 100% 60% / 0.1);
+  --glow-green: 0 0 20px hsl(142 85% 55% / 0.4), 0 0 40px hsl(142 85% 55% / 0.2), 0 0 60px hsl(142 85% 55% / 0.1);
+  --glow-orange: 0 0 20px hsl(30 95% 60% / 0.4), 0 0 40px hsl(30 95% 60% / 0.2), 0 0 60px hsl(30 95% 60% / 0.1);
+  --glow-card: 0 0 40px hsl(200 100% 60% / 0.15), 0 0 80px hsl(180 100% 50% / 0.08);
+  --glow-subtle: 0 0 20px hsl(200 100% 60% / 0.15);
   
-  /* Chart color tokens - Premium gradients matching reference */
-  --chart-1: 270 70% 65%;
-  --chart-2: 180 95% 55%;
-  --chart-3: 330 80% 60%;
-  --chart-4: 35 95% 60%;
-  --chart-5: 142 76% 58%;
+  /* 🎨 CHART COLORS - Vibrant data visualization */
+  --chart-1: 270 85% 65%;     /* Purple */
+  --chart-2: 180 100% 50%;    /* Cyan */
+  --chart-3: 330 90% 60%;     /* Pink */
+  --chart-4: 30 95% 60%;      /* Orange */
+  --chart-5: 142 85% 55%;     /* Green */
+  --chart-6: 210 100% 60%;    /* Blue */
+  --chart-7: 50 100% 60%;     /* Yellow */
+  
+  /* 🎭 SIDEBAR COLORS */
+  --sidebar-background: 220 30% 8%;
+  --sidebar-foreground: 210 20% 95%;
+  --sidebar-primary: 200 100% 60%;
+  --sidebar-primary-foreground: 220 30% 10%;
+  --sidebar-accent: 240 30% 15%;
+  --sidebar-accent-foreground: 210 20% 95%;
+  --sidebar-border: 240 30% 18%;
+  --sidebar-ring: 200 100% 60%;
+  
+  /* 🌈 GRADIENT DEFINITIONS */
+  --gradient-rainbow: linear-gradient(135deg, 
+    hsl(270 85% 65%), 
+    hsl(210 100% 60%), 
+    hsl(180 100% 50%), 
+    hsl(142 85% 55%)
+  );
+  --gradient-sunset: linear-gradient(135deg, 
+    hsl(330 90% 60%), 
+    hsl(30 95% 60%), 
+    hsl(50 100% 60%)
+  );
+  --gradient-ocean: linear-gradient(135deg, 
+    hsl(210 100% 60%), 
+    hsl(180 100% 50%)
+  );
+  --gradient-neon: linear-gradient(135deg, 
+    hsl(270 85% 65%), 
+    hsl(330 90% 60%)
+  );
+  --gradient-cyber: linear-gradient(135deg, 
+    hsl(180 100% 50%), 
+    hsl(142 85% 55%)
+  );
 }
 
 .dark {

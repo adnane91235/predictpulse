@@ -69,12 +69,12 @@ export default function AdminLogin() {
             transition={{ delay: 0.3, duration: 0.6 }}
             className="flex items-center gap-4"
           >
-            <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/50">
+            <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-accent to-neon-purple flex items-center justify-center shadow-2xl shadow-primary/50 animate-glow-pulse">
               <div className="w-7 h-7 rounded-xl bg-background/95 backdrop-blur" />
-              <div className="absolute inset-0 rounded-2xl bg-primary/30 blur-xl -z-10 animate-pulse" />
+              <div className="absolute inset-0 rounded-2xl bg-primary/40 blur-xl -z-10 animate-pulse" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-foreground via-foreground to-foreground/70 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent bg-[length:200%_auto] animate-rainbow-shift">
                 PredictPlus
               </h1>
               <p className="text-sm text-muted-foreground font-semibold tracking-wide">ADMIN CONTROL CENTER</p>
@@ -146,10 +146,11 @@ export default function AdminLogin() {
 
       {/* Right Side - Login Form */}
       <div className="flex-1 flex items-center justify-center p-8 lg:p-12 relative">
-        {/* Ambient Background Effects */}
+        {/* Vibrant Ambient Background Effects */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 -right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-1/4 -left-1/4 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+          <div className="absolute top-1/4 -right-1/4 w-96 h-96 bg-neon-cyan/15 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-1/4 -left-1/4 w-96 h-96 bg-neon-purple/15 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+          <div className="absolute top-1/2 right-1/3 w-72 h-72 bg-neon-pink/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
         </div>
 
         <motion.div
@@ -160,19 +161,30 @@ export default function AdminLogin() {
         >
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8">
-            <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-primary via-primary to-accent flex items-center justify-center shadow-xl shadow-primary/30">
+            <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-primary via-accent to-neon-purple flex items-center justify-center shadow-xl shadow-primary/40 animate-glow-pulse">
               <div className="w-6 h-6 rounded-lg bg-background/95 backdrop-blur" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">PredictPlus</h1>
+              <h1 className="text-xl font-bold bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent">PredictPlus</h1>
               <p className="text-xs text-muted-foreground font-semibold">ADMIN PANEL</p>
             </div>
           </div>
 
           {/* Login Card */}
-          <div className="relative rounded-3xl border border-border/30 bg-card/70 backdrop-blur-xl shadow-2xl shadow-primary/5 overflow-hidden">
-            {/* Card Glow Effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-50" />
+          <div className="relative rounded-3xl border border-border/30 bg-card/80 backdrop-blur-xl shadow-2xl shadow-primary/10 overflow-hidden">
+            {/* Vibrant Card Glow Effect */}
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-accent/5 to-neon-purple/8 opacity-70" />
+            
+            {/* Animated border gradient */}
+            <div className="absolute inset-0 rounded-3xl opacity-0 hover:opacity-100 transition-opacity duration-700"
+                 style={{
+                   background: 'linear-gradient(135deg, transparent, hsl(var(--primary)), hsl(var(--accent)), transparent)',
+                   backgroundSize: '200% 200%',
+                   animation: 'rainbow-shift 8s ease infinite',
+                   filter: 'blur(30px)',
+                   transform: 'translateZ(0)'
+                 }} 
+            />
             
             {/* Card Content */}
             <div className="relative z-10 p-8 lg:p-10">
@@ -182,11 +194,11 @@ export default function AdminLogin() {
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.3, duration: 0.5 }}
-                  className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-6 ring-1 ring-primary/30 shadow-lg shadow-primary/20"
+                  className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/25 via-accent/20 to-neon-purple/15 flex items-center justify-center mb-6 ring-1 ring-primary/40 shadow-glow-cyan"
                 >
-                  <Lock className="w-8 h-8 text-primary" />
+                  <Lock className="w-8 h-8 text-primary animate-pulse" />
                 </motion.div>
-                <h2 className="text-3xl font-bold mb-2 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent">
+                <h2 className="text-3xl font-bold mb-2 bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent bg-[length:200%_auto] animate-rainbow-shift">
                   Welcome Back
                 </h2>
                 <p className="text-muted-foreground">
@@ -236,7 +248,7 @@ export default function AdminLogin() {
 
                 <Button 
                   type="submit" 
-                  className="w-full h-12 text-base font-semibold rounded-xl shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transition-all duration-300 group"
+                  className="w-full h-12 text-base font-semibold rounded-xl shadow-xl shadow-primary/40 hover:shadow-2xl hover:shadow-primary/60 transition-all duration-300 group bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] hover:bg-[length:100%_auto] animate-rainbow-shift"
                   disabled={isLoading}
                 >
                   <span>{isLoading ? 'Signing in...' : 'Sign In to Dashboard'}</span>
