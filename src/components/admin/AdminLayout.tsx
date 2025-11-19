@@ -12,7 +12,7 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children, currentView, onViewChange, onLogout, userName }: AdminLayoutProps) {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Admin Header with Navigation */}
       <AdminHeader 
         currentView={currentView} 
@@ -22,8 +22,10 @@ export function AdminLayout({ children, currentView, onViewChange, onLogout, use
       />
       
       {/* Main Content */}
-      <main className="flex-1 p-8 max-w-[1800px] mx-auto w-full overflow-y-auto">
-        {children}
+      <main className="flex-1 overflow-y-auto">
+        <div className="p-8 max-w-[1800px] mx-auto w-full">
+          {children}
+        </div>
       </main>
     </div>
   );
