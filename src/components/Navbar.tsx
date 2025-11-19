@@ -419,6 +419,7 @@ export default function Navbar() {
           borderTop: "1px solid var(--pp-line)",
           padding: "12px 0",
           overflowX: "auto",
+          background: "var(--pp-surface)",
         }}>
           <CategoryFilter 
             categories={categories}
