@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 interface ChartCardProps {
   title: string;
@@ -10,6 +11,7 @@ interface ChartCardProps {
   timeRange?: string;
   onTimeRangeChange?: (value: string) => void;
   showTimeRange?: boolean;
+  className?: string;
 }
 
 export function ChartCard({ 
@@ -19,19 +21,20 @@ export function ChartCard({
   children, 
   timeRange = '24h',
   onTimeRangeChange,
-  showTimeRange = true 
+  showTimeRange = true,
+  className
 }: ChartCardProps) {
   return (
-    <Card className="h-full group hover:shadow-xl transition-all duration-300 hover:border-primary/20 bg-card/60 backdrop-blur-sm">
-      <CardHeader className="pb-5">
+    <Card className={cn("h-full group hover:shadow-sm transition-all duration-200 border-border/40 bg-card/50", className)}>
+      <CardHeader className="pb-4">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <CardTitle className="text-base font-bold text-foreground/90 tracking-tight">{title}</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground/90">{title}</CardTitle>
             {value && (
-              <div className="flex items-baseline gap-2 mt-3">
-                <span className="text-3xl font-bold bg-gradient-to-br from-foreground to-foreground/80 bg-clip-text text-transparent">{value}</span>
+              <div className="flex items-baseline gap-2 mt-2">
+                <span className="text-2xl font-bold">{value}</span>
                 {change && (
-                  <span className={`text-sm font-semibold ${
+                  <span className={`text-xs font-medium ${
                     change.startsWith('+') ? 'text-success' : 'text-destructive'
                   }`}>
                     {change}
@@ -45,23 +48,23 @@ export function ChartCard({
               type="single" 
               value={timeRange}
               onValueChange={(value) => value && onTimeRangeChange(value)}
-              className="gap-0 bg-muted/50 rounded-lg p-0.5"
+              className="gap-0 bg-muted/30 rounded-md p-0.5"
             >
               <ToggleGroupItem 
                 value="1h" 
-                className="h-7 px-2.5 text-xs data-[state=on]:bg-background data-[state=on]:shadow-sm"
+                className="h-6 px-2 text-[10px] data-[state=on]:bg-background data-[state=on]:shadow-sm rounded-sm"
               >
                 1H
               </ToggleGroupItem>
               <ToggleGroupItem 
                 value="24h" 
-                className="h-7 px-2.5 text-xs data-[state=on]:bg-background data-[state=on]:shadow-sm"
+                className="h-6 px-2 text-[10px] data-[state=on]:bg-background data-[state=on]:shadow-sm rounded-sm"
               >
                 24H
               </ToggleGroupItem>
               <ToggleGroupItem 
                 value="7d" 
-                className="h-7 px-2.5 text-xs data-[state=on]:bg-background data-[state=on]:shadow-sm"
+                className="h-6 px-2 text-[10px] data-[state=on]:bg-background data-[state=on]:shadow-sm rounded-sm"
               >
                 7D
               </ToggleGroupItem>
@@ -69,7 +72,7 @@ export function ChartCard({
           )}
         </div>
       </CardHeader>
-      <CardContent className="pb-6">
+      <CardContent className="pb-5">
         {children}
       </CardContent>
     </Card>

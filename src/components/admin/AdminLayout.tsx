@@ -12,7 +12,7 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children, currentView, onViewChange, onLogout, userName }: AdminLayoutProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background/98 to-background/95">
+    <div className="min-h-screen bg-background">
       {/* Admin Header */}
       <AdminHeader 
         currentView={currentView} 
@@ -29,7 +29,7 @@ export function AdminLayout({ children, currentView, onViewChange, onLogout, use
       />
       
       {/* Main Content */}
-      <main className="ml-20 lg:ml-72 mt-16 p-8 lg:p-10 min-h-[calc(100vh-4rem)]">
+      <main className="ml-56 mt-14 p-8 min-h-[calc(100vh-3.5rem)] max-w-[1800px]">
         {children}
       </main>
     </div>
