@@ -49,13 +49,6 @@ const topTradersDataDefault = [
   { name: 'Loading...', trades: 0, color: '#16C784' },
 ];
 
-const velocityData = [
-  { period: 'Hour', value: 0.2 },
-  { period: 'Day', value: 0.3 },
-  { period: 'Week', value: 0.4 },
-  { period: 'Year', value: 0.5 },
-];
-
 // Chart data for stat cards
 const volumeChartData = [
   { value: 6.8 }, { value: 7.2 }, { value: 6.5 }, { value: 7.8 }, 
@@ -512,35 +505,6 @@ export function OverviewPage() {
         </ChartCard>
         </motion.div>
 
-        {/* Trade Velocity Heatmap */}
-        <motion.div
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            visible: { opacity: 1, y: 0 }
-          }}
-        >
-          <ChartCard
-          title="Trade Velocity Heatmap"
-          value="0.2%"
-          change="+0.4%"
-          showTimeRange={false}
-        >
-          <div className="grid grid-cols-4 gap-3 h-[240px] items-center">
-            {velocityData.map((item, idx) => (
-              <div key={idx} className="space-y-2">
-                <div 
-                  className="w-full h-24 rounded-xl transition-all duration-300 hover:scale-105 cursor-pointer"
-                  style={{
-                    backgroundColor: `hsl(var(--accent) / ${item.value})`,
-                    boxShadow: `0 0 24px hsl(var(--accent) / ${item.value * 0.6})`
-                  }}
-                />
-                <p className="text-xs text-center text-muted-foreground font-medium">{item.period}</p>
-              </div>
-            ))}
-          </div>
-        </ChartCard>
-        </motion.div>
       </motion.div>
 
       {/* System Health & Live Activity */}
