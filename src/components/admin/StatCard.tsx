@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { LineChart, Line, ResponsiveContainer } from 'recharts';
 
 interface StatCardProps {
   title: string;
@@ -9,36 +10,66 @@ interface StatCardProps {
   changeType?: 'positive' | 'negative' | 'neutral';
   icon?: LucideIcon;
   className?: string;
+  chartData?: Array<{ value: number }>;
 }
 
-export function StatCard({ title, value, change, changeType = 'neutral', icon: Icon, className }: StatCardProps) {
+export function StatCard({ 
+  title, 
+  value, 
+  change, 
+  changeType = 'neutral', 
+  icon: Icon, 
+  className,
+  chartData 
+}: StatCardProps) {
   return (
     <Card className={cn(
-      "group hover:shadow-sm transition-all duration-200 border-border/40 bg-card/50", 
+      "group hover:shadow-md transition-all duration-200 border-border/40 bg-gradient-to-br from-card to-card/50 hover:border-primary/20", 
       className
     )}>
       <CardContent className="p-5">
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between mb-4">
           <div className="flex-1">
-            <p className="text-xs text-muted-foreground font-medium mb-3">{title}</p>
-            <p className="text-2xl font-bold tracking-tight mb-1.5">{value}</p>
-            {change && (
-              <p className={cn(
-                "text-xs font-medium",
-                changeType === 'positive' && "text-success",
-                changeType === 'negative' && "text-destructive",
-                changeType === 'neutral' && "text-muted-foreground"
-              )}>
-                {change}
-              </p>
-            )}
+            <p className="text-xs text-muted-foreground font-medium mb-2 uppercase tracking-wider">{title}</p>
+            <p className="text-3xl font-bold tracking-tight">{value}</p>
           </div>
           {Icon && (
-            <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center">
-              <Icon className="w-5 h-5 text-muted-foreground" />
+            <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center ring-1 ring-primary/20 group-hover:ring-primary/30 transition-all">
+              <Icon className="w-5 h-5 text-primary" />
             </div>
           )}
         </div>
+        
+        {chartData && (
+          <div className="h-12 -mx-1 mb-3">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData}>
+                <Line 
+                  type="monotone" 
+                  dataKey="value" 
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={2}
+                  dot={false}
+                  animationDuration={1000}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+        
+        {change && (
+          <div className="flex items-center gap-2">
+            <p className={cn(
+              "text-sm font-semibold",
+              changeType === 'positive' && "text-success",
+              changeType === 'negative' && "text-destructive",
+              changeType === 'neutral' && "text-muted-foreground"
+            )}>
+              {change}
+            </p>
+            <span className="text-xs text-muted-foreground">vs last period</span>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
