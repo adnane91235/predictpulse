@@ -75,9 +75,9 @@ export function OverviewPage() {
   const { stats: marketStats } = useRealtimeMarkets();
 
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-8 animate-fadeIn">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
           title="Total Volume"
           value="$9.23M"
@@ -118,7 +118,7 @@ export function OverviewPage() {
           timeRange={volumeRange}
           onTimeRangeChange={setVolumeRange}
         >
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={240}>
             <AreaChart data={volumeData}>
               <defs>
                 <linearGradient id="volumeGradient" x1="0" y1="0" x2="0" y2="1">
@@ -164,7 +164,7 @@ export function OverviewPage() {
           timeRange={usersRange}
           onTimeRangeChange={setUsersRange}
         >
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={240}>
             <LineChart data={usersData}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} />
               <XAxis 
@@ -201,7 +201,7 @@ export function OverviewPage() {
           title="Category Share"
           showTimeRange={false}
         >
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={240}>
             <PieChart>
               <Pie
                 data={categoryData}
@@ -232,7 +232,7 @@ export function OverviewPage() {
           title="Top 10 Markets by OI"
           showTimeRange={false}
         >
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={240}>
             <BarChart data={topMarketsData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} />
               <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={10} />
@@ -264,7 +264,7 @@ export function OverviewPage() {
           title="Top Plus Traders"
           showTimeRange={false}
         >
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={240}>
             <BarChart data={topTradersData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} />
               <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={10} />
@@ -294,17 +294,17 @@ export function OverviewPage() {
           change="+0.4%"
           showTimeRange={false}
         >
-          <div className="grid grid-cols-4 gap-2 h-[200px] items-center">
+          <div className="grid grid-cols-4 gap-3 h-[240px] items-center">
             {velocityData.map((item, idx) => (
               <div key={idx} className="space-y-2">
                 <div 
-                  className="w-full h-20 rounded-lg transition-all duration-300 hover:scale-105"
+                  className="w-full h-24 rounded-xl transition-all duration-300 hover:scale-105 cursor-pointer"
                   style={{
                     backgroundColor: `hsl(var(--accent) / ${item.value})`,
-                    boxShadow: `0 0 20px hsl(var(--accent) / ${item.value * 0.5})`
+                    boxShadow: `0 0 24px hsl(var(--accent) / ${item.value * 0.6})`
                   }}
                 />
-                <p className="text-xs text-center text-muted-foreground">{item.period}</p>
+                <p className="text-xs text-center text-muted-foreground font-medium">{item.period}</p>
               </div>
             ))}
           </div>

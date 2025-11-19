@@ -33,33 +33,33 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
   const [darkMode, setDarkMode] = useState(true);
 
   return (
-    <header className="sticky top-0 z-50 h-14 border-b border-border/40 bg-card/60 backdrop-blur-xl">
-      <div className="h-full px-4 lg:px-6 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 h-16 border-b border-border/20 bg-background/80 backdrop-blur-2xl shadow-lg">
+      <div className="h-full px-6 flex items-center justify-between gap-6">
         {/* Left - Brand */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary via-accent to-primary flex items-center justify-center shadow-lg shadow-primary/20">
-              <div className="w-4 h-4 rounded-md bg-white/95" />
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary via-accent to-primary flex items-center justify-center shadow-xl shadow-primary/30">
+              <div className="w-5 h-5 rounded-lg bg-white/95" />
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight">PredictPlus</span>
-              <span className="text-xs text-muted-foreground">•</span>
-              <span className="text-xs text-muted-foreground font-medium">Admin</span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-base font-bold tracking-tight bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">PredictPlus</span>
+              <span className="text-xs text-muted-foreground/50">•</span>
+              <span className="text-sm text-muted-foreground/80 font-medium">Admin</span>
             </div>
           </div>
           
           {/* Navigation Tabs */}
-          <nav className="hidden md:flex items-center gap-1 ml-4">
+          <nav className="hidden md:flex items-center gap-2 ml-6">
             <Button
               variant={currentView === 'overview' ? 'secondary' : 'ghost'}
               size="sm"
               onClick={() => onViewChange('overview')}
-              className="h-8 px-3 text-xs gap-1.5"
+              className="h-9 px-4 text-sm gap-2 hover:bg-secondary/80 transition-all"
             >
-              <Activity className="w-3.5 h-3.5" />
+              <Activity className="w-4 h-4" />
               Overview
               {currentView === 'overview' && (
-                <Badge className="h-4 px-1.5 text-[10px] bg-success hover:bg-success animate-[neon-pulse_2s_ease-in-out_infinite] shadow-[0_0_10px_hsl(var(--success)/0.5)]">
+                <Badge className="h-5 px-2 text-[11px] bg-success/90 hover:bg-success animate-[neon-pulse_2s_ease-in-out_infinite] shadow-[0_0_12px_hsl(var(--success)/0.6)]">
                   Live
                 </Badge>
               )}
@@ -68,45 +68,45 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
         </div>
 
         {/* Center - Search */}
-        <div className="hidden lg:flex flex-1 max-w-md">
+        <div className="hidden lg:flex flex-1 max-w-lg">
           <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
             <Input 
               placeholder="Search markets, users, trades..." 
-              className="h-8 pl-9 pr-4 text-xs bg-muted/50 border-border/40"
+              className="h-10 pl-11 pr-4 text-sm bg-secondary/40 border-border/30 rounded-xl hover:bg-secondary/60 focus:bg-secondary/60 transition-all placeholder:text-muted-foreground/50"
             />
           </div>
         </div>
 
         {/* Right - Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {/* Create Button */}
-          <Button size="sm" className="h-8 px-3 text-xs gap-1.5 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20">
-            <Plus className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Create</span>
+          <Button size="sm" className="h-9 px-4 text-sm gap-2 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-xl shadow-primary/25 hover:shadow-primary/40 transition-all">
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline font-medium">Create</span>
           </Button>
 
           {/* Theme Toggle */}
           <Button 
             variant="ghost" 
             size="sm" 
-            className="h-8 w-8 p-0"
+            className="h-9 w-9 p-0 hover:bg-secondary/60 rounded-xl transition-all"
             onClick={() => setDarkMode(!darkMode)}
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </Button>
 
           {/* Notifications */}
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 relative">
+          <Button variant="ghost" size="sm" className="h-9 w-9 p-0 relative hover:bg-secondary/60 rounded-xl transition-all">
             <Bell className="w-4 h-4" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-destructive rounded-full animate-pulse shadow-[0_0_8px_hsl(var(--destructive))]" />
           </Button>
 
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-xs font-semibold">
+              <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-full hover:bg-transparent">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary via-accent to-primary flex items-center justify-center text-sm font-bold shadow-lg shadow-primary/30 ring-2 ring-primary/20 hover:ring-primary/40 transition-all">
                   {userName?.[0] || 'A'}
                 </div>
               </Button>

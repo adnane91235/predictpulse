@@ -22,16 +22,16 @@ export function ChartCard({
   showTimeRange = true 
 }: ChartCardProps) {
   return (
-    <Card className="h-full group hover:shadow-lg transition-all duration-300 hover:shadow-primary/5">
-      <CardHeader className="pb-4">
+    <Card className="h-full group hover:shadow-xl transition-all duration-300 hover:border-primary/20 bg-card/60 backdrop-blur-sm">
+      <CardHeader className="pb-5">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <CardTitle className="text-base font-semibold">{title}</CardTitle>
+            <CardTitle className="text-base font-bold text-foreground/90 tracking-tight">{title}</CardTitle>
             {value && (
-              <div className="flex items-baseline gap-2 mt-2">
-                <span className="text-2xl font-bold">{value}</span>
+              <div className="flex items-baseline gap-2 mt-3">
+                <span className="text-3xl font-bold bg-gradient-to-br from-foreground to-foreground/80 bg-clip-text text-transparent">{value}</span>
                 {change && (
-                  <span className={`text-xs font-medium ${
+                  <span className={`text-sm font-semibold ${
                     change.startsWith('+') ? 'text-success' : 'text-destructive'
                   }`}>
                     {change}
