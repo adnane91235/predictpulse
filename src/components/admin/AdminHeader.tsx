@@ -91,6 +91,46 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
               </Button>
             );
           })}
+          
+          {/* User Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="h-8 gap-2 pl-1.5 pr-2.5 rounded-lg hover:bg-muted/50 shrink-0"
+                >
+                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-[10px] font-bold text-primary-foreground">
+                    {userName?.[0]?.toUpperCase() || 'A'}
+                  </div>
+                  <span className="text-xs font-medium hidden md:inline">{userName || 'Admin'}</span>
+                </Button>
+              </motion.div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium leading-none">{userName || 'Admin'}</p>
+                  <p className="text-xs leading-none text-muted-foreground">admin@predictplus.io</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onViewChange('settings')}>
+                <Settings className="mr-2 h-4 w-4" />
+                Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <User className="mr-2 h-4 w-4" />
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onLogout} className="text-destructive focus:text-destructive">
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
 
         {/* Right - Actions */}
@@ -130,46 +170,6 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
               <div className="p-4 text-center text-sm text-muted-foreground">
                 No new notifications
               </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* User Menu */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="h-8 gap-2 pl-1.5 pr-2.5 rounded-lg hover:bg-muted/50"
-                >
-                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-[10px] font-bold text-primary-foreground">
-                    {userName?.[0]?.toUpperCase() || 'A'}
-                  </div>
-                  <span className="text-xs font-medium hidden md:inline">{userName || 'Admin'}</span>
-                </Button>
-              </motion.div>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{userName || 'Admin'}</p>
-                  <p className="text-xs leading-none text-muted-foreground">admin@predictplus.io</p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onViewChange('settings')}>
-                <Settings className="mr-2 h-4 w-4" />
-                Settings
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <User className="mr-2 h-4 w-4" />
-                Profile
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={onLogout} className="text-destructive focus:text-destructive">
-                <LogOut className="mr-2 h-4 w-4" />
-                Logout
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
