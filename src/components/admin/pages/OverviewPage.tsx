@@ -507,29 +507,6 @@ export function OverviewPage() {
 
       </motion.div>
 
-      {/* System Health & Live Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* System Health Cards */}
-        <StatCard
-          title="Worker Heartbeat"
-          value="OK"
-          change="75ms"
-          changeType="positive"
-        />
-        <StatCard
-          title="API Error Rate"
-          value="0.2%"
-          change="+Items ago"
-          changeType="neutral"
-        />
-        <StatCard
-          title="System Health"
-          value="Production"
-          change="And running?"
-          changeType="positive"
-        />
-      </div>
-
       {/* Live Activity Feed */}
       <LiveActivityFeed />
     </div>
