@@ -64,33 +64,27 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
         </div>
 
         {/* Center - Navigation */}
-        <nav className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+        <nav className="flex flex-row items-center gap-1 overflow-x-auto hide-scrollbar">
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = currentView === item.id;
             
             return (
-              <motion.div
+              <Button
                 key={item.id}
-                initial={{ opacity: 0, y: -5 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.02, duration: 0.15 }}
+                variant="ghost"
+                size="sm"
+                onClick={() => onViewChange(item.id)}
+                className={cn(
+                  "h-8 px-3 gap-2 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
+                  isActive 
+                    ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                )}
               >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onViewChange(item.id)}
-                  className={cn(
-                    "h-8 px-3 gap-2 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap",
-                    isActive 
-                      ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90" 
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  )}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden md:inline">{item.label}</span>
-                </Button>
-              </motion.div>
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden md:inline">{item.label}</span>
+              </Button>
             );
           })}
         </nav>
