@@ -51,16 +51,21 @@ const menuItems = [
 
 export function AdminHeader({ currentView, onViewChange, onLogout, userName }: AdminHeaderProps) {
   return (
-    <header className="fixed top-0 left-0 right-0 z-[100] border-b border-border/30 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 shadow-sm">
+    <header className="fixed top-0 left-0 right-0 z-[100] border-b border-border/30 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 shadow-lg shadow-primary/5">
+      {/* Gradient accent line */}
+      <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
+      
       <div className="h-16 px-8 flex items-center justify-between gap-8 max-w-[2000px] mx-auto">
         {/* Left - Logo */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-accent to-neon-purple flex items-center justify-center shadow-xl shadow-primary/30 animate-glow-pulse">
             <div className="w-5 h-5 rounded-lg bg-background/95 backdrop-blur" />
-            <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md -z-10" />
+            <div className="absolute inset-0 rounded-xl bg-primary/30 blur-xl -z-10 animate-pulse" />
           </div>
           <div className="flex flex-col">
-            <span className="text-base font-bold leading-none tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">PredictPlus</span>
+            <span className="text-base font-bold leading-none tracking-tight bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent bg-[length:200%_auto] animate-rainbow-shift">
+              PredictPlus
+            </span>
             <span className="text-xs text-muted-foreground font-semibold leading-none mt-1 tracking-wide">ADMIN PANEL</span>
           </div>
         </div>
@@ -81,16 +86,16 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
                 className={cn(
                   "h-9 px-4 gap-2 text-xs font-semibold rounded-xl transition-all duration-300 whitespace-nowrap shrink-0 relative overflow-hidden",
                   isActionButton 
-                    ? "shadow-lg shadow-primary/30 hover:shadow-primary/40" 
+                    ? "shadow-lg shadow-primary/30 hover:shadow-primary/50 bg-gradient-to-r from-primary to-accent hover:from-accent hover:to-primary" 
                     : isActive 
-                      ? "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15 shadow-sm" 
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent/10 border border-transparent"
+                      ? "bg-gradient-to-r from-primary/15 to-accent/10 text-primary border border-primary/30 hover:border-primary/50 shadow-glow-subtle" 
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/10 border border-transparent hover:border-border/50"
                 )}
               >
-                {isActive && (
+                {isActive && !isActionButton && (
                   <motion.div
                     layoutId="activeTab"
-                    className="absolute inset-0 bg-primary/5 rounded-xl -z-10"
+                    className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl -z-10"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
