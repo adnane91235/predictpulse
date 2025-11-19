@@ -13,7 +13,7 @@ interface AdminLayoutProps {
 export function AdminLayout({ children, currentView, onViewChange, onLogout, userName }: AdminLayoutProps) {
   return (
     <div className="min-h-screen bg-background">
-      {/* Admin Header */}
+      {/* Admin Header with Navigation */}
       <AdminHeader 
         currentView={currentView} 
         onViewChange={onViewChange}
@@ -21,15 +21,8 @@ export function AdminLayout({ children, currentView, onViewChange, onLogout, use
         userName={userName}
       />
       
-      {/* Horizontal Navigation */}
-      <AdminSidebar 
-        isOpen={true} 
-        currentView={currentView} 
-        onNavigate={onViewChange} 
-      />
-      
       {/* Main Content */}
-      <main className="p-8 min-h-[calc(100vh-7rem)] max-w-[1800px] mx-auto">
+      <main className="p-8 min-h-[calc(100vh-3.5rem)] max-w-[1800px] mx-auto">
         {children}
       </main>
     </div>
