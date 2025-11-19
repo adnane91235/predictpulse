@@ -31,6 +31,7 @@ export default function CategoryFilter({ categories, selected, onSelect }: Categ
         WebkitOverflowScrolling: "touch",
         scrollbarWidth: "none",
         msOverflowStyle: "none",
+        background: "var(--pp-surface)",
       }}
       className="hide-scrollbar"
     >
