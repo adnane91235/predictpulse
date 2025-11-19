@@ -45,14 +45,8 @@ const topMarketsDataDefault = [
   { name: 'Loading...', value: 0, color: '#A78BFA' },
 ];
 
-const topTradersData = [
-  { name: 'Acrilm 2h', trades: 815, color: '#16C784' },
-  { name: 'AroR. 2h', trades: 795, color: '#16C784' },
-  { name: 'Nalewt 482', trades: 780, color: '#16C784' },
-  { name: 'Solasp .1%', trades: 765, color: '#16C784' },
-  { name: 'SolPrR.39', trades: 740, color: '#16C784' },
-  { name: 'hol..31.075', trades: 720, color: '#16C784' },
-  { name: 's.oooy/.s3<', trades: 695, color: '#16C784' },
+const topTradersDataDefault = [
+  { name: 'Loading...', trades: 0, color: '#16C784' },
 ];
 
 const velocityData = [
@@ -93,6 +87,7 @@ export function OverviewPage() {
   const [totalVolume, setTotalVolume] = useState('$9.23M');
   const [openMarketsData, setOpenMarketsData] = useState(marketsChartData);
   const [totalMarketsData, setTotalMarketsData] = useState(totalMarketsChartData);
+  const [topTradersData, setTopTradersData] = useState(topTradersDataDefault);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   
   const { stats: userStats } = useRealtimeUsers();
@@ -115,6 +110,13 @@ export function OverviewPage() {
         if (marketsResponse.data?.openMarketsData) {
           setOpenMarketsData(marketsResponse.data.openMarketsData);
           setTotalMarketsData(marketsResponse.data.totalMarketsData);
+        }
+        
+        // Fetch top traders
+        const tradersResponse = await supabase.functions.invoke('admin-top-traders');
+        if (tradersResponse.data?.traders && tradersResponse.data.traders.length > 0) {
+          setTopTradersData(tradersResponse.data.traders);
+          console.log('Top traders loaded:', tradersResponse.data.traders.length);
         }
         
       } catch (error) {
