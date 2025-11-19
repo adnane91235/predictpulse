@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StatCard } from '../StatCard';
 import { ChartCard } from '../ChartCard';
 import { LiveActivityFeed } from '../LiveActivityFeed';
@@ -7,6 +7,7 @@ import { useRealtimeUsers } from '@/hooks/useRealtimeUsers';
 import { useRealtimeMarkets } from '@/hooks/useRealtimeMarkets';
 import { LineChart, Line, AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { motion } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 
 // Mock data for charts
 const volumeData = [
@@ -40,15 +41,8 @@ const categoryData = [
   { name: 'Sports', value: 22.39, color: '#16C784' },
 ];
 
-const topMarketsData = [
-  { name: 'Rtopi', value: 702975, color: '#A78BFA' },
-  { name: 'Tyubb', value: 237915, color: '#F472B6' },
-  { name: 'Solano', value: 700456, color: '#FB7185' },
-  { name: 'Tckxi', value: 723885, color: '#FB923C' },
-  { name: 'Group', value: 45098, color: '#FBBF24' },
-  { name: 'Blh bn', value: 906095, color: '#BEF264' },
-  { name: 'Skcjj', value: 518734, color: '#86EFAC' },
-  { name: 'Ycurca', value: 352000, color: '#16C784' },
+const topMarketsDataDefault = [
+  { name: 'Loading...', value: 0, color: '#A78BFA' },
 ];
 
 const topTradersData = [
@@ -92,9 +86,38 @@ const totalMarketsChartData = [
 export function OverviewPage() {
   const [volumeRange, setVolumeRange] = useState('24h');
   const [usersRange, setUsersRange] = useState('24h');
+  const [topMarketsData, setTopMarketsData] = useState(topMarketsDataDefault);
+  const [isLoadingTopMarkets, setIsLoadingTopMarkets] = useState(true);
   
   const { stats: userStats } = useRealtimeUsers();
   const { stats: marketStats } = useRealtimeMarkets();
+
+  useEffect(() => {
+    const fetchTopMarkets = async () => {
+      try {
+        setIsLoadingTopMarkets(true);
+        console.log('Fetching top markets data...');
+        
+        const { data, error } = await supabase.functions.invoke('admin-top-markets');
+        
+        if (error) {
+          console.error('Error fetching top markets:', error);
+          return;
+        }
+        
+        if (data?.markets && data.markets.length > 0) {
+          setTopMarketsData(data.markets);
+          console.log('Top markets loaded:', data.markets.length);
+        }
+      } catch (error) {
+        console.error('Error in fetchTopMarkets:', error);
+      } finally {
+        setIsLoadingTopMarkets(false);
+      }
+    };
+
+    fetchTopMarkets();
+  }, []);
 
   return (
     <div className="space-y-6 animate-fadeIn">
