@@ -22,6 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 interface AdminHeaderProps {
   currentView: string;
@@ -77,26 +78,36 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
         {/* Right - Actions */}
         <div className="flex items-center gap-2">
           {/* Create Button */}
-          <Button size="sm" className="h-8 px-3 text-xs font-medium rounded-lg shadow-sm">
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
-            New
-          </Button>
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <Button size="sm" className="h-8 px-3 text-xs font-medium rounded-lg shadow-sm">
+              <Plus className="w-3.5 h-3.5 mr-1.5" />
+              New
+            </Button>
+          </motion.div>
 
           {/* Notifications */}
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 relative rounded-lg">
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-primary rounded-full" />
-          </Button>
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 relative rounded-lg">
+              <Bell className="w-4 h-4" />
+              <motion.span 
+                className="absolute top-1 right-1 w-1.5 h-1.5 bg-primary rounded-full"
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ repeat: Infinity, duration: 2 }}
+              />
+            </Button>
+          </motion.div>
 
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 px-2 rounded-lg hover:bg-muted/50">
-                <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-accent flex items-center justify-center text-[10px] font-bold text-background mr-2">
-                  {userName?.[0] || 'A'}
-                </div>
-                <span className="text-xs font-medium hidden md:inline">{userName || 'Admin'}</span>
-              </Button>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button variant="ghost" size="sm" className="h-8 px-2 rounded-lg hover:bg-muted/50">
+                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-accent flex items-center justify-center text-[10px] font-bold text-background mr-2">
+                    {userName?.[0] || 'A'}
+                  </div>
+                  <span className="text-xs font-medium hidden md:inline">{userName || 'Admin'}</span>
+                </Button>
+              </motion.div>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>
