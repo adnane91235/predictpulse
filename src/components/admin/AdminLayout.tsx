@@ -21,15 +21,15 @@ export function AdminLayout({ children, currentView, onViewChange, onLogout, use
         userName={userName}
       />
       
-      {/* Sidebar */}
+      {/* Horizontal Navigation */}
       <AdminSidebar 
         isOpen={true} 
         currentView={currentView} 
         onNavigate={onViewChange} 
       />
       
-      {/* Main Content with overflow hidden to prevent layout shift */}
-      <main className="ml-56 mt-14 p-8 min-h-[calc(100vh-3.5rem)] max-w-[1800px] overflow-hidden">
+      {/* Main Content */}
+      <main className="p-8 min-h-[calc(100vh-7rem)] max-w-[1800px] mx-auto">
         {children}
       </main>
     </div>
