@@ -46,6 +46,7 @@ const menuItems = [
   { id: 'risk', icon: Shield, label: 'Risk' },
   { id: 'cms', icon: FileText, label: 'Content' },
   { id: 'settings', icon: Settings, label: 'Settings' },
+  { id: 'new', icon: Plus, label: 'New', isAction: true },
 ];
 
 export function AdminHeader({ currentView, onViewChange, onLogout, userName }: AdminHeaderProps) {
@@ -68,18 +69,21 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = currentView === item.id;
+            const isActionButton = item.isAction;
             
             return (
               <Button
                 key={item.id}
-                variant="ghost"
+                variant={isActionButton ? "default" : "ghost"}
                 size="sm"
                 onClick={() => onViewChange(item.id)}
                 className={cn(
                   "h-8 px-3 gap-2 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
-                  isActive 
-                    ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  isActionButton 
+                    ? "shadow-sm" 
+                    : isActive 
+                      ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90" 
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 )}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -101,17 +105,6 @@ export function AdminHeader({ currentView, onViewChange, onLogout, userName }: A
               />
             </div>
           </div>
-
-          {/* Create Button */}
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-            <Button 
-              size="sm" 
-              className="h-8 px-3 text-xs font-medium rounded-lg shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5 mr-1.5" />
-              <span className="hidden sm:inline">New</span>
-            </Button>
-          </motion.div>
 
           {/* Notifications */}
           <DropdownMenu>
