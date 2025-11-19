@@ -99,7 +99,7 @@ export function OverviewPage() {
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Volume"
           value="$9.23M"

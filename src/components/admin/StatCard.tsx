@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { LineChart, Line, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 
 interface StatCardProps {
   title: string;
@@ -41,18 +41,25 @@ export function StatCard({
         </div>
         
         {chartData && (
-          <div className="h-12 -mx-1 mb-3">
+          <div className="h-16 -mx-1 mb-3 mt-2">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData}>
-                <Line 
+              <AreaChart data={chartData}>
+                <defs>
+                  <linearGradient id={`gradient-${title}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <Area 
                   type="monotone" 
                   dataKey="value" 
                   stroke="hsl(var(--primary))"
-                  strokeWidth={2}
-                  dot={false}
-                  animationDuration={1000}
+                  strokeWidth={2.5}
+                  fill={`url(#gradient-${title})`}
+                  animationDuration={1200}
+                  animationEasing="ease-out"
                 />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
