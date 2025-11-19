@@ -6,6 +6,7 @@ import { TrendingUp, Users, DollarSign, Activity, TrendingDown } from 'lucide-re
 import { useRealtimeUsers } from '@/hooks/useRealtimeUsers';
 import { useRealtimeMarkets } from '@/hooks/useRealtimeMarkets';
 import { LineChart, Line, AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { motion } from 'framer-motion';
 
 // Mock data for charts
 const volumeData = [
@@ -109,9 +110,29 @@ export function OverviewPage() {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+      <motion.div 
+        className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4"
+        initial="hidden"
+        animate="visible"
+        variants={{
+          hidden: { opacity: 0 },
+          visible: {
+            opacity: 1,
+            transition: {
+              staggerChildren: 0.08,
+              delayChildren: 0.2
+            }
+          }
+        }}
+      >
         {/* Volume Over Time */}
-        <ChartCard
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
           title="Volume Over Time"
           value="$9.23M"
           change="+15.3%"
@@ -155,9 +176,16 @@ export function OverviewPage() {
             </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
+        </motion.div>
 
         {/* Active Users Over Time */}
-        <ChartCard
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
           title="Active Users Over Time"
           value="78.15M"
           change="+9.2%"
@@ -195,9 +223,16 @@ export function OverviewPage() {
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>
+        </motion.div>
 
         {/* Category Share */}
-        <ChartCard
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
           title="Category Share"
           showTimeRange={false}
         >
@@ -226,9 +261,16 @@ export function OverviewPage() {
             </PieChart>
           </ResponsiveContainer>
         </ChartCard>
+        </motion.div>
 
         {/* Top 10 Markets by OI */}
-        <ChartCard
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
           title="Top 10 Markets by OI"
           showTimeRange={false}
         >
@@ -258,9 +300,16 @@ export function OverviewPage() {
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
+        </motion.div>
 
         {/* Top Plus Traders */}
-        <ChartCard
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
           title="Top Plus Traders"
           showTimeRange={false}
         >
@@ -286,9 +335,16 @@ export function OverviewPage() {
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
+        </motion.div>
 
         {/* Trade Velocity Heatmap */}
-        <ChartCard
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 }
+          }}
+        >
+          <ChartCard
           title="Trade Velocity Heatmap"
           value="0.2%"
           change="+0.4%"
@@ -309,7 +365,8 @@ export function OverviewPage() {
             ))}
           </div>
         </ChartCard>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* System Health & Live Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

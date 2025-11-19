@@ -15,6 +15,7 @@ import { FlagsPage } from '@/components/admin/pages/FlagsPage';
 import { SettingsPage } from '@/components/admin/pages/SettingsPage';
 import { AuditPage } from '@/components/admin/pages/AuditPage';
 import { DevelopersPage } from '@/components/admin/pages/DevelopersPage';
+import { AnimatePresence, motion } from 'framer-motion';
 
 export default function Admin() {
   const [currentView, setCurrentView] = useState('overview');
@@ -55,19 +56,19 @@ export default function Admin() {
 
   const renderPage = () => {
     switch (currentView) {
-      case 'overview': return <OverviewPage />;
-      case 'markets': return <MarketsPage />;
-      case 'trades': return <TradesPage />;
-      case 'users': return <UsersPage />;
-      case 'resolutions': return <ResolutionsPage />;
-      case 'analytics': return <AnalyticsPage />;
-      case 'risk': return <RiskPage />;
-      case 'cms': return <CMSPage />;
-      case 'flags': return <FlagsPage />;
-      case 'settings': return <SettingsPage />;
-      case 'audit': return <AuditPage />;
-      case 'developers': return <DevelopersPage />;
-      default: return <OverviewPage />;
+      case 'overview': return <OverviewPage key="overview" />;
+      case 'markets': return <MarketsPage key="markets" />;
+      case 'trades': return <TradesPage key="trades" />;
+      case 'users': return <UsersPage key="users" />;
+      case 'resolutions': return <ResolutionsPage key="resolutions" />;
+      case 'analytics': return <AnalyticsPage key="analytics" />;
+      case 'risk': return <RiskPage key="risk" />;
+      case 'cms': return <CMSPage key="cms" />;
+      case 'flags': return <FlagsPage key="flags" />;
+      case 'settings': return <SettingsPage key="settings" />;
+      case 'audit': return <AuditPage key="audit" />;
+      case 'developers': return <DevelopersPage key="developers" />;
+      default: return <OverviewPage key="overview" />;
     }
   };
 
@@ -78,7 +79,17 @@ export default function Admin() {
       onLogout={handleLogout}
       userName={user?.username}
     >
-      {renderPage()}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentView}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.2, ease: "easeInOut" }}
+        >
+          {renderPage()}
+        </motion.div>
+      </AnimatePresence>
     </AdminLayout>
   );
 }
