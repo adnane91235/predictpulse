@@ -63,20 +63,6 @@ export function StatCard({
             </ResponsiveContainer>
           </div>
         )}
-        
-        {change && (
-          <div className="flex items-center gap-2">
-            <p className={cn(
-              "text-sm font-semibold",
-              changeType === 'positive' && "text-success",
-              changeType === 'negative' && "text-destructive",
-              changeType === 'neutral' && "text-muted-foreground"
-            )}>
-              {change}
-            </p>
-            <span className="text-xs text-muted-foreground">vs last period</span>
-          </div>
-        )}
       </CardContent>
     </Card>
   );
