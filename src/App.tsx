@@ -17,6 +17,7 @@ import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
+import { AdminAuthProvider } from "./contexts/AdminAuthContext";
 
 function Layout() {
   return (
@@ -80,11 +81,19 @@ const router = createBrowserRouter([
   },
   {
     path: "/admin",
-    element: <Admin />,
+    element: (
+      <AdminAuthProvider>
+        <Admin />
+      </AdminAuthProvider>
+    ),
   },
   {
     path: "/admin-login",
-    element: <AdminLogin />,
+    element: (
+      <AdminAuthProvider>
+        <AdminLogin />
+      </AdminAuthProvider>
+    ),
   },
   {
     path: "*",
