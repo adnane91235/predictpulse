@@ -99,21 +99,24 @@ serve(async (req) => {
     const user = { id: userId };
     console.log('Authentication successful for user:', userId);
 
-    // Fetch user positions
+    // Fetch user positions with market data
     const { data: positions, error: positionsError } = await supabase
       .from('positions')
       .select(`
         market_id,
-        yes_shares,
-        no_shares,
+        outcome_key,
+        shares,
         markets (
+          id,
           title,
           category,
           ends_at,
-          status
+          status,
+          b
         )
       `)
-      .eq('user_id', user.id);
+      .eq('user_id', user.id)
+      .gt('shares', 0);
 
     if (positionsError) {
       console.error('Error fetching positions:', positionsError);
@@ -123,45 +126,71 @@ serve(async (req) => {
       );
     }
 
-    // Calculate MTM and unrealized PnL for each position
+    // Group positions by market
+    const marketPositions = new Map();
+    (positions || []).forEach((pos: any) => {
+      const marketId = pos.market_id;
+      if (!marketPositions.has(marketId)) {
+        marketPositions.set(marketId, {
+          market: pos.markets,
+          outcomes: {}
+        });
+      }
+      marketPositions.get(marketId).outcomes[pos.outcome_key] = Number(pos.shares);
+    });
+
+    // Calculate MTM and unrealized PnL for each market position
     const enrichedPositions = await Promise.all(
-      (positions || []).map(async (pos: any) => {
-        const { market_id, yes_shares, no_shares, markets } = pos;
+      Array.from(marketPositions.entries()).map(async ([marketId, data]: [string, any]) => {
+        const { market, outcomes } = data;
         
-        // Get current market price from outcomes
-        const { data: outcomes } = await supabase
+        // Get current market outcomes
+        const { data: marketOutcomes } = await supabase
           .from('outcomes')
           .select('key, shares')
-          .eq('market_id', market_id);
+          .eq('market_id', marketId);
 
         // Calculate LMSR prices
-        const b = 500;
-        const yesShares = outcomes?.find((o: any) => o.key === 'YES')?.shares || 0;
-        const noShares = outcomes?.find((o: any) => o.key === 'NO')?.shares || 0;
-        
-        const yesPrice = Math.exp(yesShares / b) / (Math.exp(yesShares / b) + Math.exp(noShares / b));
-        const noPrice = 1 - yesPrice;
+        const b = market?.b || 500;
+        const outcomeShares = marketOutcomes?.reduce((acc: any, o: any) => {
+          acc[o.key] = Number(o.shares);
+          return acc;
+        }, {}) || {};
 
-        // MTM = current value of positions
-        const mtmUsd = (yes_shares * yesPrice) + (no_shares * noPrice);
+        // Calculate exponentials for LMSR
+        const expSum = Object.entries(outcomeShares).reduce((sum, [, shares]) => {
+          return sum + Math.exp((shares as number) / b);
+        }, 0);
 
-        // Get total cost basis from trades
+        // Calculate prices and MTM
+        let mtmUsd = 0;
+        Object.entries(outcomes).forEach(([outcomeKey, userShares]) => {
+          const outcomeMarketShares = outcomeShares[outcomeKey] || 0;
+          const price = Math.exp(outcomeMarketShares / b) / expSum;
+          mtmUsd += (userShares as number) * price;
+        });
+
+        // Get total cost basis from trades for this market
         const { data: trades } = await supabase
           .from('trades')
-          .select('cost_usd')
+          .select('cost_usd, side')
           .eq('user_id', user.id)
-          .eq('market_id', market_id);
+          .eq('market_id', marketId);
 
-        const totalCost = trades?.reduce((sum: number, t: any) => sum + Number(t.cost_usd), 0) || 0;
+        const totalCost = trades?.reduce((sum: number, t: any) => {
+          const cost = Number(t.cost_usd);
+          return sum + (t.side === 'BUY' ? cost : -cost);
+        }, 0) || 0;
+
         const unrealizedPnlUsd = mtmUsd - totalCost;
 
         return {
-          marketId: market_id,
-          yesShares: Number(yes_shares),
-          noShares: Number(no_shares),
+          marketId,
+          outcomeKey: Object.keys(outcomes)[0],
+          shares: Object.values(outcomes).reduce((sum: number, val) => sum + (val as number), 0),
           mtmUsd,
           unrealizedPnlUsd,
-          market: markets,
+          market,
         };
       })
     );
