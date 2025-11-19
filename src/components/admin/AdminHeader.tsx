@@ -50,7 +50,7 @@ const menuItems = [
 
 export function AdminHeader({ currentView, onViewChange, onLogout, userName }: AdminHeaderProps) {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-[100] border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="h-14 px-6 flex items-center justify-between gap-6 max-w-[2000px] mx-auto">
         {/* Left - Logo */}
         <div className="flex items-center gap-2.5 shrink-0">
