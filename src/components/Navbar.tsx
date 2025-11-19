@@ -79,7 +79,7 @@ export default function Navbar() {
         position: "sticky",
         top: 0,
         zIndex: 40, // Keep below dialog overlay (z-50)
-        background: "var(--pp-surface)",
+        background: "#FFFFFF",
         borderBottom: "1px solid var(--pp-line)",
         boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
       }}>
