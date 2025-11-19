@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AdminAuthProvider, useAdminAuth } from '@/contexts/AdminAuthContext';
+import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { toast } from 'sonner';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { OverviewPage } from '@/components/admin/pages/OverviewPage';
@@ -16,7 +16,7 @@ import { SettingsPage } from '@/components/admin/pages/SettingsPage';
 import { AuditPage } from '@/components/admin/pages/AuditPage';
 import { DevelopersPage } from '@/components/admin/pages/DevelopersPage';
 
-function AdminContent() {
+export default function Admin() {
   const [currentView, setCurrentView] = useState('overview');
   const { isAuthenticated, isLoading, logout, user } = useAdminAuth();
   const navigate = useNavigate();
@@ -80,13 +80,5 @@ function AdminContent() {
     >
       {renderPage()}
     </AdminLayout>
-  );
-}
-
-export default function Admin() {
-  return (
-    <AdminAuthProvider>
-      <AdminContent />
-    </AdminAuthProvider>
   );
 }
