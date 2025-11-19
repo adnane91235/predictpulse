@@ -68,6 +68,27 @@ const velocityData = [
   { period: 'Year', value: 0.5 },
 ];
 
+// Chart data for stat cards
+const volumeChartData = [
+  { value: 6.8 }, { value: 7.2 }, { value: 6.5 }, { value: 7.8 }, 
+  { value: 8.1 }, { value: 8.9 }, { value: 9.2 }
+];
+
+const usersChartData = [
+  { value: 45 }, { value: 52 }, { value: 48 }, { value: 65 }, 
+  { value: 72 }, { value: 78 }, { value: 85 }
+];
+
+const marketsChartData = [
+  { value: 12 }, { value: 15 }, { value: 14 }, { value: 18 }, 
+  { value: 22 }, { value: 25 }, { value: 28 }
+];
+
+const totalMarketsChartData = [
+  { value: 102 }, { value: 108 }, { value: 115 }, { value: 125 }, 
+  { value: 138 }, { value: 145 }, { value: 152 }
+];
+
 export function OverviewPage() {
   const [volumeRange, setVolumeRange] = useState('24h');
   const [usersRange, setUsersRange] = useState('24h');
@@ -78,13 +99,14 @@ export function OverviewPage() {
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
         <StatCard
           title="Total Volume"
           value="$9.23M"
           change="+15.3%"
           changeType="positive"
           icon={DollarSign}
+          chartData={volumeChartData}
         />
         <StatCard
           title="Active Users"
@@ -92,6 +114,7 @@ export function OverviewPage() {
           change="+9.2%"
           changeType="positive"
           icon={Users}
+          chartData={usersChartData}
         />
         <StatCard
           title="Open Markets"
@@ -99,6 +122,7 @@ export function OverviewPage() {
           change="+4.7%"
           changeType="positive"
           icon={TrendingUp}
+          chartData={marketsChartData}
         />
         <StatCard
           title="Total Markets"
@@ -106,6 +130,7 @@ export function OverviewPage() {
           change="+2.1%"
           changeType="positive"
           icon={Activity}
+          chartData={totalMarketsChartData}
         />
       </div>
 
